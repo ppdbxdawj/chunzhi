@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>春至 · 桌宠与皮肤</title><meta name="description" content="试试一团白、青团兔和双只同框。免费下载桌宠、湖畔壁纸和配色。非官方，AI 辅助创作。"><link rel="preload" as="image" href="assets/duet.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+:root{--bg:#F1FAF6;--ink:#153D39;--paper:#ffffffb0;--hair:#163b3730;--strong:#fcfffe;--side:6vw;--accent:#14685f;--mut:#446861}
+body.dark{--paper:#0d263acd;--strong:#0a2033;--hair:#cfebf94f}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{border:0;background:transparent;padding:0}button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}button:hover{filter:brightness(1.1)}svg{width:1.25em;height:1.25em;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+#stage{position:relative;isolation:isolate;min-height:650px;height:100svh;overflow:hidden;display:flex;flex-direction:column;padding:clamp(24px,5.5vh,72px) var(--side) clamp(24px,5.2vh,72px)}
+#art,.veil{z-index:-2;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 50%}.veil{z-index:-1;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 60%,transparent),transparent 60%),linear-gradient(0deg,#0a302c30,transparent 30%)}
+header,.brand,.line,.action,nav,.tab,.end,.group{display:flex;align-items:center}header,.end{justify-content:space-between}
+.brand{font-family:"Songti SC",STSong,SimSun,serif;font-size:27px;font-weight:700;letter-spacing:.15em;gap:11px}.brand i{display:flex;width:31px;color:var(--accent);align-items:center}.brand span{font:500 11px Georgia,serif;letter-spacing:.22em;border-left:1px solid var(--hair);padding-left:16px}
+.group{gap:9px}.round,.chip,.tab{background:var(--paper);border:1px solid #ffffff6b;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 4px 26px #182d3a09}
+.round{border-radius:100%;width:42px;height:42px;display:grid;place-items:center}.chip{font-size:13px;line-height:1;gap:8px;padding:13px 19px;border-radius:99px;display:inline-flex;align-items:center;font-weight:500}.primary{background:var(--ink);color:var(--strong);border-color:transparent}
+article{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-bottom:3vh;pointer-events:none}article button, article a{pointer-events:auto}
+.kicker{font:500 clamp(10px,1vw,13px) Georgia,serif;letter-spacing:.2em;display:flex;align-items:center;gap:13px}.kicker:before{content:"";width:34px;border-top:1px solid currentColor}h1{margin:3vh 0 1.8vh -.04em;font-family:"Songti SC",STSong,"KaiTi",serif;font-weight:600;letter-spacing:.04em;line-height:1.22;font-size:clamp(42px,5.2vw,100px)}
+#desc{font:400 clamp(15px,1.45vw,24px)/1.6 "Songti SC",STSong,"KaiTi",serif;letter-spacing:.12em;margin:0}
+#pet{margin:4vh 0 0;display:flex;align-items:flex-end;gap:12px;cursor:grab;touch-action:none;user-select:none}
+#pet canvas{width:clamp(126px,12vw,198px);filter:drop-shadow(0 9px 9px #0a332921)}
+#pet span{font-size:12px;background:var(--paper);padding:9px 14px;border:1px solid #fff6;border-radius:20px 20px 20px 3px;margin-bottom:22%;white-space:nowrap;backdrop-filter:blur(9px)}
+nav{gap:12px}.tab{border-radius:16px;padding:7px 20px 7px 7px;gap:13px;text-align:left;min-width:145px;transition:transform .18s}.tab:hover{transform:translateY(-2px)}.tab[aria-pressed=true]{background:var(--strong);outline:1px solid var(--strong);outline-offset:4px}
+.tab img{width:62px;aspect-ratio:1.1;object-fit:cover;object-position:92% 50%;border-radius:11px}.tab b,.tab small{display:block}.tab small{font:12px/1.2 Georgia;letter-spacing:.1em;margin-bottom:4px;color:var(--mut)}.tab b{font-size:14px;font-weight:600;letter-spacing:.14em}
+.end>.group{gap:8px}.end .round{height:38px;width:38px}dialog{padding:30px;border-radius:23px;max-height:90svh;width:min(455px,92vw);background:var(--bg);color:var(--ink);border:1px solid #fff6;box-shadow:0 24px 95px #0b243a35}dialog::backdrop{background:#0d263a50;backdrop-filter:blur(8px)}h2{font:600 26px "Songti SC",serif;margin:0}.line{justify-content:space-between;gap:8px}p{line-height:1.8;font-size:14px}#chips{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 10px}#chips button[aria-pressed=true]{background:var(--accent);color:var(--strong)}
+small{font-size:12px;color:var(--mut)}.palette{padding:17px;border:1px solid var(--hair);border-radius:16px;margin:12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}.palette b{font-size:14px}.palette small{display:block;color:inherit;opacity:.84;font:11px/1.8 Menlo,monospace}
+.palette button{background:var(--a);color:var(--s);font-size:13px;font-weight:500;padding:10px 16px;border-radius:20px}
+#manual{display:none;width:100%;height:85px}#status{position:fixed;bottom:16%;max-width:90vw;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--strong);border-radius:30px;padding:12px 23px;font-size:13px;pointer-events:none}#status:empty{display:none}
+@media(max-aspect-ratio:6/5){#art{object-position:70% 50%}article{justify-content:flex-start;padding-top:12vh}.veil{background:linear-gradient(120deg,color-mix(in srgb,var(--bg) 80%, transparent),transparent 60%)}}
+@media(max-width:780px){:root{--side:5.2vw}.brand{font-size:23px;gap:5px}.brand span,.end>.group{display:none}header .chip{padding:11px 13px;font-size:12px}header .round{width:38px;height:38px}#stage{padding-top:24px;padding-bottom:28px;min-height:620px}.group{gap:6px}.tab{flex:1;min-width:0;padding:5px 6px;border-radius:13px;gap:7px;justify-content:center}.tab img{width:42%;max-width:66px;border-radius:8px}.tab b{font-size:12px}.tab small{font-size:10px;letter-spacing:0}.tab[aria-pressed=true]{outline-offset:2px}nav{width:100%;gap:10px}article{padding-top:4vh;justify-content:flex-start}#art{width:100%;height:76%;top:auto;object-position:83% 50%}.veil{background:linear-gradient(180deg,var(--bg) 24%,transparent 48%,transparent 73%,color-mix(in srgb,var(--bg) 72%,transparent))}h1{font-size:clamp(30px,8.5vw,53px);margin:1.4vh 0 .8vh}#desc{font-size:14px}#pet{position:absolute;bottom:14%;left:5vw;gap:4px;flex-direction:column-reverse;align-items:flex-start}#pet canvas{width:110px}#pet span{font-size:11px;margin:0;padding:7px 11px}.kicker{font-size:10px}dialog{padding:20px}}
+@media(max-height:590px) and (min-width:781px){#stage{min-height:520px}#pet canvas{width:100px}h1{font-size:44px}}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#take{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:auto}#take a{background:var(--paper)}#take small{font-size:12px;background:var(--paper);padding:5px 12px;border-radius:14px}#take .links{display:flex;gap:8px;flex-wrap:wrap}button:disabled{opacity:.6;cursor:progress}
+@media(max-width:780px){#take{margin-top:12px;gap:7px;flex-direction:column;align-items:flex-start}#take .chip{font-size:12px;padding:10px 14px}#take small{font-size:11px}#pet{bottom:13%}#stage{min-height:670px}}
+@media(max-height:720px) and (min-width:781px){#pet{margin-top:8px}#pet canvas{width:108px}article{padding-bottom:0}#take{margin-top:8px}#stage{min-height:610px}}
+@media(max-width:365px){header .chip{padding:10px 8px;gap:3px}.brand{font-size:19px}.brand i{width:23px}header .round{width:30px;height:30px}.tab img{width:32%}.tab b{letter-spacing:0}}
+@media(max-width:380px){#take .chip{padding:10px 9px;font-size:12px}#take .links{gap:6px}}</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="ears" viewBox="0 0 32 32"><path d="M4 20V15a12 12 0 0124 0v5M9 15c-6 1-7 3-6 8s4 5 7 4zM23 15c6 1 7 3 6 8s-4 5-7 4zM13 18v4m3-7v11m3-8v4"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol></defs></svg>
+<main id="stage">
+<img id="art" alt=""><div class="veil"></div>
+<header><a href="../" class="brand" aria-label="返回春至听歌手记"><i><svg><use href="#ears"/></svg></i>春至<span>CHUNZHI</span></a>
+<div class="group"><button class="round" id="download" title="保存壁纸" aria-label="保存壁纸"><svg><use href="#save"/></svg></button>
+<button class="chip" id="actions"><svg><use href="#ears"/></svg>玩桌宠</button><button class="chip primary" id="skins"><svg><use href="#tune"/></svg>换肤</button></div></header>
+<article><div class="kicker" id="track"></div>
+<h1 id="name"></h1><p id="desc"></p>
+<button id="pet" aria-label="点击桌宠互动，可左右拖动"><canvas id="petbox" width="384" height="416"></canvas><span id="speech">戳戳我们</span></button>
+<div id="take"><div class="links"><button class="chip primary" id="getset">下载这套</button><a class="chip" href="./guide.html">安装说明</a><a class="chip" href="../skins/">纯稚九款 ↗</a></div><small>免费自用 · AI 辅助创作 · 非官方</small></div></article>
+<div class="end"><nav aria-label="选择画面"></nav><div class="group"><button class="round" id="back" aria-label="上一张"><svg><use href="#prev"/></svg></button><button class="round" id="next" aria-label="下一张"><svg style="transform:rotate(180deg)"><use href="#prev"/></svg></button></div></div>
+</main>
+<dialog id="pane" aria-labelledby="panelname"><div class="line"><h2 id="panelname"></h2><button class="round" aria-label="关闭" id="exit"><svg><use href="#close"/></svg></button></div>
+<div id="board"></div><small id="feedback" aria-live="polite"></small><textarea id="manual" readonly aria-label="手动复制导入码"></textarea></dialog>
+<div id="status" role="status"></div>
+<script src="make-package.js"></script><script>
+const editions=[{"id":"one","name":"白昼来信","tagline":"这一边，给你留着。","num":"01","role":"白衣","appearance":"light","colors":{"background":"#FFF7EF","panel":"#FFFEFC","panelAlt":"#F7EBDD","accent":"#97542E","accentAlt":"#AC643D","secondary":"#376C74","highlight":"#BD713B","text":"#332D2A","muted":"#725F52","line":"rgba(141, 97, 61, .22)"},"theme":{"light":"codex-theme-v1:{\"codeThemeId\":\"github-light\",\"theme\":{\"accent\":\"#97542E\",\"contrast\":19,\"fonts\":{\"ui\":\"SF Pro Text\",\"code\":\"SF Mono\"},\"ink\":\"#332D2A\",\"opaqueWindows\":false,\"semanticColors\":{\"diffAdded\":\"#217044\",\"diffRemoved\":\"#AC3844\",\"skill\":\"#775096\"},\"surface\":\"#FFF7EF\"},\"variant\":\"light\"}","dark":"codex-theme-v1:{\"codeThemeId\":\"nord\",\"theme\":{\"accent\":\"#F9B985\",\"contrast\":32,\"fonts\":{\"ui\":\"SF Pro Text\",\"code\":\"SF Mono\"},\"ink\":\"#FFEAD5\",\"opaqueWindows\":false,\"semanticColors\":{\"diffAdded\":\"#84D9A1\",\"diffRemoved\":\"#FF9B98\",\"skill\":\"#CBBCFF\"},\"surface\":\"#2A211F\"},\"variant\":\"dark\"}"},"art":"assets/one.png","sheet":"assets/one-desktop.webp","web":"assets/one-web.webp"},{"id":"eight","name":"等一颗流星","tagline":"愿望先不说，等你看见。","num":"08","role":"青衣","appearance":"dark","colors":{"background":"#0D2339","panel":"#132E47","panelAlt":"#1A3953","accent":"#8AD8E2","accentAlt":"#A9D7FD","secondary":"#77B6E3","highlight":"#FFC498","text":"#EBF5FF","muted":"#B6CDDF","line":"rgba(146, 200, 230, .25)"},"theme":{"light":"codex-theme-v1:{\"codeThemeId\":\"github-light\",\"theme\":{\"accent\":\"#24588D\",\"contrast\":19,\"fonts\":{\"ui\":\"SF Pro Text\",\"code\":\"SF Mono\"},\"ink\":\"#183047\",\"opaqueWindows\":false,\"semanticColors\":{\"diffAdded\":\"#217044\",\"diffRemoved\":\"#AC3844\",\"skill\":\"#775096\"},\"surface\":\"#EFF6FF\"},\"variant\":\"light\"}","dark":"codex-theme-v1:{\"codeThemeId\":\"nord\",\"theme\":{\"accent\":\"#8AD8E2\",\"contrast\":32,\"fonts\":{\"ui\":\"SF Pro Text\",\"code\":\"SF Mono\"},\"ink\":\"#EBF5FF\",\"opaqueWindows\":false,\"semanticColors\":{\"diffAdded\":\"#84D9A1\",\"diffRemoved\":\"#FF9B98\",\"skill\":\"#CBBCFF\"},\"surface\":\"#0D2339\"},\"variant\":\"dark\"}"},"art":"assets/eight.png","sheet":"assets/eight-desktop.webp","web":"assets/eight-web.webp"},{"id":"duet","name":"分你一只耳机","tagline":"等你戴好了，我再按播放。","num":"01 + 08","role":"同听","appearance":"light","colors":{"background":"#F1FAF6","panel":"#FCFFFD","panelAlt":"#DFEFE9","accent":"#14685F","accentAlt":"#227B72","secondary":"#336E7A","highlight":"#A66332","text":"#153D39","muted":"#4B6D67","line":"rgba(25, 102, 88, .22)"},"theme":{"light":"codex-theme-v1:{\"codeThemeId\":\"github-light\",\"theme\":{\"accent\":\"#14685F\",\"contrast\":19,\"fonts\":{\"ui\":\"SF Pro Text\",\"code\":\"SF Mono\"},\"ink\":\"#153D39\",\"opaqueWindows\":false,\"semanticColors\":{\"diffAdded\":\"#217044\",\"diffRemoved\":\"#AC3844\",\"skill\":\"#775096\"},\"surface\":\"#F1FAF6\"},\"variant\":\"light\"}","dark":"codex-theme-v1:{\"codeThemeId\":\"nord\",\"theme\":{\"accent\":\"#80DECA\",\"contrast\":32,\"fonts\":{\"ui\":\"SF Pro Text\",\"code\":\"SF Mono\"},\"ink\":\"#E2F6EE\",\"opaqueWindows\":false,\"semanticColors\":{\"diffAdded\":\"#84D9A1\",\"diffRemoved\":\"#FF9B98\",\"skill\":\"#CBBCFF\"},\"surface\":\"#102C2D\"},\"variant\":\"dark\"}"},"art":"assets/duet.png","sheet":"assets/duet-desktop.webp","web":"assets/duet-web.webp"}];
+const $=q=>document.querySelector(q),E=id=>document.getElementById(id), box=E('petbox'), ctx=box.getContext('2d'),panel=E('pane'),board=E('board'),pet=E('pet');
+const times=[[280,110,110,140,140,320],[120,120,120,120,120,120,120,220],[120,120,120,120,120,120,120,220],[140,140,140,280],[140,140,140,140,280],[140,140,140,140,140,140,140,240],[150,150,150,150,150,260],[120,120,120,120,120,220],[150,150,150,150,150,280]];
+const names=['眨眨眼','往右跑','往左跑','打招呼','跳一下','没电啦','等你呢','敲键盘','仔细瞧','看对方'];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+let idx=2,action=0,start=0,until=0,gaze=-1,gazeEnd=0,images=[],drag=null,pos=0,hide,saveTimer,serial=0,dragged=false;
+function face(img,row,col,dx=0,sz=384,y=0){
+ if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,192*col,208*row,192,208,dx,y,sz,sz*208/192)
+}
+function play(a,time=2350,words=names[a]){
+ action=a;start=performance.now();until=start+time;gaze=-1;
+ E('speech').textContent=words;clearTimeout(hide);hide=setTimeout(()=>E('speech').textContent=idx==2?'戳戳我们':'戳戳我',time+100)
+}
+function paint(t){
+ ctx.clearRect(0,0,384,416)
+ let a=(t<until)?action:0, im=images[idx];
+ if(a===9){
+  const f=Math.min(4,Math.floor((t-start)/115),Math.max(0,Math.floor((until-t)/115)));
+  face(images[0],f===0?0:9,f,0,201,164);face(images[1],f===0?0:10,(8-f)%8,174,210,154)
+ }else if(a===0&&t>until&&gaze>=0&&t<gazeEnd){
+  face(im,9+Math.floor(gaze/8),gaze%8)
+ }else{
+  const dur=times[a], loop=dur.reduce((n,v)=>n+v,0);
+  let at=(t-start)%loop, col=0;
+  while(col<dur.length-1&&at>dur[col])at-=dur[col++];
+  face(im,a,still&&t>until?0:col)
+ }
+ requestAnimationFrame(paint)
+}
+function enter(n){
+ idx=(n+3)%3;let d=editions[idx];document.body.classList.toggle('dark',d.appearance==='dark')
+ for(let [k,v] of Object.entries({bg:d.colors.background,ink:d.colors.text,accent:d.colors.accent,mut:d.colors.muted}))document.body.style.setProperty('--'+k,v)
+ E('art').src=d.art;E('art').alt=d.name+' · 湖畔插画'; E('track').textContent='TRACK   /   '+d.num;
+ E('desc').textContent=d.tagline;E('name').textContent=d.name;
+ document.querySelectorAll('.tab').forEach((t,j)=>t.setAttribute('aria-pressed',j===idx))
+ pos=0;pet.style.transform='';play(0,650,idx===2?'戳戳我们':'戳戳我')
+}
+editions.forEach((d,j)=>{const img=new Image();img.src=d.sheet;images.push(img)
+ const el=document.createElement('button');el.className='tab';el.innerHTML='<img alt=""><div><small>'+d.num+'</small><b>'+d.role+'</b></div>';el.querySelector('img').src=d.art;el.onclick=()=>enter(j);$('nav').append(el)
+})
+E('back').onclick=()=>enter(idx-1);E('next').onclick=()=>enter(idx+1)
+window.addEventListener('keydown',e=>{if(!panel.open&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();enter(idx+(e.key==='ArrowLeft'?-1:1))}})
+window.addEventListener('pointermove',e=>{if(panel.open||e.pointerType==='touch'||drag||still)return
+const r=box.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height*.5
+gaze=Math.hypot(x,y)<24?-1:(Math.round(Math.atan2(x,-y)*8/Math.PI)+16)%16;gazeEnd=performance.now()+1300})
+pet.onpointerdown=e=>{dragged=false;pet.setPointerCapture(e.pointerId);drag=[e.clientX,pos];pet.style.cursor='grabbing'}
+pet.onpointermove=e=>{if(!drag)return;const x=e.clientX-drag[0];if(!dragged&&Math.abs(x)<6)return;dragged=true;
+let prev=pos;pos=Math.max(-innerWidth*.03,Math.min(innerWidth*.91-pet.offsetWidth,drag[1]+x));pet.style.transform='translateX('+pos+'px)';
+const a=pos>prev?1:2;if(action!==a||performance.now()>until)play(a,1800,'跑起来');until=performance.now()+450}
+pet.onlostpointercapture=()=>{drag=null;pet.style.cursor='grab'}
+window.onresize=()=>{pos=0;pet.style.transform=''}
+let taps=0;pet.onclick=e=>{if(e.detail&&dragged){dragged=false;return}let choices=idx===2?[9,4,3,6]:[3,4,7,6];let a=choices[taps++%4];play(a,1800,a===9?'你也在听呀':names[a])}
+function download(data,filename){let anchor=document.createElement('a');anchor.href=data;anchor.download=filename;document.body.append(anchor);anchor.click();anchor.remove()}
+E('download').onclick=()=>download(editions[idx].art,'春至-'+editions[idx].name+'.png')
+function sheet(title){E('panelname').textContent=title;E('feedback').textContent='';E('manual').style.display='none';board.innerHTML='';panel.showModal()}
+E('exit').onclick=()=>panel.close(); panel.onclick=e=>{if(e.target===panel){let r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}}
+E('actions').onclick=()=>{
+ sheet(idx===2?'今天一起上班':'今天陪你上班')
+ board.innerHTML='<p>移动鼠标试试它的视线，也能按住小家伙左右拖动。选一个动作，回到画面就能看到。</p><div id="chips"></div><p><small>这里演示桌宠动作。双只版的「看对方」是预览页彩蛋，客户端的动作由应用触发。</small></p>'
+ names.slice(0,idx===2?10:9).forEach((label,j)=>{let b=document.createElement('button');b.className='chip';b.textContent=label;b.onclick=()=>{panel.close();play(j,2650)};E('chips').append(b)})
+}
+E('skins').onclick=()=>{
+ const d=editions[idx];sheet(d.name);
+ board.innerHTML='<p>在 Codex 设置的「外观」中，先复制保留当前主题，再把下方配色导入对应的亮色或暗色栏。</p>'
+ for(const k of ['light','dark']){
+ let item=document.createElement('div'),code=d.theme[k],t=JSON.parse(code.split('v1:')[1]).theme;item.className='palette';item.style='--a:'+t.accent+';--s:'+t.surface+';background:'+t.surface+';color:'+t.ink;
+ item.innerHTML='<div><b>'+(k==='light'?'日间配色':'夜间配色')+'</b><small>'+t.accent+' · '+t.surface+'</small></div><button>复制配色</button>'
+ item.querySelector('button').onclick=async()=>{const m=E('manual');m.value=code
+ try{await navigator.clipboard.writeText(code);m.style.display='none';E('feedback').textContent='配色已复制。'}
+ catch{m.style.display='block';m.select();let ok=false;try{ok=document.execCommand('copy')}catch{}E('feedback').textContent=ok?'配色已复制。':'已选中导入码，请按 ⌘C 或 Ctrl+C。';if(ok)m.style.display='none'}
+ };board.append(item)}
+ board.insertAdjacentHTML('beforeend','<p><small>导入配色只会更改颜色和字体。图片版依赖第三方工具。Codex 可用 Dream Skin，WorkBuddy 可用 Theme Manager，详见套装说明。</small></p><p><button class="chip" id="wall">保存这张壁纸</button></p>');E('wall').onclick=E('download').onclick
+}
+E('getset').onclick=function(){const d=editions[idx];SpringDownload.save(this,[d],'all','春至-'+d.name)}
+enter(2);requestAnimationFrame(paint)
+</script></body></html>
