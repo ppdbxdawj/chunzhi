@@ -15,7 +15,7 @@
       content="把白小纯和青稚的更新交给自己的助手。可复制订阅指令、订阅 RSS，或用本机 MCP 和命令行查看公开来源。"
     />
     <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="agent.css?v=2.2" />
+    <link rel="stylesheet" href="agent.css?v=2.3" />
     <link rel="icon" href="../mark.svg" />
     <link rel="alternate" type="application/rss+xml" title="春至 · 纯稚新糖速递" href="../rss.xml" />
     <script type="module" src="copy.js"></script>
@@ -32,8 +32,8 @@
         <span class="eyebrow">白小纯 × 青稚</span>
         <h1>新糖订阅</h1>
         <img
-          src="../summer.webp?v=red-thread"
-          alt="白衣 1 号身边是稍矮些、戴着眼镜的青衣 8 号，红线连起小刺猬和小兔子。"
+          src="../summer.webp?v=face-to-face"
+          alt="戴眼镜的 8 号和高一点的 1 号相视而笑，手里的小兔子和小刺猬由一根红线牵着。"
         />
       </section>
       <div class="shortcut">
@@ -119,8 +119,7 @@
             ><button type="button" class="line" data-copy="feed">复制地址</button>
           </div>
           <p class="morelinks">
-            <a href="../events.json">日历 ↗</a>　<a href="../archive.json">资料库 ↗</a>　<a
-              href="../llms.txt"
+            <a href="../events.json">日历 ↗</a>　<a href="../archive.json">资料库 ↗</a>　<a href="../llms.txt"
               >给助手的说明 ↗</a
             >　<a href="../openapi.json">OpenAPI ↗</a>　<a
               href="https://raw.githubusercontent.com/ppdbxdawj/chunzhi/main/news/feed.json"
@@ -157,6 +156,7 @@ node agent.mjs --ask "彩排站位"
 node agent.mjs --calendar --period week
 node agent.mjs --archive --kind 采访
 node agent.mjs --watch "g:deal:any,g:gala:any" --json
+node agent.mjs --sources --q 陪看
 node agent.mjs --today --multi
 node agent.mjs --report 24h
 node agent.mjs --report week --date 2026-12-16
@@ -169,10 +169,9 @@ node agent.mjs --after 2026-12-16T08:00+08:00 --json</pre>
           <button type="button" class="line" data-copy="examples">复制示例</button>
         </details>
         <details>
-          <summary>MCP · 十个只读工具</summary>
+          <summary>MCP · 十一个只读工具</summary>
           <p>
-            按上面的命令下载代码。在支持本地 stdio
-            的客户端填写下方配置。先将示例路径换成自己电脑上的完整路径。
+            按上面的命令下载代码。在支持本地 stdio 的客户端填写下方配置。先将示例路径换成自己电脑上的完整路径。
           </p>
           <label class="pathLabel"
             >本机 agent.mjs 文件位置<input
@@ -198,14 +197,15 @@ node agent.mjs --after 2026-12-16T08:00+08:00 --json</pre>
             <dd>用中文简短提问，或贴作品长链接找原帖。</dd>
             <dt>chunzhi_digest</dt>
             <dd>
-              按平台、类别、专题、原帖日期或站内修订时间找内容。<code>multi</code>
-              只留至少两条原帖的话题。<code>pair</code> 只看双人选集，里面也有回看和二创。
+              按平台、类别、专题、原帖日期或站内修订时间找内容。<code>multi</code> 只留至少两条原帖的话题。<code
+                >pair</code
+              >
+              只看双人选集，里面也有回看和二创。
             </dd>
             <dt>chunzhi_report</dt>
             <dd>
-              日、周、月和近 24 小时回顾。<code>period</code> 用 day、week、month 或
-              24h。指定日历周期时可附日期 <code>date</code>。汇总统计涵盖所有命中，翻页用
-              <code>nextOffset</code>。
+              日、周、月和近 24 小时回顾。<code>period</code> 用 day、week、month 或 24h。指定日历周期时可附日期
+              <code>date</code>。汇总统计涵盖所有命中，翻页用 <code>nextOffset</code>。
             </dd>
             <dt>chunzhi_item</dt>
             <dd>按话题编号或春至分享链接查看完整来源，确认是否已经撤回。</dd>
@@ -214,11 +214,13 @@ node agent.mjs --after 2026-12-16T08:00+08:00 --json</pre>
             <dt>chunzhi_status</dt>
             <dd>看网站最近一次核对时间、来源覆盖和新帖时间。</dd>
             <dt>chunzhi_calendar</dt>
-            <dd>
-              按人、日期查比赛、活动和商务。默认防剧透，确认想看赛果再加 <code>spoilers: true</code>。
-            </dd>
+            <dd>按人、日期查比赛、活动和商务。默认防剧透，确认想看赛果再加 <code>spoilers: true</code>。</dd>
             <dt>chunzhi_archive</dt>
             <dd>按类别、人物和关联话题查采访、视频或时间线。</dd>
+            <dt>chunzhi_sources</dt>
+            <dd>
+              看<a href="../sources.html">固定追更的作者和栏目</a>，传 <code>q</code> 只查某人或某类目录。
+            </dd>
             <dt>chunzhi_watch</dt>
             <dd>
               用关注串 <code>watch</code> 蹲后续。比如
@@ -251,8 +253,7 @@ node agent.mjs --after 2026-12-16T08:00+08:00 --json</pre>
         </details>
       </section>
       <div class="guideFoot">
-        <a href="../">返回小报</a
-        ><a href="https://github.com/ppdbxdawj/chunzhi/tree/main/news">GitHub 源码 ↗</a
+        <a href="../">返回小报</a><a href="https://github.com/ppdbxdawj/chunzhi/tree/main/news">GitHub 源码 ↗</a
         ><a href="https://github.com/ppdbxdawj/chunzhi/tree/main/news/connectors">采集工具 ↗</a>
       </div>
     </main>

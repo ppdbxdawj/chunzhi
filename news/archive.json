@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checked": "2026-12-16T22:34+08:00",
+  "checked": "2026-12-16T22:52+08:00",
   "items": [
     {
       "id": "v-rescue",
@@ -1079,6 +1079,120 @@
       ],
       "rev": 1,
       "updated": "2026-12-16T22:34+08:00"
+    },
+    {
+      "id": "p-qing-winter",
+      "kind": "图册",
+      "who": "qing",
+      "date": "2026-12-16",
+      "title": "青稚的「中登温馨提示」，这回配了四张图",
+      "body": "晚上十点多，青稚提醒大家天冷了别感冒。昨天那组三张只配了两个表情，也一起放在这儿了。",
+      "tag": "青稚微博",
+      "refs": [
+        [
+          "12 月 16 日 · 四张",
+          "https://www.sina.cn/news/detail/5376875217289642.html"
+        ],
+        [
+          "12 月 15 日 · 三张",
+          "https://www.sina.cn/news/detail/5376413974924114.html"
+        ]
+      ],
+      "topics": [],
+      "rev": 1,
+      "updated": "2026-12-16T22:49+08:00"
+    },
+    {
+      "id": "p-bai-diary",
+      "kind": "图册",
+      "who": "bai",
+      "date": "2026-12-14",
+      "title": "小纯的修炼日记，这次只留了两张图",
+      "body": "文案只写了「分享图片」。想存图的，点进微博看正文下的两张。隔了两天，他又发了一组合作照。",
+      "tag": "小纯微博",
+      "refs": [
+        [
+          "12 月 14 日 · 两张",
+          "https://www.sina.cn/news/detail/5376087631597491.html"
+        ],
+        [
+          "12 月 16 日 · 合作照",
+          "https://www.sina.cn/news/detail/5376690747867476.html"
+        ]
+      ],
+      "topics": [],
+      "rev": 1,
+      "updated": "2026-12-16T22:49+08:00"
+    },
+    {
+      "id": "v-tangmalu",
+      "kind": "视频",
+      "who": "both",
+      "date": "2026-11-28",
+      "title": "想从初见一路看下来，去唐马鹿的纯稚合集",
+      "body": "点开是第 14 回，38 分 29 秒。想倒回去从头看的话，展开播放器旁边的合集，第一回只有 12 分 57 秒。合集里还夹了几支短视频，按标题上的回数找更准。",
+      "tag": "B 站陪看",
+      "refs": [
+        [
+          "唐马鹿 · 第 14 回",
+          "https://www.bilibili.com/video/av117693009107337/"
+        ],
+        [
+          "从第一回找起",
+          "https://space.bilibili.com/43111066/channel/collectiondetail?sid=9494127"
+        ]
+      ],
+      "topics": [],
+      "rev": 1,
+      "updated": "2026-12-16T22:49+08:00"
+    },
+    {
+      "id": "v-yuenan",
+      "kind": "视频",
+      "who": "both",
+      "date": "2026-11-25",
+      "title": "饭桌那场争执，跟粤男有话儿再看一次",
+      "body": "这场拆成了四段，第一段 6 分 32 秒。想换个心情，可以顺着合集翻到第 11 回，跟他们一起听陈晓楠和两个人聊了些什么。",
+      "tag": "B 站陪看",
+      "refs": [
+        [
+          "粤男有话儿 · 第 8 回",
+          "https://www.bilibili.com/video/av117676986925430/"
+        ],
+        [
+          "展开陪看合集",
+          "https://space.bilibili.com/274412048/channel/collectiondetail?sid=9544272"
+        ]
+      ],
+      "topics": [
+        "vote",
+        "girls",
+        "chen"
+      ],
+      "rev": 1,
+      "updated": "2026-12-16T22:49+08:00"
+    },
+    {
+      "id": "v-rex",
+      "kind": "视频",
+      "who": "both",
+      "date": "2026-11-06",
+      "title": "悬崖小屋那段，听方山厨子从电竞聊起",
+      "body": "这支陪看有 1 小时 9 分 56 秒。想先听一小段，可以展开同一合集，找单聊白小纯和青稚的那条，只有 5 分 36 秒。",
+      "tag": "B 站陪看",
+      "refs": [
+        [
+          "方山厨子Rex · 悬崖小屋",
+          "https://www.bilibili.com/video/av117567666585724/"
+        ],
+        [
+          "看合集",
+          "https://space.bilibili.com/274459325/channel/collectiondetail?sid=9706816"
+        ]
+      ],
+      "topics": [],
+      "rev": 1,
+      "updated": "2026-12-16T22:52+08:00"
     }
   ]
 }

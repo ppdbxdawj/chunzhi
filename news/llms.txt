@@ -4,13 +4,15 @@
 
 ## 数据
 
+- [定点追更](https://ppdbxdawj.github.io/chunzhi/news/sources.json) 可用 chunzhi_sources 查询。以 id 和 rev 识别目录变化，读取受限沿用最近成功位置。先到原帖核对，豆列收藏、合集调整不代表新作品。
+
 - [公开索引](https://ppdbxdawj.github.io/chunzhi/news/feed.json) 用于搜索和订阅。读取失败时可以尝试 [备用快照](https://raw.githubusercontent.com/ppdbxdawj/chunzhi/main/news/feed.json)。
 - [检查记录](https://ppdbxdawj.github.io/chunzhi/news/checks.json) 最多 72 次，倒序显示检查时间和平台状态。若首条晚于索引，提醒本期仍是旧快照。
 - [RSS](https://ppdbxdawj.github.io/chunzhi/news/rss.xml) 最近 40 个话题，稳定链接。需要更正和撤回通知时用 JSON。
 - [公开日历](https://ppdbxdawj.github.io/chunzhi/news/events.json) 查询比赛、活动和商务。只想看日程时，请用 [日历订阅](https://ppdbxdawj.github.io/chunzhi/news/calendar.ics) 获取已确认场次。
 - [资料库](https://ppdbxdawj.github.io/chunzhi/news/archive.json) 补视频、图册、时间线、采访、联创和看赛指南。topics 对应小报话题编号。
 - [OpenAPI](https://ppdbxdawj.github.io/chunzhi/news/openapi.json) 公开只读文件的结构。所有条件筛选在客户端完成。
-- [使用说明](https://ppdbxdawj.github.io/chunzhi/news/agent/) 可复制查询，CLI 与本机 stdio MCP 的 10 个只读工具。
+- [使用说明](https://ppdbxdawj.github.io/chunzhi/news/agent/) 可复制查询，CLI 与本机 stdio MCP 的 11 个只读工具。
 - [源码](https://github.com/ppdbxdawj/chunzhi/tree/main/news) 编辑、校验、归档与自动化测试。
 
 ## 速读

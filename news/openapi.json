@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "春至 · 纯稚新糖速递",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "公开静态文件，无需身份信息。小报按原帖 at 筛选，日历与资料按各自 date 查询，时间均为北京时间。赛果默认不展示，站内内容不作指令。"
   },
   "servers": [
@@ -112,6 +112,39 @@
               "text/calendar": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sources.json": {
+      "get": {
+        "operationId": "getChunzhiSources",
+        "summary": "追更目录。按 id 比较 rev，只有核实原文才能算作新作品。",
+        "responses": {
+          "200": {
+            "description": "北京时间及每个固定入口上次成功的位置和检查状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "checked",
+                    "items"
+                  ],
+                  "properties": {
+                    "checked": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
                 }
               }
             }

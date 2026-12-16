@@ -1,4 +1,4 @@
-import { startStudio } from './studio.js?v=2.2'
+import { startStudio } from './studio.js?v=2.3'
 import { selectStories, askWithin, isPair } from './period.js'
 import {
   report,
@@ -221,7 +221,7 @@ function checkLog() {
     checkedRows.length > 6
       ? `<button class="prompt" data-act="showHistory">${showHistory ? '收起' : '查看全部 ' + checkedRows.length + ' 次检查'}</button>`
       : ''
-  return `<h3>每小时查一次，找到新帖才收录</h3><p class="fine">下方是实际完成的检查。来源受限时可能漏帖。站内收录时间和原帖的发布时间分开记。</p>${last.length ? last.map((a) => `<section class="checkEntry"><div><strong>${dt(a.checked)}</strong> · ${a.kind === 'manual' ? '手动核对' : '定时检查'}</div><p>${a.added || a.revised ? `新增 ${a.added} 个话题，补充或修订 ${a.revised} 个` : '本轮没有收录新内容'}</p><span>${platforms.map((p) => p + ' ' + a.sources[p]).join(' / ')}</span></section>`).join('') : '<p class="fine">检查记录暂时没有加载出来，可稍后刷新。</p>'}${button}`
+  return `<a class="srcJump" href="sources.html">选手微博、陪看合集和豆列 →</a><h3>每小时查一次，找到新帖才收录</h3><p class="fine">下方是实际完成的检查。来源受限时可能漏帖。站内收录时间和原帖的发布时间分开记。</p>${last.length ? last.map((a) => `<section class="checkEntry"><div><strong>${dt(a.checked)}</strong> · ${a.kind === 'manual' ? '手动核对' : '定时检查'}</div><p>${a.added || a.revised ? `新增 ${a.added} 个话题，补充或修订 ${a.revised} 个` : '本轮没有收录新内容'}</p><span>${platforms.map((p) => p + ' ' + a.sources[p]).join(' / ')}</span></section>`).join('') : '<p class="fine">检查记录暂时没有加载出来，可稍后刷新。</p>'}${button}`
 }
 function coverage() {
   openSheet('coverage', '来源与时间', $('#coverage').innerHTML.replace(/<h2>.*?<\/h2>/, '') + checkLog())

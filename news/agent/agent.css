@@ -26,7 +26,7 @@ header .container {
 .guide .cover {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 3.12;
+  aspect-ratio: 2061 / 763;
   display: flex;
   flex-direction: column;
   justify-content: center;

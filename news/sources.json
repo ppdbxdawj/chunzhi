@@ -1,0 +1,429 @@
+{
+  "schema": 1,
+  "checked": "2026-12-16T22:51+08:00",
+  "items": [
+    {
+      "id": "qing",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 1,
+      "mark": {
+        "key": "2026-12-16T22:13+08:00",
+        "count": 100,
+        "ref": "5376875217289642"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "qing",
+        "name": "青稚",
+        "owner": "Tianba青稚",
+        "kind": "sina",
+        "group": "本人",
+        "url": "https://www.sina.cn/media/7476539366",
+        "tip": "微博里的照片、比赛和直播通知。"
+      }
+    },
+    {
+      "id": "bai",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 1,
+      "mark": {
+        "key": "2026-12-16T10:00+08:00",
+        "count": 97,
+        "ref": "5376690747867476"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "bai",
+        "name": "白小纯",
+        "owner": "童家堡白小纯",
+        "kind": "sina",
+        "group": "本人",
+        "url": "https://www.sina.cn/media/6739933108",
+        "tip": "翻「小纯修炼日记」，也能在这儿找到新合作。"
+      }
+    },
+    {
+      "id": "tang",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 2,
+      "mark": {
+        "key": "18",
+        "count": 18,
+        "ref": "1e33dfabc0f23fbf"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "tang",
+        "name": "唐马鹿",
+        "owner": "唐马鹿",
+        "kind": "bili",
+        "group": "陪看",
+        "url": "https://space.bilibili.com/43111066/channel/collectiondetail?sid=9494127",
+        "reader": "https://www.bilibili.com/video/av117693009107337/",
+        "tip": "想从第一回补起就选这份。番外穿插在中间，按标题找回数。"
+      }
+    },
+    {
+      "id": "yue",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 2,
+      "mark": {
+        "key": "19",
+        "count": 19,
+        "ref": "dd303cff8cc5cdfb"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "yue",
+        "name": "粤男有话儿",
+        "owner": "粤男有话儿",
+        "kind": "bili",
+        "group": "陪看",
+        "url": "https://space.bilibili.com/274412048/channel/collectiondetail?sid=9544272",
+        "reader": "https://www.bilibili.com/video/av117676986925430/",
+        "tip": "想直接看饭桌争执，点第 8 回。第 11 回第 5 段还能看到买菜。"
+      }
+    },
+    {
+      "id": "rex",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 2,
+      "mark": {
+        "key": "4",
+        "count": 4,
+        "ref": "a64301e35456a51d"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "rex",
+        "name": "方山厨子Rex",
+        "owner": "方山厨子Rex",
+        "kind": "bili",
+        "group": "陪看",
+        "url": "https://space.bilibili.com/274459325/channel/collectiondetail?sid=9706816",
+        "reader": "https://www.bilibili.com/video/av117567666585724/",
+        "tip": "听听从电竞角度看节目的人怎么说。悬崖那一期有一个多小时。"
+      }
+    },
+    {
+      "id": "history",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 2,
+      "mark": {
+        "key": "2026-12-16T19:24+08:00",
+        "count": 358,
+        "ref": "508893863"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "history",
+        "name": "纯稚考古",
+        "owner": "SEVENTEEN",
+        "kind": "dou",
+        "group": "豆列",
+        "url": "https://www.douban.com/doulist/165236704/",
+        "tip": "以前一起打比赛的时候，队友都怎么说？从这儿翻旧帖。"
+      }
+    },
+    {
+      "id": "show",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 2,
+      "mark": {
+        "key": "2026-12-16T01:27+08:00",
+        "count": 475,
+        "ref": "508841550"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "show",
+        "name": "纯稚后会友期",
+        "owner": "SEVENTEEN",
+        "kind": "dou",
+        "group": "豆列",
+        "url": "https://www.douban.com/doulist/165236749/",
+        "tip": "看完一集，想找同一段的讨论，到这里翻。"
+      }
+    },
+    {
+      "id": "threads",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 2,
+      "mark": {
+        "key": "2026-12-16T22:37+08:00",
+        "count": 11,
+        "ref": "508932166"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "threads",
+        "name": "纯稚高楼",
+        "owner": "SEVENTEEN",
+        "kind": "dou",
+        "group": "豆列",
+        "url": "https://www.douban.com/doulist/165438647/",
+        "tip": "楼太长找不到下一栋了？这里收了好几栋续楼。"
+      }
+    },
+    {
+      "id": "all-db",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 2,
+      "mark": {
+        "key": "2026-12-15T17:37+08:00",
+        "count": 1008,
+        "ref": "508774037"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "all-db",
+        "name": "纯稚汇总",
+        "owner": "SEVENTEEN",
+        "kind": "dou",
+        "group": "豆列",
+        "url": "https://www.douban.com/doulist/165153021/?sort=time&start=0",
+        "tip": "按收藏时间往前翻，比赛、节目和长评都在里面。"
+      }
+    },
+    {
+      "id": "mango",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 2,
+      "mark": {
+        "key": "2026-12-15",
+        "count": 1,
+        "ref": "914227"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "mango",
+        "name": "《后会友期》",
+        "owner": "芒果TV",
+        "group": "节目",
+        "kind": "mango",
+        "url": "https://www.mgtv.com/h/914227.html",
+        "tip": "节目正片和选集。页面上的更新日期包括整档节目。"
+      }
+    },
+    {
+      "id": "pel",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 1,
+      "mark": {
+        "key": "2026-12-16T22:00+08:00",
+        "count": 101,
+        "ref": "5376871983218862"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "pel",
+        "name": "PEL 和平精英职业联赛",
+        "owner": "PEL和平精英职业联赛",
+        "kind": "sina",
+        "group": "赛事",
+        "url": "https://www.sina.cn/media/7307175708",
+        "tip": "赛程、单挑对阵和官方战报。"
+      }
+    },
+    {
+      "id": "tianba",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 1,
+      "mark": {
+        "key": "2026-12-16T21:45+08:00",
+        "count": 101,
+        "ref": "5376868039788683"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "tianba",
+        "name": "天霸",
+        "owner": "天霸电子竞技俱乐部",
+        "kind": "sina",
+        "group": "赛事",
+        "url": "https://www.sina.cn/media/5261925371",
+        "tip": "看青稚的首发名单和赛后战报。"
+      }
+    },
+    {
+      "id": "tec",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 1,
+      "mark": {
+        "key": "2026-12-16T21:36+08:00",
+        "count": 102,
+        "ref": "5376865973307982"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "tec",
+        "name": "湖南 TEC",
+        "owner": "湖南TEC和平精英分部",
+        "kind": "sina",
+        "group": "赛事",
+        "url": "https://www.sina.cn/media/6292668589",
+        "tip": "看小纯在刺激杯的首发和轮换。"
+      }
+    },
+    {
+      "id": "tjb",
+      "status": "ok",
+      "attempt": "2026-12-16T22:51+08:00",
+      "success": "2026-12-16T22:51+08:00",
+      "changed": "2026-12-16T22:51+08:00",
+      "rev": 1,
+      "misses": 0,
+      "hours": 1,
+      "mark": {
+        "key": "2026-12-16T21:49+08:00",
+        "count": 101,
+        "ref": "5376869190861415"
+      },
+      "trail": [
+        [
+          "2026-12-16T22:51+08:00",
+          "base"
+        ]
+      ],
+      "source": {
+        "id": "tjb",
+        "name": "宜春童家堡",
+        "owner": "宜春童家堡电子竞技俱乐部",
+        "kind": "sina",
+        "group": "赛事",
+        "url": "https://www.sina.cn/media/7479063227",
+        "tip": "小纯的俱乐部动态。每场出战阵容看当天首发。"
+      }
+    }
+  ]
+}

@@ -68,6 +68,7 @@ node agent.mjs --mcp
 | chunzhi_updates | 传 seen 对象，如 `{"positions":1}`，获得未送达条目、更正及已读条目的撤回。首次传空对象会从全部历史开始，指定 limit 时需处理剩余批次。支持 pair、multi、category 等筛选。 |
 | chunzhi_calendar | 按人、时间、类型和阶段查公开日程。默认隐藏赛果，想看时传 `spoilers: true`。 |
 | chunzhi_archive | 查资料库，支持按话题编号 `topic`、关键词和类别筛选。 |
+| chunzhi_sources | 用 q 查选手、陪看合集和豆列的更新位置、检查状态和原始入口。 |
 | chunzhi_watch | 传关注串 `watch` 和已送达的版本表 `seen`，返回待提醒的后续。 |
 
 ### 先看赛程，晚点再补结果
@@ -133,3 +134,12 @@ node collector.mjs check /tmp/chunzhi-edition/feed.json > /dev/null
 使用 Node 20 以上版本执行 `npm test`。安装 Playwright 与 @sparticuz/chromium 后还可运行 `node qa.cjs` 和 `node full-v2.cjs https://ppdbxdawj.github.io/chunzhi/news/ V X`。后者使用初版日历与补片中的具体记录做回归，发布新赛历后请按读者日期和样例更新预期。
 
 封面为主题插画，取材于 1 号与 8 号球衣、兔子和刺猬的意象。站内壁纸缩略图来自本项目既有作品，另见 [壁纸页](../skins/)。图片不是选手的现场记录。
+
+## 追更
+
+[追更](https://ppdbxdawj.github.io/chunzhi/news/sources.html)里可以直接看作者、节目和豆列，选一两家长期跟。清单存于当前浏览器，跟站内话题、活动的关注分开保存。要在其他设备上用，可以从「已追」复制清单给自己的助手。站内阅读备份暂不包含作者列表。
+
+- 用 `node agent.mjs --sources --q 陪看 --json` 查看三份陪看合集和可读稿件。用 `--q 本人` 查两位选手。MCP 工具名为 `chunzhi_sources`。
+- 读 [sources.json](sources.json) 时，先按 `id` 记住 `rev`。以后只有目录变化才涨版本。时间 `attempt` 记录检查，`success` 是最后成功，`mark.key` 的含义由平台决定。看到 `misses` 非零，先提示用户页面受限，再给最后一次成功的结果。
+- 同一作者既可能发新作品，也可能调整旧合集。B 站目录按稿件数量和分段文本指纹对照，豆列按收藏列表的更新时间、首帖和条数，节目按更新日期。微博只记录最新公开帖的时间与编号。只有原作本身有新内容，才值得发提醒。
+- 来源读取由支持公开网页检索的定时助手执行。开源仓库单独部署只会展示已保存的快照。配置和验收见 [编辑说明](EDITOR.md)。

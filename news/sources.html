@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"
+    />
+    <title>春至 · 追更</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="sources.css" />
+    <script type="module" src="source-page.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="./"><img src="mark.svg" width="32" height="32" alt="" />春至</a><a href="./?page=archive">补片</a
+      ><a href="./?page=mine">我蹲的</a><a href="./">回首页 →</a>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>追更<span>。</span></h1>
+        <p>小纯和青稚发的图，想一起重看的那一集，<br />还有总也爬不完的楼。</p>
+      </div>
+      <div id="hint" role="status">正在看各家更新到了哪儿…</div>
+      <nav aria-label="选择来源"></nav>
+      <div id="tools" hidden><button id="copy">复制给助手</button><button id="ack">都看过了</button></div>
+      <textarea id="prompt" readonly hidden aria-label="给助手的追更清单"></textarea>
+      <section id="list" aria-label="逐个查看"></section>
+      <footer>
+        <p>
+          时间按北京时间。点「追更」会把清单记在这个浏览器里，回来就能看哪些目录有变化。想在站外收到提醒，可以把清单复制给支持定时检查的助手。
+        </p>
+        <details>
+          <summary>这些时间怎么看？</summary>
+          <p>
+            “微博”后面是作者页可见的最新发帖时间。置顶会被跳过排序，按作品发布时间比较。点开赛事官号可能看到赛果。
+          </p>
+          <p>
+            豆列按收藏时间更新，收进来的可能是旧帖。B
+            站数字是整个合集的稿件数，含番外和其他嘉宾。点「看选集」可以从已核实的稿件进入。节目页只核对最近一期的日期。
+          </p>
+          <p>
+            站里按小时检查到期的来源。页面只剩简介、内容回退或打开出错时，保留上一次读到的记录。公开页面偶尔有延迟。抖音和小红书目前按作品检索。
+          </p>
+        </details>
+        <a href="agent/">查看订阅方法 →</a>
+      </footer>
+    </main>
+  </body>
+</html>

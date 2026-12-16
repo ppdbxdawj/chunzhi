@@ -407,6 +407,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
     return `<div class="deskGrid"><div>
    <div class="helper">${noStorage ? '当前浏览器不允许本机存储，关闭页面后关注会丢失。' : '关注存在这个浏览器里。回来时，这里会标出新进展。'}想让手机收到提醒，可以订阅日历，或把关注清单交给助手。</div>
    ${changed.length ? `<div class="newItems"><h2>有了新进展 · ${changed.length}</h2>${changed.map((t) => route(t)).join('')}<button data-ack>这些都看过了 ✓</button></div>` : ''}
+   <a class="srcJump" href="sources.html?mine=1">我追的作者和栏目 →</a>
    <h3 class="partTitle">关注清单 · ${all.length}</h3>
    ${rows || '<div class="vacant">还没蹲过什么。<a href="?page=cal" data-route>去看看日历 →</a></div>'}
    ${all.length ? `<div class="personal"><h3>让助手帮你蹲</h3><p>复制后发给你的助手，等它确认下次运行时间。更改关注后需要重新复制。</p><button class="solid2" data-watch-copy>复制给助手</button><button data-code-copy>复制关注串</button><details><summary>查看完整指令</summary><p>${esc(promptWatch())}</p></details></div>` : ''}

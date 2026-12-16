@@ -142,7 +142,7 @@ header .right .mine,
   border-radius: 2px;
   margin: 0;
   box-shadow: none;
-  aspect-ratio: 3.18;
+  aspect-ratio: 2061 / 763;
   min-height: 0;
   background: #edfcff;
   display: flex;
@@ -1270,7 +1270,7 @@ html[data-size='large'] .entry h2 {
     bottom: calc(82px + env(safe-area-inset-bottom));
   }
   #homePage .hero {
-    aspect-ratio: 2.75;
+    aspect-ratio: 2.7;
     width: calc(100% + 40px);
     margin-inline: -20px;
   }
@@ -1880,7 +1880,7 @@ html[data-size='large'] .entry h2 {
     aspect-ratio: 2.36;
   }
   #homePage .hero .mascots img.art {
-    object-position: 65% 50%;
+    object-position: 47% 50%;
   }
   #homePage .hero .lead {
     padding-left: 4%;
@@ -1980,5 +1980,66 @@ html[data-size='large'] .entry h2 {
   }
   .panorama .controls2 {
     gap: 8px;
+  }
+}
+.srcJump {
+  display: inline-flex;
+  align-items: center;
+  color: var(--green);
+  font-size: 14px;
+  min-height: 42px;
+  font-weight: 650;
+}
+.quick .srcJump {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  min-height: 36px;
+}
+@media (max-width: 600px) {
+  .quick .srcJump {
+    font-size: 12px;
+    min-height: 34px;
+  }
+}
+@media (max-width: 374px) {
+  .quick {
+    gap: 7px;
+  }
+  .quick button {
+    gap: 1px;
+  }
+}
+.tabs :is(.tabbar button, .switch, .filter) {
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .left .tabs {
+    gap: 4px;
+  }
+  .left .tabbar {
+    gap: 11px;
+  }
+  .left .actions {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .left .actions .filter svg {
+    display: none;
+  }
+}
+@media (max-width: 347px) {
+  .left .tabs .tabbar button {
+    font-size: 14px;
+  }
+  .left .tabs .tabbar small {
+    display: none;
+  }
+  .left .tabs .tabbar,
+  .left .tabs .actions {
+    gap: 7px;
+  }
+  .left .tabs .switch {
+    gap: 3px;
   }
 }
