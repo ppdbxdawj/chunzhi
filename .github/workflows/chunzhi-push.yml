@@ -1,0 +1,46 @@
+name: 春至小报
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: '预览或试收，预览不会发消息'
+        type: choice
+        options: [preview, feishu, wecom, pushplus, douyin]
+        default: preview
+      confirm:
+        description: '选了真实渠道后，输入「试收一条」才会给该目标发一条测试消息'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: chunzhi-push
+  cancel-in-progress: false
+jobs:
+  digest:
+    if: >-
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      (github.event_name == 'workflow_dispatch' || vars.CHUNZHI_ROUTES != '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+          sparse-checkout: news
+      - name: 按已开通的渠道和频率发小报
+        working-directory: news
+        run: node dispatch.mjs
+        env:
+          TEST_CHANNEL: ${{ inputs.target }}
+          TEST_CONFIRM: ${{ inputs.confirm }}
+          CHUNZHI_ROUTES: ${{ vars.CHUNZHI_ROUTES }}
+          CHUNZHI_FEISHU_WEBHOOK: ${{ secrets.CHUNZHI_FEISHU_WEBHOOK }}
+          CHUNZHI_FEISHU_SECRET: ${{ secrets.CHUNZHI_FEISHU_SECRET }}
+          CHUNZHI_WECOM_WEBHOOK: ${{ secrets.CHUNZHI_WECOM_WEBHOOK }}
+          CHUNZHI_DOUYIN_TOKEN: ${{ secrets.CHUNZHI_DOUYIN_TOKEN }}
+          CHUNZHI_DOUYIN_CONVERSATION_ID: ${{ secrets.CHUNZHI_DOUYIN_CONVERSATION_ID }}
+          CHUNZHI_PUSHPLUS_TOKEN: ${{ secrets.CHUNZHI_PUSHPLUS_TOKEN }}
+          CHUNZHI_PUSHPLUS_TOPIC: ${{ secrets.CHUNZHI_PUSHPLUS_TOPIC }}
