@@ -1,3 +1,4 @@
+import { snapshot, newSteps, readLog } from './story-log.js'
 import { home, source, day } from './core.js'
 import {
   assertScenes,
@@ -56,7 +57,40 @@ export function discover({
     save('scenes', progress)
     if (!localOK()) tip('浏览器没有开放存储，这次关闭后就会清空。')
   }
-  function restore(x) {
+  let versions = readLog(get('sceneLog', {}), progress.saved)
+  const canNote = () => !failed && !loading && !!catalog && !reportDelay()
+  const complete = (m) => m && m.steps.length === catalog?.items.find((x) => x.id === m.id)?.steps.length
+  function point() {
+    const zone = $('#sceneUpdates')
+    if (!zone) return
+    if (!canNote()) {
+      zone.hidden = true
+      return
+    }
+    sync()
+    if (localOK()) versions = readLog(get('sceneLog', versions), progress.saved)
+    let changed = false
+    for (const m of table.filter((m) => placed(m.id) && complete(m))) {
+      if (!versions[m.id]) {
+        versions[m.id] = snapshot(m)
+        changed = true
+      }
+    }
+    if (changed) save('sceneLog', versions)
+    const updates = table.filter((m) => placed(m.id) && newSteps(m, versions[m.id]).length)
+    zone.hidden = !updates.length
+    zone.innerHTML = updates.length
+      ? '<button data-changed-scenes>收藏的名场面有后续 · ' + updates.length + ' 组 →</button>'
+      : ''
+  }
+  const delta = (m) => (canNote() && placed(m.id) ? newSteps(m, versions[m.id]) : [])
+  const remember = (m) => {
+    versions = readLog(get('sceneLog', versions), progress.saved)
+    if (canNote() && placed(m.id) && complete(m)) versions[m.id] = snapshot(m)
+    save('sceneLog', versions)
+    point()
+  }
+  function restore(x, log) {
     sync()
     const next = cleanProgress(x)
     progress = cleanProgress({
@@ -64,6 +98,9 @@ export function discover({
       steps: progress.steps.concat(next.steps),
     })
     keep()
+    versions = readLog({ ...readLog(log, progress.saved), ...versions }, progress.saved)
+    save('sceneLog', versions)
+    point()
   }
   const compact = (date) => (date?.length === 10 ? date.slice(5).replace('-', '.') : date || '')
   const chosen = () => table.find((m) => m.id === selected)
@@ -94,18 +131,20 @@ export function discover({
   function list() {
     const groups = [...new Set(table.map((m) => m.group))]
     const filtered = table.filter((m) => (favorite ? placed(m.id) : !category || m.group === category))
+    if (favorite) filtered.sort((a, b) => delta(b).length - delta(a).length)
     const nav = `<div class="sceneFilters"><button data-scene-group="" ${select(!category && !favorite)}>全部</button>${groups.map((x) => `<button data-scene-group="${esc(x)}" ${select(x === category && !favorite)}>${esc(x)}</button>`).join('')}<button data-scene-saved ${select(favorite)}>我收藏的</button></div>`
     const cols = filtered
       .map((m, i) => {
         const first = m.steps[0],
           count = m.steps.filter(readStep).length
-        return `<button data-moment="${m.id}" class="sceneCard"><small>${String(i + 1).padStart(2, '0')}　${esc(m.group)}${placed(m.id) ? '　★' : ''}</small><strong>${esc(m.name)}</strong><span>${esc(m.hook)}</span><em>从${esc(first.type)}看起 · ${progressText(m)} <b>↗</b></em>${count ? `<meter min="0" max="${m.steps.length}" value="${count}" aria-label="已补完">${count}</meter>` : ''}</button>`
+        return `<button data-moment="${m.id}" class="sceneCard"><small>${String(i + 1).padStart(2, '0')}　${esc(m.group)}${placed(m.id) ? '　★' : ''}${delta(m).length ? '　新进展 ' + delta(m).length : ''}</small><strong>${esc(m.name)}</strong><span>${esc(m.hook)}</span><em>从${esc(first.type)}看起 · ${progressText(m)} <b>↗</b></em>${count ? `<meter min="0" max="${m.steps.length}" value="${count}" aria-label="已补完">${count}</meter>` : ''}</button>`
       })
       .join('')
     view(
       'moments',
       '名场面',
       notice() +
+        '<a class="makeCard" href="postcard.html"><i></i><span>做一张纯稚片单<small>挑几段，换张封面，送给同担。</small></span>↗</a>' +
         nav +
         (cols
           ? `<div class="sceneGrid">${cols}</div><button class="sceneAll" data-act="shelf" data-book="2">只找一段？翻名场面单篇选集 →</button>`
@@ -125,6 +164,7 @@ export function discover({
         '名场面',
         n + (notice() || '<p class="sceneMsg">这组内容已撤下或链接有误。可以回目录看其他名场面。</p>'),
       )
+    const extra = delta(m)
     const sorted = orderSteps(m, ordering),
       next = sorted.find((t) => !readStep(t))
     let others = table.filter((t) => t !== m && t.group === m.group)
@@ -132,7 +172,7 @@ export function discover({
       .map((s, i) => {
         const done = readStep(s)
         const dest = s.kind === 'story' ? '看话题' : s.kind === 'archive' ? '补片页' : '日历详情'
-        return `<li class="${done ? 'sceneDone' : ''}" data-node="${s.kind}-${s.id}"><div class="sceneNum">${String(i + 1).padStart(2, '0')}</div><div class="sceneStep"><div class="sceneType">${esc(s.type)} · ${esc(s.at || '日期待补')} <a href="${esc(s.locator)}" target="_blank" rel="noopener">${dest} ↗</a></div><h4>${esc(s.title)}</h4><p>${esc(s.why)}</p><div class="sceneRefs">${s.refs.map(link).join('')}</div><button class="sceneCheck" data-scene-step="${stepKey(s)}" ${select(done)}>${done ? '✓ 已看完' : '○ 记为看完'}</button></div></li>`
+        return `<li class="${done ? 'sceneDone' : ''}" data-node="${s.kind}-${s.id}"><div class="sceneNum">${String(i + 1).padStart(2, '0')}</div><div class="sceneStep"><div class="sceneType">${extra.includes(s) ? '<strong class="sceneFresh">新进展</strong> · ' : ''}${esc(s.type)} · ${esc(s.at || '日期待补')} <a href="${esc(s.locator)}" target="_blank" rel="noopener">${dest} ↗</a></div><h4>${esc(s.title)}</h4><p>${esc(s.why)}</p><div class="sceneRefs">${s.refs.map(link).join('')}</div><button class="sceneCheck" data-scene-step="${stepKey(s)}" ${select(done)}>${done ? '✓ 已看完' : '○ 记为看完'}</button></div></li>`
       })
       .join('')
     view(
@@ -141,7 +181,8 @@ export function discover({
       n +
         notice() +
         `<p class="sceneLede">${esc(m.description)}</p>
- <div class="sceneTools"><button data-scene-save ${select(placed(m.id))}>${placed(m.id) ? '★ 已收藏' : '☆ 收藏这一组'}</button><button data-scene-copy>复制链接</button><button data-scene-text>复制片单</button></div>
+ <div class="sceneTools"><button data-scene-save ${select(placed(m.id))}>${placed(m.id) ? '★ 已收藏' : '☆ 收藏这一组'}</button><button data-scene-copy>复制链接</button><button data-scene-text>复制片单</button><a class="printCard" href="postcard.html?pick=${m.id}">做成小卡 ↗</a></div>
+ ${extra.length ? '<div class="savedUpdate">收藏后，有 ' + extra.length + ' 段新增或更新 <button data-next-fresh>看变化 ↓</button>' + (complete(m) ? '<button data-note-scene>我知道了</button>' : '') + '</div>' : placed(m.id) ? '<p class="sceneFoot">下次有新片段或原帖补充，首页会提醒你。</p>' : ''}
  <div class="sceneProgress">${progressText(m)} · ${next ? '<button data-scene-skip>从没看过的接着补 ↓</button>' : '<button data-scene-reset>再看一次</button>'}</div>
  <div class="sceneFilters"><button data-flow="earliest" ${select(ordering === 'earliest')}>最早在前</button><button data-flow="latest" ${select(ordering === 'latest')}>最近在前</button><button data-flow="story" ${select(ordering === 'story')}>推荐顺序</button></div>
  <p class="sceneFoot">日期取自对应帖子或资料，旧片重剪看的是发帖日期。点击原帖后回来，自己勾选看到哪儿了。</p><ol class="momentPath">${nest}</ol>${others.length ? hdr('接着补') + others.map(jump).join('') : ''}
@@ -157,7 +198,8 @@ export function discover({
     const rows = picks
       .map((t, i) => {
         const related = table.find((m) => m.steps.some((s) => s.kind === 'story' && s.id === t.id))
-        const kind = t.links.length > 1 ? t.links.length + ' 条原帖' : t.selected ? '编辑推荐' : t.platforms[0]
+        const kind =
+          t.links.length > 1 ? t.links.length + ' 条原帖' : t.selected ? '编辑推荐' : t.platforms[0]
         return `<li class="hotRow"><span class="sceneNum">${String(i + 1).padStart(2, '0')}</span><div class="sceneStep"><div class="sceneType">${esc(t.tag)} · ${esc(kind)}${read()[t.id] >= t.rev ? ' · 已看' : ''}<time>${compact(t.day)} ${t.at.slice(11, 16)}</time></div><button class="hotTitle" data-act="detail" data-row="${t.id}">${esc(t.text)} ›</button><div class="sceneRefs">${t.links.map(link).join('')}</div>${related ? `<button class="hotMore" data-moment="${related.id}">顺着看　${esc(related.name)} →</button>` : ''}</div></li>`
       })
       .join('')
@@ -223,6 +265,7 @@ export function discover({
     const f = getFeed()
     if (!f) return
     if (catalog) table = sceneIndex(catalog, f, docs())
+    point()
     const t = recentPicks(f)[0]
     $('#hotTease').textContent = t?.title || '翻翻之前的名场面'
     if (pending && !sheet.open) {
@@ -261,7 +304,11 @@ export function discover({
   }
   function actions(d, b) {
     if (!getFeed()) return false
-    if ('discover' in d) {
+    if ('changedScenes' in d) {
+      favorite = true
+      category = ''
+      list()
+    } else if ('discover' in d) {
       if (d.discover === 'hot') hot()
       if (d.discover === 'moments') {
         favorite = false
@@ -324,7 +371,13 @@ export function discover({
           ? progress.saved.filter((x) => x !== selected)
           : [selected, ...progress.saved]
         keep()
+        remember(m)
         draw(true)
+      } else if ('noteScene' in d) {
+        remember(m)
+        draw(true)
+      } else if ('nextFresh' in d) {
+        $('.sceneFresh')?.closest('li')?.scrollIntoView({ block: 'center' })
       } else if ('sceneStep' in d || 'sceneReset' in d) {
         const key = d.sceneStep,
           done = progress.steps.includes(key),
@@ -334,7 +387,9 @@ export function discover({
         const top = b.getBoundingClientRect().top
         keep()
         draw(true)
-        const el = [...document.querySelectorAll('[data-scene-step]')].find((x) => x.dataset.sceneStep === key)
+        const el = [...document.querySelectorAll('[data-scene-step]')].find(
+          (x) => x.dataset.sceneStep === key,
+        )
         if (el) sheet.scrollTop += el.getBoundingClientRect().top - top
       } else if ('sceneCopy' in d) copy(m.href)
       else if ('sceneText' in d)
@@ -354,8 +409,9 @@ export function discover({
     return true
   }
   window.addEventListener('storage', (e) => {
-    if (e.key === 'cz1.scenes') {
+    if (e.key === 'cz1.scenes' || e.key === 'cz1.sceneLog') {
       sync()
+      point()
       draw(true)
     }
   })
@@ -364,6 +420,7 @@ export function discover({
     load,
     update,
     restore,
+    versions: () => readLog(versions, progress.saved),
     progress: () => {
       sync()
       return progress

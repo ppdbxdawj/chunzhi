@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#fffdf7" />
+    <title>有几段想和你一起看 · 春至纯稚片单</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="postcard.css" />
+    <link rel="preload" href="postcards.webp" as="image" />
+    <script type="module" src="postcard.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="./"><img src="mark.svg" width="31" height="31" alt="" />春至</a
+      ><a href="./?discover=moments">全部名场面 ↗</a><button id="showSaved">我的片单</button>
+    </header>
+    <main>
+      <section id="reader" hidden>
+        <div class="paper">
+          <div class="image" id="hero" role="img"></div>
+          <div class="intro">
+            <div class="folio"><span>纯 稚 片 单</span><span id="number"></span></div>
+            <h1 id="title"></h1>
+            <p id="blurb"></p>
+            <div class="controls">
+              <button id="edit" class="solid">换几段</button><button id="save">收藏片单</button
+              ><button id="share">分享小卡</button>
+            </div>
+          </div>
+        </div>
+        <div class="listing">
+          <div class="section">
+            <h2>从这里看起</h2>
+            <button id="resume">接着看 ↓</button>
+          </div>
+          <p class="muted" id="counts"></p>
+          <div id="routes"></div>
+          <p class="muted">小卡是同人插画。打开原帖，记得把喜欢留给原作者。进度和收藏只存在这台设备上。</p>
+          <button id="copy" class="plain">复制这份片单的链接</button>
+        </div>
+      </section>
+      <section id="builder" hidden>
+        <div>
+          <h1>给同担挑几段</h1>
+          <p class="muted">先选一张封面。只换图，不会打乱你的片单。</p>
+          <div id="themes"></div>
+          <div class="section">
+            <h2>按这个顺序看</h2>
+            <span id="amount"></span>
+          </div>
+          <ol id="selected"></ol>
+          <button id="preset" class="plain">用这张封面的推荐片单</button>
+        </div>
+        <div>
+          <div class="section">
+            <h2>挑名场面</h2>
+            <button id="useSaved" class="plain">从收藏里挑</button>
+          </div>
+          <input
+            id="finder"
+            type="search"
+            placeholder="搜一句话，或一个梗"
+            aria-label="搜索名场面"
+            maxlength="60"
+          />
+          <div id="picker"></div>
+        </div>
+        <div class="bar">
+          <button id="cancel">取消</button><button class="solid" id="done">生成片单</button>
+        </div>
+      </section>
+      <section id="album" hidden>
+        <div class="section">
+          <h1>我的片单</h1>
+          <button id="closeSaved">返回</button>
+        </div>
+        <p class="muted">只保存在这台设备上，可用首页阅读设置里的备份换设备。</p>
+        <div id="shelf"></div>
+      </section>
+      <section id="loading" aria-live="polite">正在取片单…</section>
+      <div id="warning" role="status"></div>
+      <dialog id="preview">
+        <div class="section"><strong>分享给同好</strong><button id="close">关闭 ×</button></div>
+        <div id="art"></div>
+        <p>长按存图，扫码看这份片单。链接里只有封面和片单顺序。</p>
+        <div class="controls">
+          <button class="solid" id="native" hidden>系统分享</button><a id="file" hidden>下载图片</a
+          ><button id="copyAgain">复制链接</button>
+        </div>
+      </dialog>
+      <p id="toast" role="status" hidden></p>
+    </main>
+    <footer>
+      <a href="./?discover=hot">双人速读</a><a href="./?page=archive">补片</a
+      ><a href="./agent/push.html">订阅小报</a>
+    </footer>
+  </body>
+</html>

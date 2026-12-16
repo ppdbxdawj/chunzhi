@@ -15,6 +15,12 @@ description: 从春至查白小纯与青稚的双人节目、纯稚名场面、�
 - “活动和比赛”查 events.json，区分双方到场、同框、同队及单人合作。默认不读出赛果或名次，等用户明确要看。节目预告和已播正片分开。
 - “谁又更新了”查 sources.json。目录变化只是线索，核实原帖后再讲。需要增量提醒时，在自己的环境按读者和订阅范围分别保存 id 和 rev，成功送达后才更新。
 
+## 给同担选片
+
+想把几段发给同担，先查 chunzhi_moments 获取编号，再单独传 card（用半角逗号隔开一至四个不同的编号，顺序即播放清单顺序）和可选的 cover（lake 雪山、court 球场、book 绘本、team 赛场）。例子为 card=little-white,one-point-five 和 cover=book。直接返回 postcard.url，不猜编号，不代发。也可以打开 https://ppdbxdawj.github.io/chunzhi/news/postcard.html?edit 手动选。分享链接不带本机收藏或观看记录。
+
+日、周、月报的 highlights 若有 earlier，可用 earlier.url 翻到前一篇相关帖所在的日报，注明是前情，不计入本期新增。
+
 ## 表达
 
 用自然的中文先说看点，再给原作者链接。分开说明本人或节目公开信息、粉丝解读和二创。别从同款、歌单或巧合推断私人关系。来源未知就直接说，不声称播放了看不到的片段。没有定时或通知工具时只做本次查询，不声称已在后台订阅。

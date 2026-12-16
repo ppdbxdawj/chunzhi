@@ -1,3 +1,5 @@
+import { previousDay } from './story-log.js'
+import { cleanCards } from './cards.js'
 import { discover } from './discover-view.js'
 import { makeBrief } from './brief.js'
 import { startStudio } from './studio.js?v=2.4'
@@ -16,7 +18,18 @@ import {
   validDate,
 } from './reader.js'
 import { collections, keyword } from './collections.js'
-import { home, platforms, categories, validate, source, find, latest, day, describe, linkFor } from './core.js'
+import {
+  home,
+  platforms,
+  categories,
+  validate,
+  source,
+  find,
+  latest,
+  day,
+  describe,
+  linkFor,
+} from './core.js'
 const $ = (s) => document.querySelector(s)
 const esc = (s) =>
   String(s).replace(
@@ -69,7 +82,15 @@ let readingSpot = get('readingSpot', null),
   unreadPinned = new Set(),
   folded = new Set()
 function savePlace() {
-  if (!feed || busy || focusId || $('#homePage').hidden || modal.open || scrollY < 480 || activeTab !== '全部')
+  if (
+    !feed ||
+    busy ||
+    focusId ||
+    $('#homePage').hidden ||
+    modal.open ||
+    scrollY < 480 ||
+    activeTab !== '全部'
+  )
     return
   const el = [...document.querySelectorAll('#list article:not([hidden])')].find(
     (a) => a.getBoundingClientRect().bottom > 120,
@@ -200,6 +221,17 @@ function dailyReport() {
   const lead = `<div class="issueLead"><small>${r.current ? '更新中 · ' : ''}${r.pairs ? '双人话题 ' + r.pairs + ' 个' : '双人话题暂无'}${r.onlyEdits ? ' · 都是粉丝创作' : ''}</small><h3>${esc(r.lead)}</h3>
  ${!r.total && r.lastDate ? '<button data-act="lastIssue">看最近有新帖的一天 →</button>' : ''}
  ${!r.current ? '<button data-act="jumpToday">回到' + ({ day: '今天', week: '本周', month: '本月' }[period] || '今天') + ' →</button>' : ''}</div>`
+  function earlier(item) {
+    const prior = previousDay(feed, item, r.start + 'T00:00:00+08:00')
+    if (!prior || period === '24h') return ''
+    return (
+      '<button class="earlierDay" data-issue-date="' +
+      prior.date +
+      '" data-edition="day">上次也聊到过 · 看 ' +
+      prior.date.slice(5).replace('-', ' 月 ') +
+      ' 日 →</button>'
+    )
+  }
   const picks = r.picks
     .map(
       (t, i) => `<section class="issueStory">
@@ -213,7 +245,7 @@ function dailyReport() {
    )
    .join(
      '',
-   )}${t.links.length > 2 ? `<button data-act="detail" data-row="${t.id}">另有 ${t.links.length - 2} 条</button>` : ''}</div></div></section>`,
+   )}${t.links.length > 2 ? `<button data-act="detail" data-row="${t.id}">另有 ${t.links.length - 2} 条</button>` : ''}</div>${earlier(t)}</div></section>`,
     )
     .join('')
   const linked = (s) =>
@@ -278,11 +310,11 @@ function myLibrary() {
     'mine',
     '我的阅读记录',
     `<div class="reportSummary"><b>收藏 ${savedCount} 篇，读过 ${readCount} 篇</b><p>点开过 ${clicked.length} 条原帖。只记在这台设备上，打开链接不代表已经看完。</p></div>
- <div class="chips"><button class="line" data-act="saved">我的收藏</button><button class="line" data-discover="moments">名场面和进度</button><button class="line" data-act="exportSaved">导出收藏片单</button><button class="line" data-act="catch">从上次接着看</button><button class="line" data-act="markAll">这页都看过了</button></div>
+ <div class="chips"><button class="line" data-act="saved">我的收藏</button><button class="line" data-discover="moments">名场面和进度</button><a href="postcard.html?album" class="prompt">我的片单 ↗</a><button class="line" data-act="exportSaved">导出收藏片单</button><button class="line" data-act="catch">从上次接着看</button><button class="line" data-act="markAll">这页都看过了</button></div>
  <h3>阅读偏好</h3><div class="chips"><button class="choice" data-act="theme" aria-pressed="${document.documentElement.dataset.theme === 'night'}">夜间阅读</button><button class="choice" data-act="size" aria-pressed="${document.documentElement.dataset.size === 'large'}">大号字体</button></div>
  ${recents.length ? '<h3>最近点开的原帖</h3>' + rows(recents) : ''}
  <h3>换设备时带走收藏、关注和已读</h3>
- <p class="fine">备份包含收藏、已读、名场面补片进度、蹲的活动与补片，还有追更的作者和栏目。导入时合并当前清单。文件只在本机读取。</p><div class="chips reportsActions"><button class="line" data-act="backup">导出备份</button><button class="line" data-act="import">导入备份</button><input hidden type="file" id="restore" accept="application/json,.json"></div>
+ <p class="fine">备份包含收藏、已读、名场面补片进度、收藏的同担片单、蹲的活动与补片，还有追更的作者和栏目。导入时合并当前清单。文件只在本机读取。</p><div class="chips reportsActions"><button class="line" data-act="backup">导出备份</button><button class="line" data-act="import">导入备份</button><input hidden type="file" id="restore" accept="application/json,.json"></div>
  <h3>关于春至</h3><p class="fine">由纯稚粉丝整理。文章归原作者所有，喜欢记得去原帖告诉对方。问题和勘误可以通过 <a class="prompt" href="about.html#feedback">站内指引反馈</a>。</p>`,
   )
 }
@@ -307,7 +339,9 @@ function exportSaved() {
   if (scenes.length)
     entries.push('## 名场面\n\n' + scenes.map((id) => '- ' + home + '?moment=' + id).join('\n'))
   const file = URL.createObjectURL(
-    new Blob(['# 春至 · 我的收藏\n\n' + entries.join('\n\n') + '\n'], { type: 'text/markdown;charset=utf-8' }),
+    new Blob(['# 春至 · 我的收藏\n\n' + entries.join('\n\n') + '\n'], {
+      type: 'text/markdown;charset=utf-8',
+    }),
   )
   const a = document.createElement('a')
   a.download = '春至-收藏片单-' + day() + '.md'
@@ -319,6 +353,10 @@ function exportSaved() {
 }
 function saveFile() {
   const data = backup(saved, read)
+  const sceneLog = discovery.versions()
+  if (Object.keys(sceneLog).length) data.sceneLog = sceneLog
+  const cards = cleanCards(get('cards', []))
+  if (cards.length) data.cards = cards
   const scenes = discovery.progress()
   if (scenes.saved.length || scenes.steps.length) data.scenes = scenes
   const authors = getAuthors()
@@ -912,7 +950,9 @@ panel.addEventListener('change', async (e) => {
       syncReading()
       const data = mergeBackup(feed, raw, saved, read)
       const restored = JSON.parse(raw)
-      if (restored.scenes) discovery.restore(restored.scenes)
+      if (restored.scenes) discovery.restore(restored.scenes, restored.sceneLog)
+      if (Array.isArray(restored.cards))
+        save('cards', cleanCards([...cleanCards(get('cards', [])), ...restored.cards]))
       const missed = mergeAuthors(restored.authors) + (studio.restore(restored.watch || {}) || 0)
       saved = data.saved
       read = data.read

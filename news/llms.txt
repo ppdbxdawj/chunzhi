@@ -8,6 +8,10 @@
 
 ## 名场面与订阅
 
+想把几段发给同担，先查 chunzhi_moments 获取编号，再单独传 card（用半角逗号隔开一至四个不同的编号，顺序即播放清单顺序）和可选的 cover（lake 雪山、court 球场、book 绘本、team 赛场）。例子为 card=little-white,one-point-five 和 cover=book。直接返回 postcard.url，不猜编号，不代发。也可以打开 https://ppdbxdawj.github.io/chunzhi/news/postcard.html?edit 手动选。分享链接不带本机收藏或观看记录。
+
+日、周、月报的 highlights 若有 earlier，可用 earlier.url 翻到前一篇相关帖所在的日报，注明是前情，不计入本期新增。
+
 - [名场面](https://ppdbxdawj.github.io/chunzhi/news/moments.json) 或 chunzhi_moments 按 id、q 查询。steps 的 kind 对应 story（feed.json）、event（events.json）、archive（archive.json），按 id 关联仍存在的条目。默认按推荐顺序，order=earliest 或 latest 改为按资料或发帖日期。链接在 ?moment=编号 。
 - chunzhi_recent 查询近 48 或 168 小时双人选读。站内推荐不代表播放量。
 - [已完成刊期](https://ppdbxdawj.github.io/chunzhi/news/issues.json) 含 daily、weekly 和 monthly。RSS 取同目录 daily.xml、weekly.xml、monthly.xml，按 GUID 去重。当前刊期请实时读取 feed.json。

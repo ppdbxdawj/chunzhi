@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { cardKey, cardLink, covers } from './cards.js'
+import { previousDay } from './story-log.js'
 import { assertScenes, sceneIndex, findScenes, orderSteps, recentPicks } from './discovery.js'
 import { highlights } from './brief.js'
 import { validateSources, sourceReport } from './sources.js'
@@ -129,12 +131,20 @@ const channelFilters = {
 }
 const spoilers = { type: 'boolean', description: '默认隐藏赛果。仅在读者明确想看比赛结果时传 true。' }
 const toolList = [
-  tool('moments', '按梗或编号看名场面，串联节目、比赛、图文和粉丝讨论。只返回可用的步骤，日期是资料的日期。', {
-    id: string('专题编号，例如 little-white'),
-    q: string('梗名、关键词，如 兔稚'),
-    order: choice(['story', 'earliest', 'latest'], '推荐顺序、最早在前、最近在前'),
-    ...paging,
-  }),
+  tool(
+    'moments',
+    '按梗或编号看名场面，串联节目、比赛、图文和粉丝讨论。只返回可用的步骤，日期是资料的日期。',
+    {
+      id: string('专题编号，例如 little-white'),
+      card: string(
+        '按指定顺序组合一至四组专题编号，用半角逗号隔开，返回同担片单短链接。不可和检索条件一起传。',
+      ),
+      cover: choice(['lake', 'court', 'book', 'team'], '片单封面。可选雪山、球场、绘本或赛场。'),
+      q: string('梗名、关键词，如 兔稚'),
+      order: choice(['story', 'earliest', 'latest'], '推荐顺序、最早在前、最近在前'),
+      ...paging,
+    },
+  ),
   tool('recent', '最近值得看的双人话题，默认过去 48 小时，最多十条。站内选读，不能当成全网热度。', {
     hours: { type: 'integer', enum: [48, 168], minimum: 48, maximum: 168, description: '48 小时或 168 小时' },
     limit,
@@ -154,11 +164,15 @@ const toolList = [
       spoilers,
     },
   ),
-  tool('archive', '查视频、图册、时间线、采访、联创和看赛指南。月或年精度的资料仅在完整覆盖该月或年时命中。', {
-    ...channelFilters,
-    kind: choice(kinds.archive, '资料分类'),
-    topic: string('关联的小报话题编号'),
-  }),
+  tool(
+    'archive',
+    '查视频、图册、时间线、采访、联创和看赛指南。月或年精度的资料仅在完整覆盖该月或年时命中。',
+    {
+      ...channelFilters,
+      kind: choice(kinds.archive, '资料分类'),
+      topic: string('关联的小报话题编号'),
+    },
+  ),
   tool(
     'watch',
     '按关注串查未送达的日程和资料。传新 seen 续取，成功送达后才合并 batchVersions。不创建定时任务。',
@@ -219,7 +233,10 @@ const toolList = [
     ['id'],
   ),
   tool('collections', '列出可看专题、编号、话题数量和编辑推荐的阅读顺序。配合 digest 的 book 使用。'),
-  tool('status', '上次核对、各平台覆盖状态、原帖数和最近发帖时间。判断内容是否过期，区分查无结果和平台受限。'),
+  tool(
+    'status',
+    '上次核对、各平台覆盖状态、原帖数和最近发帖时间。判断内容是否过期，区分查无结果和平台受限。',
+  ),
 ]
 
 function checkArgs(name, a) {
@@ -243,7 +260,8 @@ function checkArgs(name, a) {
   if (
     a.seen &&
     Object.entries(a.seen).some(
-      ([id, n]) => !(name === 'chunzhi_watch' ? watchId : idRule).test(id) || !Number.isSafeInteger(n) || n < 1,
+      ([id, n]) =>
+        !(name === 'chunzhi_watch' ? watchId : idRule).test(id) || !Number.isSafeInteger(n) || n < 1,
     )
   )
     throw Error('已读版本格式错误')
@@ -325,7 +343,16 @@ function selectPage(feed, a, now, report) {
     hasMore: next < all.length,
     nextOffset: next < all.length ? next : null,
     ...(report
-      ? { summary: summarize(all), highlights: highlights(all, opts.period) }
+      ? {
+          summary: summarize(all),
+          highlights: highlights(all, opts.period).map((row) => {
+            const earlier =
+              opts.period === '24h'
+                ? null
+                : previousDay(feed, row, periodWindow(opts, now)?.from, opts.platform)
+            return earlier ? { ...row, earlier } : row
+          }),
+        }
       : {
           removed: feed.removed.filter((v) => !a.after || Date.parse(v.updated) > Date.parse(a.after)),
         }),
@@ -359,7 +386,21 @@ export function answer(src, name, a = {}, now = Date.now()) {
   now = +new Date(now)
   if (name === 'chunzhi_moments') {
     const from = a.offset ?? 0
-    const matches = findScenes(sceneIndex(src.moments, f, src), a.q || '').filter((m) => !a.id || m.id === a.id)
+    const all = sceneIndex(src.moments, f, src)
+    if (a.cover && !a.card) throw Error('请同时指定片单编号')
+    let matches = findScenes(all, a.q || '').filter((m) => !a.id || m.id === a.id)
+    let postcard
+    if (a.card) {
+      if (a.id || a.q || a.order || a.offset !== undefined || a.limit !== undefined)
+        throw Error('自选片单请只传 card 和可选的 cover')
+      const ids = a.card.split(',').map((x) => x.trim())
+      matches = ids.map((id) => all.find((m) => m.id === id))
+      if (ids.length > 4 || new Set(ids).size !== ids.length || matches.some((t) => !t))
+        throw Error('请传一至四个仍可查看的不同名场面编号')
+      const cover = ['lake', 'court', 'book', 'team'].indexOf(a.cover || 'lake')
+      if (!covers[cover]) throw Error('没有这个封面')
+      postcard = { cover: covers[cover].name, url: cardLink(cardKey(cover, matches)) }
+    }
     const items = matches
       .slice(from, from + (a.limit ?? 12))
       .map((m) => ({ ...m, steps: orderSteps(m, a.order || 'story') }))
@@ -369,6 +410,7 @@ export function answer(src, name, a = {}, now = Date.now()) {
       checked: f.checked,
       updated: { feed: f.checked, archive: src.archive.checked, events: src.events.checked },
       count: matches.length,
+      ...(postcard ? { postcard } : {}),
       items,
       hasMore,
       nextOffset: hasMore ? from + items.length : null,
@@ -462,6 +504,7 @@ const help = [
   'node agent.mjs [--file feed.json] [--json] [查询方式] [筛选]',
   '  --ask 问题   --id 话题编号   --status   --collections   --mcp',
   '  --report day|week|month|24h  按原帖时间回顾，默认显示最近 10 条',
+  '  --moments --card little-white,one-point-five --cover book   同担片单',
   '  --moments [--id little-white | --q 兔稚] [--order story|earliest|latest]   名场面',
   '  --recent [--hours 48|168]   最近值得看的双人话题',
   '  --sources [--q 陪看]   查看固定作者、栏目和最近一次可读的时间',
@@ -518,6 +561,8 @@ function argumentsFor(args) {
     'offset',
     'watch',
     'order',
+    'card',
+    'cover',
     'hours',
     'who',
     'stage',
@@ -726,7 +771,10 @@ async function main(args) {
   if (today) query.date = day()
   if (report && query.period) throw Error('请在 --period 和 --report 中任选一个')
   if (report) query.period = report
-  if ((mcp || question || (!channel && !moments && id) || status || books || ack) && Object.keys(query).length)
+  if (
+    (mcp || question || (!channel && !moments && id) || status || books || ack) &&
+    Object.keys(query).length
+  )
     throw Error('这组参数不能同时使用，请查看 --help')
   if (recent || moments) {
     const name = recent ? 'chunzhi_recent' : 'chunzhi_moments'
@@ -734,6 +782,7 @@ async function main(args) {
     const out = answer(await readFor(name, query, file), name, query)
     if (json) console.log(JSON.stringify(out))
     else {
+      if (out.postcard) console.log('春至片单 · ' + out.postcard.url)
       if (out.stale) console.log('上次核对已超过两小时，可能有遗漏。')
       console.log(
         (recent ? '近 ' + out.hours + ' 小时 · 站内选读' : '春至 · 名场面') + ' · ' + out.count + ' 条',

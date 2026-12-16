@@ -403,6 +403,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     return `<div class="deskGrid"><div>
    <div class="helper">${noStorage ? '当前浏览器不允许本机存储，关闭页面后关注会丢失。' : '关注存在这个浏览器里。回来时，这里会标出新进展。'}想让手机收到提醒，可以订阅日历，或把关注清单交给助手。</div>
    ${changed.length ? `<div class="newItems"><h2>有了新进展 · ${changed.length}</h2>${changed.map((t) => route(t)).join('')}<button data-ack>这些都看过了 ✓</button></div>` : ''}
+   <a class="srcJump" href="postcard.html?album">我的纯稚片单 →</a>
    <a class="srcJump" href="sources.html${nAuthors ? '?mine=1' : ''}">我追的作者和栏目 · ${nAuthors} →</a>
    <h3 class="partTitle">关注清单 · ${all.length}</h3>
    ${rows || '<div class="vacant">还没有关注活动或补片。<a href="?page=cal" data-route>去看看日历 →</a></div>'}

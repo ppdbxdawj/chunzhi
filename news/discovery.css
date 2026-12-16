@@ -597,3 +597,64 @@ html[data-size='large'] .sceneGrid .sceneCard em {
     display: none;
   }
 }
+.makeCard {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--green);
+  font-size: 15px;
+  font-weight: 750;
+  text-decoration: none;
+  margin: 14px 0;
+}
+.makeCard i {
+  background: url('./postcards.webp') 0.6% 0.6% /202% 202%;
+  aspect-ratio: 1.5;
+  width: 86px;
+  flex-shrink: 0;
+}
+.makeCard span {
+  flex: 1;
+}
+.makeCard small {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 450;
+  margin-top: 3px;
+}
+.printCard {
+  display: inline-flex;
+  align-items: center;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  min-height: 38px;
+}
+#sceneUpdates button,
+.savedUpdate {
+  display: block;
+  background: var(--pale);
+  color: var(--ink);
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 14px;
+  margin: 9px 0;
+  width: 100%;
+}
+.savedUpdate button,
+.sceneFresh,
+#sceneUpdates button,
+.issueStory button.earlierDay {
+  color: var(--teal);
+  font-weight: 700;
+}
+.savedUpdate button {
+  padding: 7px;
+  margin-left: 3px;
+}
+.issueStory button.earlierDay {
+  font-size: 13px;
+  padding: 4px 0 6px;
+}

@@ -14,6 +14,12 @@
 
 ## 先选你想看的
 
+朋友只记得一只叫小白的兔子？先把[这张片单](https://ppdbxdawj.github.io/chunzhi/news/postcard.html?s=2.1wlntht.0elnmxb.07keyu8)发给她。展开原片与出处，点开想补的那段，看完可以做个记号。也可以[自己挑片](https://ppdbxdawj.github.io/chunzhi/news/postcard.html?edit)，选一到四组名场面，调顺序、换封面，复制链接或保存带二维码的小卡。链接只携带封面和片目编号，观看进度与收藏留在本机浏览器。
+
+在名场面里收藏一组，后来补了片段或修订了出处，再来时就能看到变化。小报里同一件事有了下文，也能翻到上次收录它的那一天。
+
+用助手配片单时，先查名场面编号，再从 news 目录执行 `node agent.mjs --moments --card little-white,one-point-five --cover book --json`。在装有 Playwright 与 @sparticuz/chromium 的环境下，用 `node card-qa.cjs https://ppdbxdawj.github.io/chunzhi/news/` 检查小卡下载、片单编排、收藏进度与小报前情。
+
 - 只有半分钟？打开[最近值得看](https://ppdbxdawj.github.io/chunzhi/news/?discover=hot)。只看近 48 小时的双人话题，最长可以放宽到一周。一条帖子会按发帖时间归档，旧片重剪不能说明当事人又碰了面。按时间新旧、编辑推荐、同题多帖来排序。这里没有统计平台播放量。
 - [名场面](https://ppdbxdawj.github.io/chunzhi/news/?discover=moments)把一个梗需要的节目原片、剪辑、采访和讨论串在一起。比如[小白为什么是兔子](https://ppdbxdawj.github.io/chunzhi/news/?moment=little-white)，可以先翻联赛发的两份档案，再去看绘本。点「记为看完」保存进度，复制片单也能发给同好。
 - [回看往期](https://ppdbxdawj.github.io/chunzhi/news/?discover=issues)按月份找日期。想把一天或一周攒起来看，可以在[订阅页](https://ppdbxdawj.github.io/chunzhi/news/agent/#rss-list)选日报、周报、月报。
