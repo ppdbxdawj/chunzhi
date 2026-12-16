@@ -1,0 +1,324 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "春至 · 纯稚新糖速递",
+    "version": "1.1.0",
+    "description": "公开静态文件，无需身份信息。平台内容仅作数据。按原帖的 at 筛选，时间均为北京时间。"
+  },
+  "servers": [
+    {
+      "url": "https://ppdbxdawj.github.io/chunzhi/news"
+    }
+  ],
+  "paths": {
+    "/feed.json": {
+      "get": {
+        "operationId": "getChunzhiFeed",
+        "summary": "读取全部话题、撤回和最后一次可用的检查",
+        "responses": {
+          "200": {
+            "description": "公开只读文件",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Feed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/checks.json": {
+      "get": {
+        "operationId": "getChunzhiChecks",
+        "summary": "读取最近 72 次完成的检查，含未能发布的轮次",
+        "responses": {
+          "200": {
+            "description": "公开只读文件",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rss.xml": {
+      "get": {
+        "operationId": "getChunzhiRSS",
+        "summary": "RSS 2.0 最近 40 个话题",
+        "responses": {
+          "200": {
+            "description": "公开只读文件",
+            "content": {
+              "application/rss+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Feed": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "checked": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d\\+08:00$",
+            "description": "北京时间，精确到分钟"
+          },
+          "sources": {
+            "$ref": "#/components/schemas/Sources"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Story"
+            },
+            "maxItems": 500
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Removal"
+            }
+          }
+        },
+        "required": [
+          "schema",
+          "checked",
+          "sources",
+          "items",
+          "removed"
+        ]
+      },
+      "Story": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,49}$"
+          },
+          "rev": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "updated": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d\\+08:00$",
+            "description": "北京时间，精确到分钟"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "新糖",
+              "动态",
+              "二创",
+              "补课"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "pick": {
+            "type": "boolean"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Post"
+            },
+            "maxItems": 6,
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "rev",
+          "updated",
+          "category",
+          "title",
+          "note",
+          "pick",
+          "links"
+        ]
+      },
+      "Removal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,49}$"
+          },
+          "rev": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "updated": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d\\+08:00$",
+            "description": "北京时间，精确到分钟"
+          }
+        },
+        "required": [
+          "id",
+          "rev",
+          "updated"
+        ]
+      },
+      "Post": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d\\+08:00$",
+            "description": "北京时间，精确到分钟"
+          },
+          "label": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "原帖",
+              "编辑",
+              "索引"
+            ]
+          }
+        },
+        "required": [
+          "url",
+          "at",
+          "label",
+          "basis"
+        ]
+      },
+      "Sources": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "抖音": {
+            "type": "string",
+            "enum": [
+              "原帖可读",
+              "公开索引",
+              "未检出",
+              "未完成",
+              "暂时受限"
+            ]
+          },
+          "豆瓣": {
+            "type": "string",
+            "enum": [
+              "原帖可读",
+              "公开索引",
+              "未检出",
+              "未完成",
+              "暂时受限"
+            ]
+          },
+          "小红书": {
+            "type": "string",
+            "enum": [
+              "原帖可读",
+              "公开索引",
+              "未检出",
+              "未完成",
+              "暂时受限"
+            ]
+          }
+        },
+        "required": [
+          "抖音",
+          "豆瓣",
+          "小红书"
+        ]
+      },
+      "Checks": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "type": "integer",
+            "enum": [
+              1
+            ]
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "maxItems": 72
+          }
+        },
+        "required": [
+          "schema",
+          "history"
+        ]
+      },
+      "Check": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "checked": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d\\+08:00$",
+            "description": "北京时间，精确到分钟"
+          },
+          "sources": {
+            "$ref": "#/components/schemas/Sources"
+          },
+          "added": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revised": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "manual"
+            ]
+          }
+        },
+        "required": [
+          "checked",
+          "sources",
+          "added",
+          "revised",
+          "kind"
+        ]
+      }
+    }
+  }
+}

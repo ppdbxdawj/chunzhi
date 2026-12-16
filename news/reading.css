@@ -1,0 +1,545 @@
+/* Printed headings, native text for long passages. No network fonts. */
+.hero,
+.columns,
+#sheet {
+  --serif: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', STSong, serif;
+  --rule: #dedfd2;
+  --sienna: #a34a2b;
+}
+header .bar {
+  height: 62px;
+}
+.bar .dark,
+.hero .heroBtn {
+  border-radius: 9px;
+}
+.hero {
+  border-radius: 12px;
+  margin-top: 15px;
+  box-shadow: inset 0 0 0 1px #aa64281a;
+}
+.hero .lead {
+  padding: 20px 0 20px 3.5%;
+}
+.hero .lead h1 {
+  font-family: var(--serif);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin: 2px 0;
+  text-wrap: balance;
+}
+.hero h1 span {
+  color: #b34329;
+}
+.hero .kicker {
+  gap: 9px;
+  letter-spacing: 0.1em;
+}
+.hero .kicker::before {
+  width: 23px;
+  height: 2px;
+  background: #c5613c;
+  box-shadow: none;
+}
+.hero #slogan {
+  font-variant-numeric: tabular-nums;
+  color: #365247;
+}
+/* Only the visual overhang of the illustration can reach into the search area. */
+.hero .mascots .art {
+  pointer-events: none;
+}
+.hero .heroBtn {
+  position: relative;
+  z-index: 1;
+  margin-top: 13px;
+  min-height: 40px;
+  width: min(240px, 42%);
+  justify-content: start;
+  border: 1px solid #d3d6c4;
+  box-shadow: 0 2px #e4b56724;
+  background: #fffefa;
+}
+.hero .heroBtn svg:last-child {
+  margin-left: auto;
+}
+#shelves {
+  border-block: 1px solid var(--rule, #dedfd2);
+  margin: 12px 0 18px;
+  padding-block: 7px;
+  gap: 0;
+}
+#shelves button {
+  border: none;
+  border-radius: 0;
+  background: none;
+  padding: 4px 7%;
+  gap: 9px;
+  position: relative;
+}
+#shelves button + button::before {
+  content: '';
+  border-left: 1px dashed #d3d4c5;
+  height: 65%;
+  position: absolute;
+  left: 0;
+  top: 17.5%;
+}
+#shelves button span {
+  text-wrap: balance;
+}
+#shelves button small {
+  white-space: nowrap;
+}
+.tabs .actions {
+  margin-bottom: 0;
+}
+.tabs .switch,
+.tabs .filter {
+  min-height: 38px;
+}
+.tabs .compact[aria-pressed='true'] {
+  background: #deede2;
+  border-radius: 6px;
+}
+.tabbar button[aria-pressed='true']::after {
+  height: 2px;
+}
+#list {
+  border-color: var(--rule);
+  border-radius: 9px;
+  background: #fffefb;
+}
+#list .divider {
+  background: #f6f0e1;
+  color: #684b38;
+  gap: 14px;
+}
+#list .divider span {
+  height: 0;
+  border-top: 1px dashed #d4c9b3;
+}
+#list article {
+  padding: 15px 22px 16px;
+  border-bottom-color: var(--rule);
+  background: transparent;
+}
+#list article .meta .pageNo {
+  color: var(--sienna);
+  font-size: 19px;
+  min-width: 1.25em;
+}
+#list article .meta .dateBtn,
+#sheet article .meta .dateBtn {
+  min-height: 27px;
+  text-decoration: underline dotted #93a89d;
+  text-underline-offset: 4px;
+}
+#list article h2,
+#sheet .matches article h2 {
+  margin: 4px 0 5px;
+  font-family: var(--serif);
+  font-weight: 700;
+  line-height: 1.48;
+}
+#list .story,
+#sheet .story {
+  width: 100%;
+  padding-block: 3px;
+  margin-block: -3px;
+}
+#list .story,
+#sheet article h2,
+#sheet .story,
+#sheet .dailyRow .rowTitle,
+#daily .dailyRow .rowTitle {
+  text-wrap: balance;
+}
+#list article p {
+  color: #364a44;
+  line-height: 1.75;
+}
+#list .controls {
+  margin-top: 10px;
+}
+:where(#list, #sheet) .source {
+  background: #eef4ed;
+  color: #145e4b;
+}
+#list .source,
+#sheet .source {
+  min-height: 36px;
+  border-radius: 7px;
+}
+#list article.read {
+  background: #f7f7f1;
+}
+#list article.read h2,
+#sheet article.read h2 {
+  color: #5b6d62;
+}
+#list article.read .meta .pageNo {
+  color: #687462;
+}
+#list .attrs,
+#sheet .attrs {
+  color: #52665c;
+}
+#list .attrs button,
+#sheet .attrs button {
+  min-height: 36px;
+}
+#list .badge,
+#sheet .badge {
+  border-radius: 4px;
+  font-weight: 600;
+}
+#list .c二创,
+#sheet .c二创 {
+  color: #75478f;
+}
+#list .c补课,
+#sheet .c补课 {
+  color: #805117;
+}
+#list .meta .icon,
+#sheet .meta .icon {
+  min-height: 38px;
+}
+#list.brief article h2 {
+  font-family: inherit;
+  font-weight: 600;
+}
+#list.brief article .story {
+  text-wrap: pretty;
+  min-height: 28px;
+}
+#daily,
+#coverage {
+  border-radius: 9px;
+  padding-block: 17px;
+}
+#daily h2,
+#coverage h2,
+#sheet #topic {
+  font-family: var(--serif);
+}
+#daily .top,
+#coverage .top {
+  margin-bottom: 6px;
+}
+#daily .tiny,
+#coverage .tiny {
+  min-height: 34px;
+  padding-inline: 5px;
+}
+#daily .prompt,
+#sheet .prompt {
+  min-height: 34px;
+}
+#daily .dailyRow + .dailyRow {
+  border-color: #e3d6af;
+}
+#sheet .dailyRow {
+  font-size: 15px;
+}
+#sheet {
+  overscroll-behavior: contain;
+}
+#sheet .top .icon {
+  min-height: 40px;
+  width: 40px;
+  margin-right: -6px;
+}
+#sheet #inside .matches article {
+  padding: 10px 0 13px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  box-shadow: none;
+}
+#sheet #inside .matches {
+  margin-top: 6px;
+}
+#sheet #inside .matches article .controls {
+  margin-top: 9px;
+}
+#sheet #inside .matches article p {
+  font-size: 15px;
+}
+#sheet #inside .findmore h3 {
+  margin-top: 0;
+}
+#sheet #inside input[type='search'],
+#sheet #inside textarea {
+  font-size: 16px;
+}
+#sheet #inside :is(.controls, .chips) + .fine {
+  margin-top: 8px;
+}
+#sheet #inside .back {
+  margin: 0;
+  text-align: left;
+}
+#sheet #inside a.line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#sheet .choice,
+#sheet .line {
+  min-height: 39px;
+}
+#list :is(button, a):focus-visible {
+  scroll-margin-block: 65px;
+}
+#sheet :is(button, a):focus-visible {
+  scroll-margin-block: 72px 12px;
+}
+:is(.hero, #shelves, .columns, #sheet) :is(button, a):focus-visible {
+  outline: 2px solid var(--sienna, #a34a2b);
+  outline-offset: 2px;
+}
+
+@media (min-width: 981px) {
+  #list article {
+    position: relative;
+    padding-left: 65px;
+  }
+  #list article .meta .pageNo {
+    position: absolute;
+    left: 0;
+    width: 50px;
+    line-height: 27px;
+    text-align: center;
+  }
+  #list article::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 50px;
+    border-left: 1px solid #eee4d9;
+    pointer-events: none;
+  }
+}
+@media (max-width: 980px) {
+  #shelves button {
+    gap: 5px;
+    padding-inline: 5%;
+  }
+  .hero .lead {
+    padding-block: 16px;
+  }
+  .hero .heroBtn {
+    margin-top: 10px;
+  }
+  #list article {
+    padding: 12px 16px;
+  }
+}
+@media (max-width: 800px) {
+  header .bar {
+    height: 54px;
+  }
+  .hero {
+    margin: 11px 0 0;
+  }
+  #shelves {
+    margin: 8px 0 0;
+    padding-block: 4px;
+  }
+  .tabs {
+    height: 46px;
+  }
+  .mobileInfo {
+    margin: 0;
+  }
+  .mobileInfo button {
+    min-height: 38px;
+  }
+}
+@media (max-width: 590px) {
+  header .bar {
+    height: 49px;
+  }
+  .bar .dark {
+    min-height: 36px;
+  }
+  .hero {
+    margin-top: 8px;
+  }
+  .hero .lead {
+    padding: 12px 0 12px 4%;
+  }
+  .hero .lead h1 {
+    letter-spacing: 0;
+    font-size: clamp(21px, 6.6vw, 33px);
+  }
+  .hero .heroBtn {
+    padding: 5px 7px;
+    width: min(46%, 180px);
+    margin-top: 8px;
+    min-height: 36px;
+  }
+  .hero .kicker {
+    gap: 6px;
+  }
+  .hero .kicker::before {
+    width: 15px;
+  }
+  #shelves {
+    border-top: none;
+    margin-top: 2px;
+  }
+  #shelves button {
+    gap: 2px;
+    padding-block: 2px;
+  }
+  #shelves button span {
+    font-weight: 600;
+  }
+  #shelves svg:first-child {
+    width: 31px;
+    height: 29px;
+  }
+  #list article {
+    padding: 10px clamp(10px, 3vw, 13px) 12px;
+  }
+  #list article .meta .pageNo {
+    font-size: 17px;
+  }
+  #list article .meta {
+    gap: 2px 4px;
+    padding-right: 31px;
+    position: relative;
+  }
+  #list article .meta:has(.dateBtn ~ span + span) i {
+    display: none;
+  }
+  #list article .meta .icon {
+    position: absolute;
+    right: -7px;
+    top: 50%;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+  #list article .badge {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  #list article p {
+    font-size: 15px;
+    line-height: 1.68;
+  }
+  #list article h2 {
+    font-size: 18px;
+  }
+  #list .source,
+  #sheet .source {
+    gap: 3px;
+    padding: 5px 4px;
+  }
+  #list .source:only-child,
+  #sheet .source:only-child {
+    padding-inline: 7px;
+    gap: 5px;
+  }
+  #list .source b {
+    width: 16px;
+    height: 16px;
+  }
+  #list .source svg {
+    width: 10px;
+  }
+  #list.brief article {
+    padding-block: 8px;
+  }
+  #list.brief article h2 {
+    margin: 1px 0;
+  }
+  /* Keep the two origin links on one row. Share stays beside the bookmark. */
+  #list:not(.brief) article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22px 37px;
+    align-items: center;
+  }
+  #list:not(.brief) article .meta {
+    grid-column: 1 / 3;
+    margin-right: 7px;
+  }
+  #list:not(.brief) article h2,
+  #list:not(.brief) article p {
+    grid-column: 1 / -1;
+  }
+  #list:not(.brief) .controls,
+  #list:not(.brief) .attrs {
+    display: contents;
+  }
+  #list:not(.brief) .attrs [data-act='share'] {
+    grid-area: 1 / 3;
+    justify-self: end;
+    margin: -4px -5px -4px 0;
+  }
+  #list:not(.brief) .chips {
+    grid-column: 1;
+    margin-top: 9px;
+    gap: 4px;
+  }
+  #list:not(.brief) .attrs [data-act='read'] {
+    grid-column: 2 / -1;
+    justify-self: end;
+    align-self: end;
+    gap: 4px;
+  }
+}
+@media (max-width: 365px) {
+  .hero .heroBtn {
+    gap: 3px;
+    width: 47%;
+    padding-inline: 6px;
+  }
+  #list article {
+    padding-inline: 10px;
+  }
+  #list article .meta {
+    font-size: 11.5px;
+  }
+  #list article h2 {
+    font-size: 17px;
+  }
+  #sheet #inside .line,
+  #sheet #inside .choice {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 343px) {
+  #list article .meta {
+    font-size: 11px;
+  }
+  #list article .meta .pageNo {
+    min-width: auto;
+  }
+  #list article .badge {
+    padding-inline: 4px;
+  }
+}
+@media (hover: hover) {
+  #list .source:hover,
+  #sheet .source:hover {
+    color: #064b3b;
+    background: #dcece1;
+  }
+  .tabs .compact:hover,
+  #shelves button:hover {
+    color: #0b5a45;
+  }
+  .hero .heroBtn:hover {
+    border-color: #7d9d81;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #shelves button:active svg:first-child {
+    transform: translateY(1px) rotate(-6deg);
+  }
+  .hero .mascots:active .art {
+    transform: scale(0.99);
+  }
+}

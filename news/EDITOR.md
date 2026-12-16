@@ -34,3 +34,9 @@
 ~~~
 
 非空 stories 条目参见 feed.json 的 items，省略 rev 与 updated，由发布器维护。每条包含 id、category、title、note、pick、links。链接只含 url、at、basis、label。以 checkout 当前版本运行 README 中的发布检查。保留最后成功快照，写入后回读核对，避免覆盖并发更新。
+
+## 每轮如何留记录
+
+用 edition 命令输出 feed.json、checks.json 和 rss.xml。时间取完成检索时的北京时间，手动核对用 manual，自动任务用 scheduled。检查记录最近 72 次，added 数新增话题，revised 数有实质变动的旧话题。仅校字不触发重复通知。定时修订需增加匹配来源的原链，不支持自动撤稿。三站全部不可用时只记录本次检查，保留最后可读版。
+
+同一次发布打包所有变化的文件。基于读取时的主分支版本提交，有并发写入则重新读取并合并。部署完成后读回线上三份文件，对比检查时间、来源状态、话题版本及 RSS 的链接和时间。发布失败与原站访问失败要分开报告。读者数据不进入仓库。

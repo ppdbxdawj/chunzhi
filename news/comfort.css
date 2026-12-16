@@ -1,0 +1,292 @@
+/* Optional modes. Leave the original daylight palette and font sizes untouched. */
+html[data-theme='night'] {
+  color-scheme: dark;
+  --paper: #141f1d;
+  --ink: #f6efdf;
+  --sub: #bfcec2;
+  --muted: #b0c2b8;
+  --line: #3b5047;
+  --green: #9ddfbe;
+  --teal: #bce8c9;
+  --pale: #2a4139;
+  --sheet: #1d2b27;
+  --box: #293d35;
+  --copy: #d9e1d8;
+  --clay: #ffae87;
+  --linen: #3a3026;
+  --cream: #ffe2b5;
+  --stitch: #705a45;
+  --select: #a2dfbd;
+  --deep: #102d24;
+  background: var(--paper);
+  color: var(--ink);
+}
+html[data-theme='night'] :is(.hero, .columns, #sheet) {
+  --rule: var(--line);
+  --sienna: var(--clay);
+}
+html[data-theme='night'] :is(header, .panel, .empty, #list, #sheet, #sheet > .top, #sheet article) {
+  background: var(--sheet);
+  border-color: var(--line);
+}
+html[data-theme='night'] :is(.tabs, #shelves, .storyShare, #posterView img) {
+  border-color: var(--line);
+}
+html[data-theme='night'] #shelves button + button::before {
+  border-color: var(--line);
+}
+html[data-theme='night'] .hero {
+  background: linear-gradient(115deg, #29332d 17%, #354238 68%, #49422d);
+  box-shadow: inset 0 0 0 1px #d8bc852e;
+}
+html[data-theme='night'] .hero::before {
+  background-image:
+    linear-gradient(#d6b78612 1px, transparent 1px),
+    linear-gradient(90deg, #d6b78612 1px, transparent 1px);
+}
+html[data-theme='night'] .hero .art {
+  filter: brightness(0.86) saturate(0.86);
+}
+html[data-theme='night'] #shelves svg:first-child {
+  filter: brightness(0.93);
+}
+html[data-theme='night'] .hero .lead h1 {
+  color: #f9efdc;
+}
+html[data-theme='night'] .hero h1 span {
+  color: var(--clay);
+}
+html[data-theme='night'] .hero h1 span::after {
+  background: #855432;
+}
+html[data-theme='night'] .hero .kicker::before {
+  background: var(--clay);
+}
+html[data-theme='night'] .hero #slogan {
+  color: #d8e3cf;
+}
+html[data-theme='night'] .hero .heroBtn {
+  background: #182c24;
+  color: var(--teal);
+  border-color: #647461;
+  box-shadow: none;
+}
+html[data-theme='night']
+  :is(
+    .bar .dark,
+    .primary,
+    #sheet .choice[aria-pressed='true'],
+    .quick button[aria-pressed='true'],
+    #up
+  ) {
+  background: var(--select);
+  border-color: var(--select);
+  color: var(--deep);
+  box-shadow: none;
+}
+html[data-theme='night'] .dark svg {
+  color: var(--deep);
+}
+html[data-theme='night']
+  :is(.quick button, .line, .choice, .findmore .line, #revisit .line, #daily .tiny) {
+  background: var(--box);
+  border-color: var(--line);
+  color: var(--copy);
+}
+html[data-theme='night']
+  :is(#filters:not(:empty), #notices > button, .tabs .compact[aria-pressed='true']) {
+  color: var(--teal);
+  background: #2a463c;
+}
+html[data-theme='night'] .switch span {
+  background: #556962;
+}
+html[data-theme='night'] .switch input:checked + span {
+  background: var(--select);
+}
+html[data-theme='night'] .switch input:checked + span::before {
+  background: var(--deep);
+}
+html[data-theme='night'] :is(.switch input:focus-visible + span, #shelves button:focus-visible) {
+  outline-color: var(--clay);
+}
+
+/* Story text and links keep separate contrast levels in read and unread states. */
+html[data-theme='night'] :is(#list, #sheet) article p {
+  color: var(--copy);
+}
+html[data-theme='night'] #list article::before {
+  border-color: #4e4a3c;
+}
+html[data-theme='night'] #list article.read {
+  background: #1a2522;
+}
+html[data-theme='night'] :is(#list, #sheet) article.read h2,
+html[data-theme='night'] #list article.read .meta .pageNo {
+  color: var(--muted);
+}
+html[data-theme='night'] .meta i {
+  background: #72877c;
+}
+html[data-theme='night'] :is(#list, #sheet) :is(.icon, .attrs, .dailyRow svg, .source svg) {
+  color: var(--sub);
+}
+html[data-theme='night'] :is(#list, #sheet) .attrs button[aria-pressed='true'] {
+  color: var(--green);
+}
+html[data-theme='night'] .icon[aria-pressed='true'] svg {
+  fill: #ffd289;
+  stroke: #ffd289;
+}
+html[data-theme='night'] :is(#list, #sheet) .badge {
+  color: #ffb19f;
+  background: #4c2f2b;
+}
+html[data-theme='night'] :is(#list, #sheet) .c动态 {
+  color: #b1d8ff;
+  background: #273f53;
+}
+html[data-theme='night'] :is(#list, #sheet) .c二创 {
+  color: #e6c5fe;
+  background: #443350;
+}
+html[data-theme='night'] :is(#list, #sheet) .c补课 {
+  color: #ffdc95;
+  background: #483922;
+}
+html[data-theme='night'] :is(#list, #sheet) .source {
+  background: #2c463b;
+  color: #bcf0d6;
+}
+html[data-theme='night'] :is(#list, #sheet) .source.visited {
+  background: var(--box);
+  color: var(--sub);
+}
+html[data-theme='night'] :is(.addedLinks, .source .fresh, .dailyRow .num) {
+  color: var(--clay);
+}
+html[data-theme='night'] :is(.dailyRow svg, .dailyRow .num + .rowTitle small) {
+  color: var(--muted);
+}
+html[data-theme='night'] :is(.row small.limited, .saved) {
+  color: #ffcb85;
+}
+html[data-theme='night'] :is(.blurb, .warn, .error, .findmore, .reportSummary, #daily, #list .divider) {
+  background: var(--linen);
+  color: var(--cream);
+  border-color: var(--stitch);
+}
+html[data-theme='night'] #list .divider span {
+  background: none;
+  border-color: var(--stitch);
+}
+html[data-theme='night'] :is(#daily .dailyRow + .dailyRow, .leadPick) {
+  border-color: var(--stitch);
+}
+html[data-theme='night'] .leadPick {
+  color: #eec691;
+}
+html[data-theme='night'] .leadPick strong {
+  color: var(--ink);
+}
+html[data-theme='night'] #daily :is(.rowTitle, .subtitle) {
+  color: #f2e6ce;
+}
+html[data-theme='night'] #sheet::backdrop {
+  background: #08110ed1;
+}
+html[data-theme='night'] #sheet :is(input, textarea, select) {
+  background: var(--paper);
+  border-color: #53685e;
+  color: var(--ink);
+}
+html[data-theme='night'] #sheet ::placeholder {
+  color: var(--muted);
+}
+html[data-theme='night'] #toast {
+  background: var(--cream);
+  color: var(--deep);
+}
+@media (hover: hover) {
+  html[data-theme='night'] :is(#shelves button:hover, .tabs .compact:hover) {
+    color: var(--teal);
+  }
+  html[data-theme='night'] :is(#list, #sheet) :is(.source, .icon, .line):hover {
+    background: #355a49;
+    color: #ddfae5;
+  }
+  html[data-theme='night'] :is(.bar .dark, .primary):hover {
+    background: #c8f6d8;
+    color: var(--deep);
+  }
+}
+
+/* Increase reading text independently of the navigation and illustration. */
+html[data-size='large'] :is(#list article, #sheet #inside .matches article) p,
+html[data-size='large'] #sheet :is(.blurb, .findmore p, .reportSummary p, .checkEntry p) {
+  font-size: 18px;
+  line-height: 1.8;
+}
+html[data-size='large'] :is(#list, #sheet .matches) article h2 {
+  font-size: clamp(21px, 2.1vw, 24px);
+  line-height: 1.55;
+}
+html[data-size='large'] #list.brief article h2 {
+  font-size: 19px;
+}
+html[data-size='large'] :is(#list article, #sheet .matches) .meta {
+  font-size: 13.5px;
+}
+html[data-size='large'] :is(#list, #sheet) :is(.source, .attrs, .badge, .addedLinks) {
+  font-size: 14px;
+}
+html:is([data-theme='night'], [data-size='large']) #list .storyShare {
+  grid-column: 1 / -1;
+}
+html[data-size='large']
+  :is(.panel, #sheet)
+  :is(.fine, .subtitle, .row, .row small, .prompt, .checkEntry span, .choice, .line, .primary) {
+  font-size: 15px;
+}
+html[data-size='large'] :is(.panel, #sheet) :is(.dailyRow, .leadPick strong, .originLine),
+html[data-size='large'] #sheet #inside h3 {
+  font-size: 17px;
+}
+html[data-size='large'] #sheet #inside :is(input[type='search'], textarea) {
+  font-size: 18px;
+}
+html[data-size='large'] #sheet #topic {
+  font-size: 21px;
+}
+html[data-size='large'] #sheet .controls {
+  flex-wrap: wrap;
+}
+html[data-size='large'] #sheet .controls .primary {
+  flex: 1 0 auto;
+}
+html[data-size='large'] #sheet .controls .primary:only-child {
+  width: 100%;
+}
+html[data-size='large'] #sheet #inside .calendar .line {
+  font-size: 14px;
+}
+@media (max-width: 590px) {
+  html[data-theme='night'] .hero .art {
+    mask-image: linear-gradient(to right, transparent 11%, black 28%);
+  }
+  html[data-size='large'] :is(#list article, #sheet .matches) .meta {
+    font-size: 13px;
+  }
+  html[data-size='large'] #list:not(.brief) article {
+    grid-template-columns: minmax(0, 1fr) 31px 38px;
+  }
+  html[data-size='large'] #sheet #inside .reportTabs button {
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 365px) {
+  html[data-size='large'] #sheet #inside .reportTabs button {
+    font-size: 13px;
+  }
+}
