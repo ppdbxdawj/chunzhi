@@ -122,6 +122,7 @@ function render() {
     b.setAttribute('aria-pressed', who === b.dataset.who)
   $('#order').textContent = sort ? '最高名次 ↓' : '最近看到 ↓'
   $('#count').textContent = whoNames[who] + ' · ' + r.count + ' 个热搜词'
+  $('#results').setAttribute('aria-busy', String(busy))
   $('#refresh').disabled = busy
   $('#refresh').textContent = busy ? '读取中…' : '刷新 ↻'
   const hidden = $('#shield').checked

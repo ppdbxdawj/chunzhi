@@ -13,7 +13,7 @@
     <meta name="description" content="翻翻白小纯、青稚和纯稚的微博热搜，按日期找词条和当时的原帖。" />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="extras.css?v=1" />
-    <script type="module" src="hot.js?v=1"></script>
+    <script type="module" src="hot.js?v=2"></script>
   </head>
   <body>
     <header>
@@ -56,14 +56,14 @@
           <div class="heading">
             <span id="count" aria-live="polite">正在读榜单…</span><button id="order">最近看到 ↓</button>
           </div>
-          <section id="results" aria-label="热搜记录"></section>
+          <section id="results" aria-busy="true" aria-label="热搜记录"></section>
           <p class="fine">榜单上的话题是网友当时的搜索词。想知道发生了什么，点开词条去微博找相关帖子。</p>
         </div>
         <aside>
           <section class="record" id="record">
             <div class="tool">
               <h2>榜单记录</h2>
-              <button id="refresh">刷新 ↻</button>
+              <button id="refresh" disabled>读取中…</button>
             </div>
             <p id="note" role="status">正在读取公开榜单。</p>
             <dl id="time"></dl>

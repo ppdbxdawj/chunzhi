@@ -84,7 +84,7 @@ const { chromium } = require('playwright'),
       assert.ok(await p.locator('#' + id + ' a[href^="https:"]').count())
     console.log('PASS 四种宽度，四个入口，七个节点，原片章节和领嗑员')
     await p.click('header a[href="hot.html"]')
-    await p.waitForSelector('#refresh:enabled')
+    await p.waitForSelector('#results[aria-busy="false"]', { state: 'attached' })
     await width()
     console.log(
       '榜单',
@@ -118,7 +118,7 @@ const { chromium } = require('playwright'),
     await p.fill('#q', '<img src=x onerror=alert(1)>')
     assert.equal(await p.locator('#results img').count(), 0)
     await p.click('#widen')
-    await p.waitForSelector('#refresh:enabled')
+    await p.waitForSelector('#results[aria-busy="false"]', { state: 'attached' })
     assert.match(await p.innerText('#note'), /未能刷新|没有取到|更新较慢|暂无可用/)
     console.log('PASS 赛况遮挡、单人双人、无结果、安全输入与离线回退')
     for (const [q, href] of [
