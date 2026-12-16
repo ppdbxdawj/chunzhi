@@ -6,6 +6,12 @@
 
 参考 [AIHOT](https://aihot.news/) 的精选、话题聚合和 Agent 阅读方式。站点、插图与程序独立实现。
 
+## 在微信、抖音或飞书收一份
+
+[先看群消息长什么样](https://ppdbxdawj.github.io/chunzhi/news/agent/push.html)。可切日报、周报，复制到群里。群主在[设置页](https://ppdbxdawj.github.io/chunzhi/news/agent/push.html#setup)按平台准备机器人。抖音需通过群聊小助手内测，个人微信需用第三方推送加，企业微信和飞书可用群机器人。只有发布了正式邀请才显示扫码或入群按钮。
+
+[定时推送](../.github/workflows/chunzhi-push.yml)默认关闭。为每个平台单独选日报或周报，消息不需要经过读者自己的 Agent。定时指令、试收、停止和凭据说明见[群主指南](NOTIFY.md)。
+
 ## 先选你想看的
 
 - 只有半分钟？打开[最近值得看](https://ppdbxdawj.github.io/chunzhi/news/?discover=hot)。只看近 48 小时的双人话题，最长可以放宽到一周。一条帖子会按发帖时间归档，旧片重剪不能说明当事人又碰了面。按时间新旧、编辑推荐、同题多帖来排序。这里没有统计平台播放量。
@@ -52,7 +58,7 @@
 
 按北京时间计算，RSS 收录有原帖的刊期，活动和图册另在站内小报中列出。只需把地址交给阅读器。回补原帖会更新历史刊期，刊期的 GUID 不变。阅读器的拉取时机和提醒方式各自独立。
 
-- [自托管通知说明](NOTIFY.md)包括企业微信群机器人、飞书、Telegram 和自定义 Webhook。默认预览，连接器只运行在你自己的环境。公共站不会代管密钥。
+- [自托管通知说明](NOTIFY.md)包括微信推送加、抖音群聊小助手、企业微信群机器人、飞书、Telegram 和自定义 Webhook。默认预览，连接器只运行在你自己的环境。公共站不会代管密钥。
 - [订阅页](https://ppdbxdawj.github.io/chunzhi/news/agent/)可下载自用阅读指南，有 13 个本机 MCP 工具，支持 CLI。静态站本身只提供 HTTPS 只读文件。
 - [收录与维护](EDITOR.md)列出刊物生成、原帖时间、来源与勘误规则。
 

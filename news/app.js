@@ -737,8 +737,8 @@ function instruction(kind) {
 function agent(kind = 'now') {
   openSheet(
     'agent',
-    '让助手帮你蹲更新',
-    `<p class="fine">把下面这段话发给能联网的助手就行。选好提醒时间后，让助手告诉你下次什么时候发。以后想改时间或停掉，也跟它说。</p>
+    '订阅纯稚小报',
+    `<div class="extraSearch"><a href="agent/push.html" class="jump">微信、抖音、飞书和企业微信群推送 →</a></div><h3>让助手帮你蹲更新</h3><p class="fine">把下面这段话发给能联网的助手就行。选好提醒时间后，让助手告诉你下次什么时候发。以后想改时间或停掉，也跟它说。</p>
   <div class="extraSearch"><a class="jump" href="?page=mine" data-route>单独蹲比赛、商务或补片 →</a></div><h3>怎么读</h3><div class="chips"><button class="choice" data-preset="now" aria-pressed="${kind === 'now'}">读本期</button><button class="choice" data-preset="later" aria-pressed="${kind === 'later'}">每天 20 点</button><button class="choice" data-preset="hour" aria-pressed="${kind === 'hour'}">每小时</button></div>
   <h3>订阅范围 · ${filterLabel(filter) || '全部话题'}</h3>
   ${feed && !filteredStories().length ? '<p class="blurb">这个组合目前没有内容。想收到其他来源的更新，可以先清除列表筛选。</p>' : ''}
