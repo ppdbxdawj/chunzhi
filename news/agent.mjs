@@ -2,6 +2,17 @@
 import { createInterface } from 'node:readline'
 import { readFile, writeFile, rename, open, unlink } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
+import { join, dirname } from 'node:path'
+import {
+  kinds,
+  stages,
+  people,
+  watchId,
+  watched,
+  channelAnswer,
+  channelsFor,
+  validateChannel,
+} from './channels.mjs'
 import { askWithin, periodWindow, selectStories, summarize, instant } from './period.js'
 import { collections } from './collections.js'
 import { pathToFileURL } from 'node:url'
@@ -18,12 +29,16 @@ import {
   latest,
 } from './core.js'
 
-const upstream = [
-  home + 'feed.json',
-  'https://raw.githubusercontent.com/ppdbxdawj/chunzhi/main/news/feed.json',
-]
-export async function readFeed(file, request = fetch) {
-  if (file) return { via: 'file', feed: validate(JSON.parse(await readFile(file, 'utf8'))) }
+export function readFeed(file, request = fetch) {
+  return readDocument('feed', file, request)
+}
+async function readDocument(name, file, request = fetch) {
+  const check = (doc) => (name === 'feed' ? validate(doc) : validateChannel(doc, name))
+  const upstream = [
+    home + name + '.json',
+    'https://raw.githubusercontent.com/ppdbxdawj/chunzhi/main/news/' + name + '.json',
+  ]
+  if (file) return { via: 'file', [name]: check(JSON.parse(await readFile(file, 'utf8'))) }
   const errors = []
   for (const url of upstream)
     try {
@@ -36,11 +51,26 @@ export async function readFeed(file, request = fetch) {
       if (Number(r.headers.get('content-length')) > 2e6) throw Error('文件过大')
       const body = await r.text()
       if (body.length > 2e6) throw Error('文件过大')
-      return { via: url, feed: validate(JSON.parse(body)) }
+      return { via: url, [name]: check(JSON.parse(body)) }
     } catch (e) {
       errors.push(e.message)
     }
   throw Error('暂时无法读取春至，未使用旧数据。' + errors.join(' / '))
+}
+
+async function readFor(name, a, file) {
+  checkArgs(name, a)
+  const names = channelsFor(name, a)
+  if (!names.length) return readFeed(file)
+  const docs = await Promise.all(
+    names.map((n) => readDocument(n, file && join(dirname(file), n + '.json'))),
+  )
+  const src = { via: {} }
+  names.forEach((n, i) => {
+    src[n] = docs[i][n]
+    src.via[n] = docs[i].via
+  })
+  return src
 }
 
 const string = (description) => ({ type: 'string', minLength: 1, maxLength: 500, description })
@@ -75,7 +105,62 @@ const tool = (name, description, properties = {}, required = []) => ({
   inputSchema: { type: 'object', additionalProperties: false, properties, required },
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
 })
+const channelFilters = {
+  id: string('按完整编号读取单条'),
+  who: choice(
+    Object.keys(people),
+    'bai 白小纯、qing 青稚，单人查询也包含双人。both 只查双人，league 只查联赛。',
+  ),
+  q: filters.q,
+  after: filters.after,
+  ...paging,
+  date: string('北京时间 YYYY-MM-DD，按事件或资料日期筛选。'),
+  period: choice(['day', 'week', 'month'], '指定日期所在的日、周、月，不传日期时用今天。'),
+  from: string('起始日期 YYYY-MM-DD，含当天'),
+  to: string('截止日期 YYYY-MM-DD，含当天'),
+}
+const spoilers = { type: 'boolean', description: '默认隐藏赛果。仅在读者明确想看比赛结果时传 true。' }
 const toolList = [
+  tool(
+    'calendar',
+    '查比赛、活动、商务和赛果。跨日活动按相交日期匹配。默认隐藏赛果，先列进行中和即将开始的日程。',
+    {
+      ...channelFilters,
+      kind: choice(kinds.events, '日历类别'),
+      stage: choice(stages, 'result 查赛果，live 查直播，lineup 查阵容'),
+      spoilers,
+    },
+  ),
+  tool(
+    'archive',
+    '查视频、图册、时间线、采访、联创和看赛指南。月或年精度的资料仅在完整覆盖该月或年时命中。',
+    {
+      ...channelFilters,
+      kind: choice(kinds.archive, '资料分类'),
+      topic: string('关联的小报话题编号'),
+    },
+  ),
+  tool(
+    'watch',
+    '按关注串查未送达的日程和资料。传新 seen 续取，成功送达后才合并 batchVersions。不创建定时任务。',
+    {
+      watch: {
+        ...string(
+          '逗号分隔的 e:事件编号:阶段、a:资料编号:any、g:deal:any 或 g:gala:any。事件阶段可用 any。',
+        ),
+        maxLength: 8000,
+      },
+      seen: {
+        type: 'object',
+        propertyNames: { pattern: watchId.source },
+        additionalProperties: { type: 'integer', minimum: 1 },
+        description: '每个 e:编号 或 a:编号 最后送达的版本。首次为空对象。',
+      },
+      spoilers,
+      limit,
+    },
+    ['watch'],
+  ),
   tool(
     'digest',
     '搜春至收录的纯稚公开资料。先按北京时间筛选原帖再排话题，返回来源、追更时间和原帖链接。默认 10 条。',
@@ -134,12 +219,16 @@ function checkArgs(name, a) {
         : v === null || typeof v !== p.type || Array.isArray(v))
     )
       throw Error('参数类型或范围不符 ' + k)
-    if (typeof v === 'string' && (v.length > 500 || !v.trim())) throw Error('请使用较短的非空查询')
+    if (typeof v === 'string' && (v.length > (p.maxLength ?? 500) || !v.trim()))
+      throw Error('请使用较短的非空查询')
   }
   if (a.after) instant(a.after)
   if (
     a.seen &&
-    Object.entries(a.seen).some(([id, n]) => !idRule.test(id) || !Number.isSafeInteger(n) || n < 1)
+    Object.entries(a.seen).some(
+      ([id, n]) =>
+        !(name === 'chunzhi_watch' ? watchId : idRule).test(id) || !Number.isSafeInteger(n) || n < 1,
+    )
   )
     throw Error('已读版本格式错误')
 }
@@ -174,7 +263,14 @@ function getBooks(f) {
     items: [],
     collections: collections.map(({ slug, name, blurb, ids: list }) => {
       const ordered = list.filter((id) => ids.has(id))
-      return { slug, name, blurb, ids: ordered, count: ordered.length, permalink: home + '?book=' + slug }
+      return {
+        slug,
+        name,
+        blurb,
+        ids: ordered,
+        count: ordered.length,
+        permalink: home + '?book=' + slug,
+      }
     }),
   }
 }
@@ -215,7 +311,9 @@ function selectPage(feed, a, now, report) {
     nextOffset: next < all.length ? next : null,
     ...(report
       ? { summary: summarize(all) }
-      : { removed: feed.removed.filter((v) => !a.after || Date.parse(v.updated) > Date.parse(a.after)) }),
+      : {
+          removed: feed.removed.filter((v) => !a.after || Date.parse(v.updated) > Date.parse(a.after)),
+        }),
   }
 }
 
@@ -240,9 +338,11 @@ function incremental(feed, a, now) {
   }
 }
 
-export function answer({ feed: f, via }, name, a = {}, now = Date.now()) {
+export function answer(src, name, a = {}, now = Date.now()) {
+  const { feed: f, via } = src
   checkArgs(name, a)
   now = +new Date(now)
+  if (channelsFor(name, a).length) return channelAnswer(src, name, a, now)
   let result
   switch (name) {
     case 'chunzhi_status':
@@ -287,7 +387,7 @@ async function rpc(m, file) {
     res.result = {
       protocolVersion: v.includes(p.protocolVersion) ? p.protocolVersion : v[0],
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: 'chunzhi', version: '1.1.0' },
+      serverInfo: { name: 'chunzhi', version: '1.2.0' },
     }
   } else if (m.method === 'ping') res.result = {}
   else if (m.method === 'tools/list') res.result = { tools: toolList }
@@ -295,7 +395,11 @@ async function rpc(m, file) {
     if (!toolList.some((x) => x.name === p.name)) res.error = { code: -32602, message: 'Unknown tool' }
     else
       try {
-        const data = answer(await readFeed(file), p.name, p.arguments)
+        const data = answer(
+          await readFor(p.name, p.arguments === undefined ? {} : p.arguments, file),
+          p.name,
+          p.arguments,
+        )
         res.result = { content: [{ type: 'text', text: JSON.stringify(data) }] }
       } catch (e) {
         res.result = { isError: true, content: [{ type: 'text', text: e.message }] }
@@ -309,6 +413,11 @@ const help = [
   'node agent.mjs [--file feed.json] [--json] [查询方式] [筛选]',
   '  --ask 问题   --id 话题编号   --status   --collections   --mcp',
   '  --report day|week|month|24h  按原帖时间回顾，默认显示最近 10 条',
+  '  --calendar [--kind 比赛|活动|商务] [--stage result] [--spoilers]   默认隐藏赛果',
+  '  --archive [--kind 视频|图册|时间线|采访|联创|看赛指南] [--topic 话题编号]',
+  '  日历和资料支持 --id 编号 --who bai|qing|both|league --date 日期 或 --from 日期 --to 日期',
+  '  --watch "g:gala:any,g:deal:any" [--state 单独的关注记录.json] [--limit 5]',
+  '  --watch 关注串 --state 关注记录.json --ack e:事件编号@版本,a:资料编号@版本',
   '  --state 已读.json [--limit 5]  查尚未送达的版本，撤回优先',
   '  --state 已读.json --ack id@rev,id@rev  只确认成功送达的版本',
   '筛选（普通查询、回顾及增量查询）',
@@ -320,7 +429,20 @@ const help = [
 ].join('\n')
 
 function argumentsFor(args) {
-  const flags = ['help', 'mcp', 'json', 'today', 'pick', 'pair', 'multi', 'status', 'collections']
+  const flags = [
+    'help',
+    'mcp',
+    'json',
+    'today',
+    'pick',
+    'pair',
+    'multi',
+    'status',
+    'collections',
+    'calendar',
+    'archive',
+    'spoilers',
+  ]
   const valued = [
     'file',
     'ask',
@@ -339,6 +461,11 @@ function argumentsFor(args) {
     'after',
     'limit',
     'offset',
+    'watch',
+    'who',
+    'stage',
+    'kind',
+    'topic',
   ]
   const options = Object.fromEntries(
     [...flags, ...valued].map((k) => [
@@ -360,7 +487,7 @@ function argumentsFor(args) {
   return parsed
 }
 
-async function readState(path) {
+async function readState(path, watch) {
   let seen
   try {
     seen = JSON.parse(await readFile(path, 'utf8'))
@@ -368,22 +495,24 @@ async function readState(path) {
     if (e.code !== 'ENOENT') throw e
     seen = {}
   }
-  checkArgs('chunzhi_updates', { seen })
+  if (watch) checkArgs('chunzhi_watch', { watch, seen })
+  else checkArgs('chunzhi_updates', { seen })
   return seen
 }
 
-async function acknowledge(path, acks, feed) {
+async function acknowledge(path, acks, feed, watch) {
   const lock = path + '.lock'
   let handle
   try {
     handle = await open(lock, 'wx', 0o600)
   } catch (e) {
-    if (e.code === 'EEXIST') throw Error('另一次确认还在进行，稍后重试。若上次意外中断，请先检查 ' + lock)
+    if (e.code === 'EEXIST')
+      throw Error('另一次确认还在进行，稍后重试。若上次意外中断，请先检查 ' + lock)
     throw e
   }
   const tmp = path + '.' + process.pid + '.tmp'
   try {
-    const seen = await readState(path)
+    const seen = await readState(path, watch)
     const rows = [...feed.items, ...feed.removed]
     for (const key of acks.split(',')) {
       const row = rows.find((t) => t.id + '@' + t.rev === key)
@@ -428,7 +557,12 @@ function human({ feed }, out, mode) {
   console.log(describe(feed, out.items))
   if (out.alternatives?.length) console.log('另外收录的双人剪辑\n' + describe(feed, out.alternatives))
   if (mode === 'status') {
-    console.log('最近原帖', out.latestPosted ?? '未收录', '最近收录或修订', out.latestUpdated ?? '未收录')
+    console.log(
+      '最近原帖',
+      out.latestPosted ?? '未收录',
+      '最近收录或修订',
+      out.latestUpdated ?? '未收录',
+    )
     console.log('核对记录', out.checksUrl)
     return
   }
@@ -453,6 +587,45 @@ function human({ feed }, out, mode) {
     )
 }
 
+async function runChannel(mode, query, file, state, ack, json) {
+  const name = 'chunzhi_' + mode
+  if (state) query.seen = await readState(state, query.watch)
+  const src = await readFor(name, query, file)
+  if (ack) {
+    const items = watched(src, query.watch).map(({ t, key }) => ({ id: key, rev: t.rev }))
+    return acknowledge(state, ack, { items, removed: [] }, query.watch)
+  }
+  const out = answer(src, name, query)
+  if (json) return console.log(JSON.stringify(out, null, 2))
+  for (const [key, date] of Object.entries(out.checks))
+    console.log(key === 'events' ? '日历核对至' : '资料核对至', date)
+  for (const t of out.items) {
+    console.log(
+      [t.date || '日期未定', t.end ? '至 ' + t.end : '', t.time, t.kind, people[t.who], t.title]
+        .filter(Boolean)
+        .join(' · '),
+    )
+    console.log(t.body)
+    if (t.place) console.log(t.place)
+    if (t.hint) console.log(t.hint)
+    if (t.hidden) console.log('需要查看赛果时请加 --spoilers')
+    for (const row of t.score ?? []) console.log(row.join(' · '))
+    if (t.expl) console.log(t.expl)
+    for (const [label, url] of t.refs) console.log(label, url)
+    console.log(t.permalink)
+  }
+  if (!out.items.length)
+    console.log(mode === 'watch' ? '暂时没有符合关注条件的新进展。' : '暂时没有匹配的记录。')
+  if (out.pending)
+    console.log(
+      '待确认',
+      Object.entries(out.batchVersions)
+        .map(([key, v]) => key + '@' + v)
+        .join(','),
+    )
+  if (out.hasMore)
+    console.log(mode === 'watch' ? '确认本批后再查下一批。' : '下一页请加 --offset ' + out.nextOffset)
+}
 async function main(args) {
   const {
     help: showHelp,
@@ -466,6 +639,9 @@ async function main(args) {
     report,
     status,
     collections: books,
+    calendar,
+    archive,
+    watch,
     today,
     ...query
   } = argumentsFor(args)
@@ -473,15 +649,38 @@ async function main(args) {
     console.log(help)
     return
   }
-  if ([mcp, state, question, id, report, status, books].filter(Boolean).length > 1)
+  const channel = calendar ? 'calendar' : archive ? 'archive' : watch ? 'watch' : null
+  if (
+    [
+      mcp,
+      !watch && state,
+      question,
+      !calendar && !archive && id,
+      report,
+      status,
+      books,
+      calendar,
+      archive,
+      watch,
+    ].filter(Boolean).length > 1
+  )
     throw Error('一次只能选择一种查询方式')
   if (ack && !state) throw Error('确认送达需要 --state 文件')
   if (today && query.date) throw Error('请在 --today 和 --date 中任选一个')
   if (today) query.date = day()
   if (report && query.period) throw Error('请在 --period 和 --report 中任选一个')
   if (report) query.period = report
-  if ((mcp || question || id || status || books || ack) && Object.keys(query).length)
+  if ((mcp || question || (!channel && id) || status || books || ack) && Object.keys(query).length)
     throw Error('这组参数不能同时使用，请查看 --help')
+  if (channel)
+    return runChannel(
+      channel,
+      { ...query, ...(watch ? { watch } : {}), ...(id ? { id } : {}) },
+      file,
+      state,
+      ack,
+      json,
+    )
   if (mcp) {
     for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
       try {

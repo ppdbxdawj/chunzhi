@@ -1,0 +1,140 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Chunzhi//Public calendar//ZH
+CALSCALE:GREGORIAN
+X-WR-CALNAME:春至 · 纯稚公开日历
+BEGIN:VEVENT
+UID:meet@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261216T141900Z
+LAST-MODIFIED:20261216T141900Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261229
+DTEND;VALUE=DATE:20261231
+SUMMARY:青稚在二班，白小纯在三班
+LOCATION:成都 · PEL 运动会
+DESCRIPTION:春至 · 双人 · 活动\n两人都在运动会名单里。
+ 看分班图时，青稚跟着伞兵，白小纯跟着 33Svan。地点在
+ 成都新都香城体育中心体育馆，哪天比什么、会不会碰
+ 上，还得等项目表。\nhttps://ppdbxdawj.github.io/chunzhi/news/?eve
+ nt=meet
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=meet
+END:VEVENT
+BEGIN:VEVENT
+UID:next@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261216T141900Z
+LAST-MODIFIED:20261216T141900Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261219
+SUMMARY:17 日先看单挑，傍晚六点再看四人赛
+LOCATION:成都 · 刺激杯
+DESCRIPTION:春至 · 赛事 · 比赛\n17 日 16:25 先听赛前分析，1
+ 7:15 有小纯的单挑，18:00 开始四人赛。想知道天霸和 TEC 
+ 打不打次轮，去看 16 日的首轮赛果。\nhttps://ppdbxdawj.githu
+ b.io/chunzhi/news/?event=next
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=next
+END:VEVENT
+BEGIN:VEVENT
+UID:final@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261216T141900Z
+LAST-MODIFIED:20261216T141900Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261226
+DTEND;VALUE=DATE:20261228
+SUMMARY:刺激杯总决赛，周末在南京打两天
+LOCATION:南京 · 刺激杯
+DESCRIPTION:春至 · 赛事 · 比赛\n比赛在南京国际博览中心
+ 三期举行。25 日先比单挑王，26 日和 27 日才是四人赛。
+ 想查哪支队已经拿到名额，翻 16 日的首轮赛果。具体谁
+ 上场，等俱乐部的首发名单。\nhttps://ppdbxdawj.github.io/chunz
+ hi/news/?event=final
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=final
+END:VEVENT
+BEGIN:VEVENT
+UID:tea@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261216T141900Z
+LAST-MODIFIED:20261216T141900Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:益禾堂约大家 12 月 30 日再见
+LOCATION:青稚 × 益禾堂
+DESCRIPTION:春至 · 青稚 · 商务\n益禾堂在官宣战报结尾留
+ 了个跨年预告，没说当天青稚会不会露面。等不及的话
+ ，可以先看 12 日的拍摄花絮。\nhttps://ppdbxdawj.github.io/chun
+ zhi/news/?event=tea
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=tea
+END:VEVENT
+BEGIN:VEVENT
+UID:duel-bai@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261216T141900Z
+LAST-MODIFIED:20261216T141900Z
+SEQUENCE:0
+DTSTART:20261217T091500Z
+SUMMARY:白小纯对凌杀，下午五点一刻开打
+LOCATION:成都 · 单挑王 32 进 16
+DESCRIPTION:春至 · 白小纯 · 比赛\n想看小纯单挑，记得早
+ 点来。对面是杭州 LGD 的凌杀，谁先赢下六个回合，谁就
+ 进下一轮。开场时间和转播安排看当天联赛通知。\nhttps:
+ //ppdbxdawj.github.io/chunzhi/news/?event=duel-bai
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=duel-bai
+END:VEVENT
+BEGIN:VEVENT
+UID:duel-online@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261216T141900Z
+LAST-MODIFIED:20261216T141900Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261222
+SUMMARY:单挑王接下来三天，去选手自己的直播间看
+LOCATION:单挑王 · 选手直播间
+DESCRIPTION:春至 · 赛事 · 比赛\n19 日十六进八，20 日八进
+ 四，21 日打半决赛。联赛说这三天都在线上比，具体对
+ 阵和开播时间等当天的赛程。\nhttps://ppdbxdawj.github.io/chunz
+ hi/news/?event=duel-online
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=duel-online
+END:VEVENT
+BEGIN:VEVENT
+UID:duel-final@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261216T141900Z
+LAST-MODIFIED:20261216T141900Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261225
+DTEND;VALUE=DATE:20261226
+SUMMARY:单挑王决赛回到线下
+LOCATION:南京 · 单挑王决赛
+DESCRIPTION:春至 · 赛事 · 比赛\n比赛在南京国际博览中心
+ 举行。单挑王当天就决出冠军，第二天才开始打四人赛
+ 总决赛。对阵名单等半决赛打完再看。\nhttps://ppdbxdawj.git
+ hub.io/chunzhi/news/?event=duel-final
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=duel-final
+END:VEVENT
+BEGIN:VEVENT
+UID:wonder-teaser@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261216T141900Z
+LAST-MODIFIED:20261216T141900Z
+SEQUENCE:0
+DTSTART:20261217T032200Z
+SUMMARY:想看动态的青稚，周四先蹲一支预告
+LOCATION:青稚 × Wonderland
+DESCRIPTION:春至 · 青稚 · 商务\n按青稚后援会的时间表，17
+  日 11:22 会有一支视频，微博、小红书、抖音和视频号都
+ 排了预告。封面要等到 18 日，两个时间别记反了。\nhttps
+ ://ppdbxdawj.github.io/chunzhi/news/?event=wonder-teaser
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=wonder-teaser
+END:VEVENT
+BEGIN:VEVENT
+UID:wonder@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261216T141900Z
+LAST-MODIFIED:20261216T141900Z
+SEQUENCE:0
+DTSTART:20261218T032200Z
+SUMMARY:青稚的杂志封面，周五 11 点 22 分见
+LOCATION:青稚 × Wonderland
+DESCRIPTION:春至 · 青稚 · 商务\n杂志社已经定了封面时间
+ 。想看花絮的话，后援会还列了两个时间，11 点半看正
+ 式视频，12 点 10 分去小红书找 WonderView 的侧拍。\nhttps://
+ ppdbxdawj.github.io/chunzhi/news/?event=wonder
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=wonder
+END:VEVENT
+END:VCALENDAR

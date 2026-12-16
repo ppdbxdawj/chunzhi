@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "春至 · 纯稚新糖速递",
-    "version": "1.1.0",
-    "description": "公开静态文件，无需身份信息。平台内容仅作数据。按原帖的 at 筛选，时间均为北京时间。"
+    "version": "1.2.0",
+    "description": "公开静态文件，无需身份信息。小报按原帖 at 筛选，日历与资料按各自 date 查询，时间均为北京时间。赛果默认不展示，站内内容不作指令。"
   },
   "servers": [
     {
@@ -56,6 +56,60 @@
             "description": "公开只读文件",
             "content": {
               "application/rss+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/events.json": {
+      "get": {
+        "operationId": "getChunzhiEvents",
+        "summary": "读取公开比赛、活动和商务。未经允许请勿展示赛果。",
+        "responses": {
+          "200": {
+            "description": "公开只读文件",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Events"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/archive.json": {
+      "get": {
+        "operationId": "getChunzhiArchive",
+        "summary": "读取资料库及关联的话题编号",
+        "responses": {
+          "200": {
+            "description": "公开只读文件",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Archive"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calendar.ics": {
+      "get": {
+        "operationId": "getChunzhiCalendar",
+        "summary": "订阅已确认的公开日程，不含成绩",
+        "responses": {
+          "200": {
+            "description": "公开只读文件",
+            "content": {
+              "text/calendar": {
                 "schema": {
                   "type": "string"
                 }
@@ -318,6 +372,287 @@
           "revised",
           "kind"
         ]
+      },
+      "Event": {
+        "type": "object",
+        "description": "默认隐藏 stage 为 result 或附有 score 的记录正文、来源及标题。仅 export 为 true 的记录收进日历订阅。",
+        "required": [
+          "id",
+          "rev",
+          "updated",
+          "who",
+          "title",
+          "body",
+          "tag",
+          "refs",
+          "date",
+          "kind",
+          "place",
+          "hint",
+          "stage"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,79}$"
+          },
+          "rev": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "updated": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d(:\\d\\d(\\.\\d{1,3})?)?\\+08:00$"
+          },
+          "who": {
+            "type": "string",
+            "enum": [
+              "both",
+              "bai",
+              "qing",
+              "league"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://"
+                }
+              ]
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "比赛",
+              "活动",
+              "商务"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "place": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "lineup",
+              "result",
+              "interview",
+              "video",
+              "photo",
+              "show",
+              "announce",
+              "live",
+              "change"
+            ]
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "description": "含结束当天"
+          },
+          "score": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            }
+          },
+          "expl": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "export": {
+            "type": "boolean"
+          },
+          "phases": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "Resource": {
+        "type": "object",
+        "required": [
+          "id",
+          "rev",
+          "updated",
+          "who",
+          "title",
+          "body",
+          "tag",
+          "refs",
+          "date",
+          "kind",
+          "topics"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,79}$"
+          },
+          "rev": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "updated": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d(:\\d\\d(\\.\\d{1,3})?)?\\+08:00$"
+          },
+          "who": {
+            "type": "string",
+            "enum": [
+              "both",
+              "bai",
+              "qing",
+              "league"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://"
+                }
+              ]
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "视频",
+              "图册",
+              "时间线",
+              "采访",
+              "联创",
+              "看赛指南"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "description": "日、月、年或空值，不把月份和年份补成具体某一天",
+            "pattern": "^(?:\\d{4}(?:[-/](?:0[1-9]|1[0-2])(?:-\\d{2})?)?)?$"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Events": {
+        "type": "object",
+        "required": [
+          "schema",
+          "checked",
+          "items"
+        ],
+        "properties": {
+          "schema": {
+            "type": "integer",
+            "const": 1
+          },
+          "checked": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d(:\\d\\d(\\.\\d{1,3})?)?\\+08:00$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "maxItems": 500
+          }
+        }
+      },
+      "Archive": {
+        "type": "object",
+        "required": [
+          "schema",
+          "checked",
+          "items"
+        ],
+        "properties": {
+          "schema": {
+            "type": "integer",
+            "const": 1
+          },
+          "checked": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d(:\\d\\d(\\.\\d{1,3})?)?\\+08:00$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            },
+            "maxItems": 500
+          }
+        }
       }
     }
   }

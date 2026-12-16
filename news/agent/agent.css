@@ -5,52 +5,73 @@
 .guide [hidden] {
   display: none;
 }
-.cover {
+:root {
+  --green: #007d80;
+  --ink: #113347;
+  --paper: white;
+  --line: #d5e6e9;
+  --pale: #edf9f9;
+  --sub: #496475;
+  background: white;
+  color: var(--ink);
+}
+header .container {
+  max-width: 760px;
+  height: 60px;
+}
+.brand {
+  font-weight: 900;
+  font-style: italic;
+}
+.guide .cover {
   position: relative;
   isolation: isolate;
-  background-color: #fff2d9;
-  background-image:
-    linear-gradient(#bc8f5520 1px, transparent 1px),
-    linear-gradient(90deg, #bc8f5520 1px, transparent 1px);
-  background-size: 14px 14px;
-  border-radius: 20px;
-  padding: 26px 32px 28px;
+  aspect-ratio: 3.75;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 4% 2%;
   overflow: hidden;
 }
-.cover img {
+.guide .cover img {
   position: absolute;
+  inset: 0;
   z-index: -1;
-  right: -1%;
-  bottom: -1px;
-  width: 61%;
-  height: auto;
-  max-height: 100%;
-  object-fit: contain;
-  object-position: right bottom;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 47%;
+  max-height: none;
 }
 .eyebrow {
   font-size: 13px;
-  font-weight: 700;
-  color: #a3492a;
   letter-spacing: 0.07em;
+  color: var(--green);
+  font-weight: 700;
 }
 .cover h1 {
   font-size: 36px;
-  line-height: 1.25;
-  letter-spacing: 0.025em;
-  color: #143e34;
-  margin-top: 10px;
-  font-weight: 850;
+  line-height: 1.3;
+  color: var(--ink);
+  font-weight: 900;
+  transform: skew(-7deg);
 }
-.paper {
-  margin-top: 17px;
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  background: #fff;
-  padding: 25px 29px;
-  color: #41534b;
+.guide .paper {
+  margin: 0;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  padding: 24px 0;
+  color: var(--sub);
 }
-.paper h2 {
+.shortcut {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 0;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 640;
+}
+.guide .paper h2 {
   font-size: 21px;
   color: var(--ink);
   margin-bottom: 7px;
@@ -75,7 +96,7 @@
   display: flex;
   border: 0;
   padding: 4px;
-  background: #f2f4ed;
+  background: var(--pale);
   margin: 20px 0 17px;
   border-radius: 12px;
   gap: 5px;
@@ -107,14 +128,14 @@
 }
 .modes input:focus-visible + span {
   outline: 3px solid #db8d36;
-  border-radius: 9px;
+  border-radius: 4px;
 }
 .modes input:checked + span {
   background: white;
-  border-radius: 9px;
+  border-radius: 4px;
   color: var(--green);
   box-shadow: 0 1px 5px #3441161a;
-  border: 1px solid #d7e3cf;
+  border: 1px solid var(--line);
 }
 .prefs {
   display: flex;
@@ -132,7 +153,7 @@
 .pathLabel input {
   margin-top: 6px;
   min-height: 44px;
-  border-radius: 9px;
+  border-radius: 4px;
   color: #163d32;
   font-weight: 500;
   font-size: 16px;
@@ -144,22 +165,22 @@
   width: 100%;
 }
 .preview:not(:empty) {
-  background: #fff7e5;
+  background: var(--pale);
   padding: 12px 16px;
   border-radius: 11px;
   line-height: 1.65;
   font-size: 14px;
   margin-top: 15px;
-  color: #745329;
+  color: var(--sub);
 }
 .preview strong {
   display: block;
-  color: #684722;
+  color: var(--ink);
 }
 .preview a {
   display: block;
   overflow-wrap: anywhere;
-  color: #274738;
+  color: var(--ink);
   margin-top: 6px;
 }
 .preview a:hover {
@@ -255,7 +276,7 @@
 }
 .paper .line {
   min-height: 40px;
-  border-radius: 9px;
+  border-radius: 4px;
   color: var(--green);
   padding: 7px 13px;
   background: #e8f3eb;
@@ -358,5 +379,26 @@
   }
   #assistant .modes span {
     font-size: 14px;
+  }
+}
+
+.guide .big,
+.guide .modes {
+  border-radius: 4px;
+}
+@media (max-width: 590px) {
+  .guide .cover {
+    aspect-ratio: 2.7;
+  }
+  .guide .cover h1 {
+    font-size: clamp(20px, 6vw, 30px);
+    margin-top: 4px;
+  }
+  .guide .shortcut {
+    font-size: 13px;
+  }
+  .modes input:checked + span {
+    background: var(--green);
+    color: white;
   }
 }

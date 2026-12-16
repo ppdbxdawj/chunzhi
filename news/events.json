@@ -1,0 +1,629 @@
+{
+  "schema": 1,
+  "checked": "2026-12-16T22:19+08:00",
+  "items": [
+    {
+      "id": "meet",
+      "kind": "活动",
+      "who": "both",
+      "tag": "名单已公布",
+      "place": "成都 · PEL 运动会",
+      "title": "青稚在二班，白小纯在三班",
+      "body": "两人都在运动会名单里。看分班图时，青稚跟着伞兵，白小纯跟着 33Svan。地点在成都新都香城体育中心体育馆，哪天比什么、会不会碰上，还得等项目表。",
+      "hint": "有了项目表，再提醒我",
+      "refs": [
+        [
+          "PEL 运动会公告",
+          "https://www.sina.cn/news/detail/5376426396354766.html"
+        ],
+        [
+          "成都发布",
+          "https://www.sina.cn/news/detail/5376445603121389.html"
+        ],
+        [
+          "PEL 班长名单",
+          "https://www.sina.cn/news/detail/5376751091320370.html"
+        ],
+        [
+          "分班信息",
+          "https://www.sina.cn/news/detail/5376438348024069.html"
+        ]
+      ],
+      "export": true,
+      "date": "2026-12-29",
+      "end": "2026-12-30",
+      "rev": 1,
+      "stage": "lineup",
+      "relation": "同一活动",
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "next",
+      "kind": "比赛",
+      "who": "league",
+      "tag": "赛程已定",
+      "place": "成都 · 刺激杯",
+      "title": "17 日先看单挑，傍晚六点再看四人赛",
+      "body": "17 日 16:25 先听赛前分析，17:15 有小纯的单挑，18:00 开始四人赛。想知道天霸和 TEC 打不打次轮，去看 16 日的首轮赛果。",
+      "hint": "蹲次轮战报",
+      "refs": [
+        [
+          "PEL 开播预告",
+          "https://www.sina.cn/news/detail/5376867587591810.html"
+        ],
+        [
+          "斗鱼 · 赛事直播间",
+          "https://www.douyu.com/999"
+        ],
+        [
+          "PEL 赛制",
+          "https://www.sina.cn/news/detail/5372482963378069.html"
+        ],
+        [
+          "单挑时间",
+          "https://www.sina.cn/news/detail/5375994179358084.html"
+        ]
+      ],
+      "date": "2026-12-17",
+      "end": "2026-12-18",
+      "export": true,
+      "rev": 1,
+      "stage": "announce",
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "final",
+      "kind": "比赛",
+      "who": "league",
+      "tag": "赛程已定",
+      "place": "南京 · 刺激杯",
+      "title": "刺激杯总决赛，周末在南京打两天",
+      "body": "比赛在南京国际博览中心三期举行。25 日先比单挑王，26 日和 27 日才是四人赛。想查哪支队已经拿到名额，翻 16 日的首轮赛果。具体谁上场，等俱乐部的首发名单。",
+      "hint": "有他们的首发再叫我",
+      "refs": [
+        [
+          "PEL 节目单",
+          "https://sina.cn/news/detail/5375248636578841.html"
+        ],
+        [
+          "PEL 赛制",
+          "https://www.sina.cn/news/detail/5372482963378069.html"
+        ],
+        [
+          "斗鱼 · 赛事直播间",
+          "https://www.douyu.com/999"
+        ]
+      ],
+      "date": "2026-12-26",
+      "end": "2026-12-27",
+      "export": true,
+      "rev": 1,
+      "stage": "announce",
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "tea",
+      "kind": "商务",
+      "who": "qing",
+      "tag": "品牌预告",
+      "place": "青稚 × 益禾堂",
+      "title": "益禾堂约大家 12 月 30 日再见",
+      "body": "益禾堂在官宣战报结尾留了个跨年预告，没说当天青稚会不会露面。等不及的话，可以先看 12 日的拍摄花絮。",
+      "hint": "内容揭晓时告诉我",
+      "refs": [
+        [
+          "跨年预告",
+          "https://weibo.com/2/detail/5376494349328202"
+        ],
+        [
+          "拍摄花絮",
+          "https://www.sina.cn/news/detail/5375361867319600.html"
+        ]
+      ],
+      "date": "2026-12-30",
+      "end": "2026-12-30",
+      "export": true,
+      "rev": 1,
+      "stage": "announce",
+      "phases": [
+        [
+          "12 月 12 日",
+          "第一波活动",
+          "https://www.sina.cn/news/detail/5375242402794496.html"
+        ],
+        [
+          "12 月 12 日",
+          "拍摄日视频",
+          "https://www.sina.cn/news/detail/5375361867319600.html"
+        ],
+        [
+          "12 月 15 日",
+          "品牌发出跨年预告",
+          "https://weibo.com/2/detail/5376494349328202"
+        ]
+      ],
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "bai",
+      "kind": "商务",
+      "who": "bai",
+      "tag": "合作已公布",
+      "place": "白小纯 × AYOR TOYS",
+      "title": "小纯发了三张图，官宣 AYOR TOYS 青春代言人",
+      "body": "想收图，先看小纯自己发的三张照片。合拍牌和喵喵牌长什么样，品牌中午又发了一组图。",
+      "hint": "有花絮再叫我",
+      "refs": [
+        [
+          "白小纯发的图",
+          "https://www.sina.cn/news/detail/5376690747867476.html"
+        ],
+        [
+          "品牌周边图",
+          "https://www.sina.cn/news/detail/5376720925360630.html"
+        ]
+      ],
+      "date": "2026-12-16",
+      "end": "2026-12-16",
+      "export": false,
+      "rev": 1,
+      "stage": "announce",
+      "time": "10:00",
+      "phases": [
+        [
+          "10:00",
+          "白小纯官宣",
+          "https://www.sina.cn/news/detail/5376690747867476.html"
+        ],
+        [
+          "10:45",
+          "两款系列公布",
+          "https://www.sina.cn/news/detail/5376702130684761.html"
+        ],
+        [
+          "12:00",
+          "周边亮相",
+          "https://www.sina.cn/news/detail/5376720925360630.html"
+        ]
+      ],
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "d2",
+      "time": "18:00",
+      "kind": "比赛",
+      "who": "both",
+      "tag": "首轮收官",
+      "place": "刺激杯 · 首轮第二天",
+      "title": "首轮十二场打完了，两队接下来怎么走？",
+      "body": "青稚和小纯都在首发名单里。看最后一场回放时别认错，湖南 TEC 中途换上了路飞，换下的是 33Svan。两队的总排名和后面的赛程放在一起，补完再看。",
+      "hint": "蹲赛后采访",
+      "refs": [
+        [
+          "PEL 首轮总榜",
+          "https://www.sina.cn/news/detail/5376867197782446.html"
+        ],
+        [
+          "湖南 TEC 战报",
+          "https://www.sina.cn/news/detail/5376865973307982.html"
+        ],
+        [
+          "荣都回顾",
+          "https://www.sina.cn/news/detail/5376867587591810.html"
+        ],
+        [
+          "TEC 首发",
+          "https://www.sina.cn/news/detail/5376720980672932.html"
+        ],
+        [
+          "天霸首发",
+          "https://www.sina.cn/news/detail/5376720816311487.html"
+        ],
+        [
+          "TEC 轮换公告",
+          "https://www.sina.cn/news/detail/5376857789957744.html"
+        ],
+        [
+          "天霸赛后微博",
+          "https://www.sina.cn/news/detail/5376868039788683.html"
+        ],
+        [
+          "晋级规则",
+          "https://www.sina.cn/news/detail/5372482963378069.html"
+        ]
+      ],
+      "date": "2026-12-16",
+      "end": "2026-12-16",
+      "export": false,
+      "rev": 1,
+      "stage": "result",
+      "relation": "同场",
+      "score": [
+        [
+          "苏州天霸",
+          "总积分榜",
+          "第 3 名"
+        ],
+        [
+          "湖南 TEC",
+          "65 分",
+          "第 15 名"
+        ],
+        [
+          "青稚",
+          "个人淘汰榜",
+          "第 5 名"
+        ]
+      ],
+      "expl": "天霸直接进南京总决赛。湖南 TEC 最后一局排第七，十二局合计第十五，止步首轮。17、18 日的次轮都没有这两队。小纯 17 日 17:15 的单挑王单独算。",
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "day1",
+      "kind": "比赛",
+      "who": "both",
+      "tag": "赛果已出",
+      "place": "刺激杯 · 首轮第一天",
+      "title": "首日打完六场，天霸和 TEC 排在哪儿？",
+      "body": "有两张榜容易看混。小纯最后一场打的是荣都，体坛战报里先写这局的名次，再写六场累计排名。青稚的个人淘汰榜在联赛战报里。",
+      "hint": "蹲赛后采访",
+      "refs": [
+        [
+          "PEL 首日榜单",
+          "https://sina.cn/news/detail/5376508240597544.html"
+        ],
+        [
+          "天霸积分",
+          "https://www.thepaper.cn/newsDetail_forward_34706700"
+        ],
+        [
+          "体坛战报",
+          "https://www.sina.cn/news/detail/5376506395887421.html"
+        ],
+        [
+          "首日首发",
+          "https://www.sina.cn/news/detail/5376068878075800.html"
+        ]
+      ],
+      "score": [
+        [
+          "苏州天霸",
+          "59 分",
+          "第 4 名"
+        ],
+        [
+          "湖南 TEC",
+          "36 分",
+          "第 12 名"
+        ]
+      ],
+      "expl": "天霸首日拿下 59 分，青稚个人淘汰榜也排第四。TEC 最后一场拿了第二，六场合计 36 分。首轮还要再打一天。",
+      "date": "2026-12-15",
+      "end": "2026-12-15",
+      "export": false,
+      "rev": 1,
+      "stage": "result",
+      "time": "18:00",
+      "relation": "同场",
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "duel",
+      "kind": "比赛",
+      "who": "qing",
+      "tag": "赛果已出",
+      "place": "单挑王 · 32 进 16",
+      "title": "青稚对野猫，赛后聊起了老队友",
+      "body": "想补这一场，先看联赛发的比赛片段，再听青稚怎么评价猫哥。单挑王单独计分，和天霸的四人赛分开看。",
+      "hint": "蹲下一轮对阵",
+      "refs": [
+        [
+          "PEL 比赛片段",
+          "https://sina.cn/news/detail/5376442523193465.html"
+        ],
+        [
+          "荔枝 · 赛后采访",
+          "https://www.sina.cn/news/detail/5376450074249824.html"
+        ],
+        [
+          "PEL 当日赛程与战报",
+          "https://www.sina.cn/news/detail/5376443891846484.html"
+        ],
+        [
+          "单挑王赛程",
+          "https://www.sina.cn/news/detail/5375991839197238.html"
+        ]
+      ],
+      "score": [
+        [
+          "青稚",
+          "6 比 0",
+          "野猫"
+        ]
+      ],
+      "expl": "青稚 6 比 0 战胜野猫，进入十六强。下一轮 12 月 19 日在线上打，按联赛安排要去选手个人直播间看。",
+      "date": "2026-12-15",
+      "end": "2026-12-15",
+      "export": false,
+      "rev": 1,
+      "stage": "result",
+      "time": "17:15",
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "duel-bai",
+      "date": "2026-12-17",
+      "time": "17:15",
+      "kind": "比赛",
+      "who": "bai",
+      "stage": "lineup",
+      "tag": "对阵已定",
+      "place": "成都 · 单挑王 32 进 16",
+      "title": "白小纯对凌杀，下午五点一刻开打",
+      "body": "想看小纯单挑，记得早点来。对面是杭州 LGD 的凌杀，谁先赢下六个回合，谁就进下一轮。开场时间和转播安排看当天联赛通知。",
+      "hint": "蹲这场战报",
+      "refs": [
+        [
+          "对阵时间",
+          "https://www.sina.cn/news/detail/5375994179358084.html"
+        ],
+        [
+          "台州晚报",
+          "https://www.sina.cn/news/detail/5376026291210708.html"
+        ],
+        [
+          "单挑王赛程",
+          "https://www.sina.cn/news/detail/5375991839197238.html"
+        ],
+        [
+          "斗鱼 · 赛事直播间",
+          "https://www.douyu.com/999"
+        ]
+      ],
+      "export": true,
+      "rev": 1,
+      "end": "2026-12-17",
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "duel-online",
+      "date": "2026-12-19",
+      "end": "2026-12-21",
+      "kind": "比赛",
+      "who": "league",
+      "stage": "announce",
+      "tag": "线上赛",
+      "place": "单挑王 · 选手直播间",
+      "title": "单挑王接下来三天，去选手自己的直播间看",
+      "body": "19 日十六进八，20 日八进四，21 日打半决赛。联赛说这三天都在线上比，具体对阵和开播时间等当天的赛程。",
+      "hint": "蹲对手和开播时间",
+      "refs": [
+        [
+          "单挑王赛程",
+          "https://www.sina.cn/news/detail/5375991839197238.html"
+        ]
+      ],
+      "export": true,
+      "rev": 1,
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "duel-final",
+      "date": "2026-12-25",
+      "kind": "比赛",
+      "who": "league",
+      "stage": "announce",
+      "tag": "赛程已定",
+      "place": "南京 · 单挑王决赛",
+      "title": "单挑王决赛回到线下",
+      "body": "比赛在南京国际博览中心举行。单挑王当天就决出冠军，第二天才开始打四人赛总决赛。对阵名单等半决赛打完再看。",
+      "hint": "决赛对阵定了叫我",
+      "refs": [
+        [
+          "单挑王赛程",
+          "https://www.sina.cn/news/detail/5375991839197238.html"
+        ],
+        [
+          "PEL 节目单",
+          "https://sina.cn/news/detail/5375248636578841.html"
+        ]
+      ],
+      "export": true,
+      "rev": 1,
+      "end": "2026-12-25",
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "wonder-teaser",
+      "kind": "商务",
+      "who": "qing",
+      "stage": "announce",
+      "date": "2026-12-17",
+      "end": "2026-12-17",
+      "export": true,
+      "rev": 1,
+      "time": "11:22",
+      "place": "青稚 × Wonderland",
+      "tag": "后援会预告",
+      "title": "想看动态的青稚，周四先蹲一支预告",
+      "body": "按青稚后援会的时间表，17 日 11:22 会有一支视频，微博、小红书、抖音和视频号都排了预告。封面要等到 18 日，两个时间别记反了。",
+      "refs": [
+        [
+          "青稚后援会时间表",
+          "https://sina.cn/news/detail/5375377004298738.html"
+        ],
+        [
+          "杂志预告",
+          "https://sina.cn/news/detail/5375986477564669.html"
+        ]
+      ],
+      "hint": "预告出来叫我",
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "wonder",
+      "kind": "商务",
+      "who": "qing",
+      "stage": "announce",
+      "date": "2026-12-18",
+      "end": "2026-12-18",
+      "export": true,
+      "rev": 1,
+      "time": "11:22",
+      "place": "青稚 × Wonderland",
+      "tag": "封面定档",
+      "title": "青稚的杂志封面，周五 11 点 22 分见",
+      "body": "杂志社已经定了封面时间。想看花絮的话，后援会还列了两个时间，11 点半看正式视频，12 点 10 分去小红书找 WonderView 的侧拍。",
+      "refs": [
+        [
+          "杂志预告",
+          "https://sina.cn/news/detail/5375986477564669.html"
+        ],
+        [
+          "青稚后援会时间表",
+          "https://sina.cn/news/detail/5375377004298738.html"
+        ]
+      ],
+      "hint": "有封面和花絮叫我",
+      "phases": [
+        [
+          "12 月 14 日",
+          "杂志发了背影照",
+          "https://sina.cn/news/detail/5375986477564669.html"
+        ],
+        [
+          "12 月 17 日",
+          "视频预告安排",
+          "https://sina.cn/news/detail/5375377004298738.html"
+        ],
+        [
+          "12 月 18 日",
+          "封面上线时间",
+          "https://sina.cn/news/detail/5375986477564669.html"
+        ]
+      ],
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "colgate",
+      "kind": "商务",
+      "who": "qing",
+      "stage": "video",
+      "date": "2026-12-10",
+      "end": "2026-12-10",
+      "export": false,
+      "rev": 1,
+      "time": "08:02",
+      "tag": "花絮已出",
+      "place": "青稚 × 高露洁",
+      "title": "青稚当上高露洁品牌大使，片场花絮也有了",
+      "body": "青稚 10 日自己发了官宣。想看拍完一条、镜头外笑起来的样子，直接点品牌第二天发的片场日记。",
+      "hint": "蹲下一组花絮",
+      "refs": [
+        [
+          "青稚官宣",
+          "https://www.sina.cn/news/detail/5374486594716181.html"
+        ],
+        [
+          "片场日记",
+          "https://www.sina.cn/news/detail/5374984379959602.html"
+        ]
+      ],
+      "phases": [
+        [
+          "12 月 8 日",
+          "品牌预告",
+          "https://www.sina.cn/news/detail/5373761824228223.html"
+        ],
+        [
+          "12 月 10 日",
+          "青稚官宣",
+          "https://www.sina.cn/news/detail/5374486594716181.html"
+        ],
+        [
+          "12 月 11 日",
+          "片场日记",
+          "https://www.sina.cn/news/detail/5374984379959602.html"
+        ]
+      ],
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "camel",
+      "kind": "商务",
+      "who": "bai",
+      "stage": "video",
+      "date": "2026-12-09",
+      "end": "2026-12-09",
+      "export": false,
+      "rev": 1,
+      "time": "10:00",
+      "tag": "官宣视频",
+      "place": "白小纯 × CAMEL 骆驼",
+      "title": "小纯官宣骆驼品牌挚友，短片也一起发了",
+      "body": "这次的主题是户外。想找小纯穿羽绒服的那组镜头，直接翻他 9 日上午发的微博。",
+      "refs": [
+        [
+          "白小纯原帖",
+          "https://www.sina.cn/news/detail/5374153970680651.html"
+        ]
+      ],
+      "hint": "蹲拍摄花絮",
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "show8",
+      "kind": "活动",
+      "who": "both",
+      "stage": "show",
+      "date": "2026-12-03",
+      "end": "2026-12-03",
+      "export": false,
+      "rev": 1,
+      "relation": "同场",
+      "tag": "节目回看",
+      "place": "后会友期 · 第八期下",
+      "title": "想看两个人上赛场，从第八期下开始",
+      "body": "正片在芒果 TV。只想看两人比赛的那一段，可以在节目页的短视频里找「青稚白小纯同台竞技」，两分钟就能看完。",
+      "refs": [
+        [
+          "第八期下",
+          "https://www.mgtv.com/b/914227/24844589.html"
+        ],
+        [
+          "芒果 TV 节目页",
+          "https://www.mgtv.com/act/2026/hhyq2026/?_source_=C"
+        ]
+      ],
+      "hint": "有加更再叫我",
+      "updated": "2026-12-16T22:19+08:00"
+    },
+    {
+      "id": "show7",
+      "kind": "活动",
+      "who": "both",
+      "stage": "show",
+      "date": "2026-11-26",
+      "end": "2026-11-26",
+      "export": false,
+      "rev": 1,
+      "relation": "有互动",
+      "tag": "节目回看",
+      "place": "后会友期 · 第七期下",
+      "title": "想补两个人那段对话，翻到第七期下",
+      "body": "如果是看完赛场那一段才来的，可以往前补一期。节目页还有一段不到两分钟的短片，名字叫「青稚被白小纯的快乐感染」。",
+      "refs": [
+        [
+          "第七期下",
+          "https://www.mgtv.com/b/914227/24823904.html"
+        ],
+        [
+          "芒果 TV 节目页",
+          "https://www.mgtv.com/act/2026/hhyq2026/?_source_=C"
+        ]
+      ],
+      "hint": "蹲未播片段",
+      "updated": "2026-12-16T22:19+08:00"
+    }
+  ]
+}

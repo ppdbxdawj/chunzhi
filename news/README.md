@@ -1,10 +1,16 @@
 # 春至 · 纯稚新糖速递
 
-[打开网站](https://ppdbxdawj.github.io/chunzhi/news/) · [接入助手](https://ppdbxdawj.github.io/chunzhi/news/agent/) · [订阅 RSS](https://ppdbxdawj.github.io/chunzhi/news/rss.xml) · [检查记录](https://ppdbxdawj.github.io/chunzhi/news/checks.json) · [订阅 JSON](https://ppdbxdawj.github.io/chunzhi/news/feed.json)
+[打开网站](https://ppdbxdawj.github.io/chunzhi/news/) · [接入助手](https://ppdbxdawj.github.io/chunzhi/news/agent/) · [订阅日历](https://ppdbxdawj.github.io/chunzhi/news/calendar.ics) · [订阅 RSS](https://ppdbxdawj.github.io/chunzhi/news/rss.xml) · [检查记录](https://ppdbxdawj.github.io/chunzhi/news/checks.json) · [订阅 JSON](https://ppdbxdawj.github.io/chunzhi/news/feed.json)
 
-打开就能读，原作和讨论留在原平台。按话题看多个剪辑，按原帖的时间找新内容。已读、收藏和来源偏好存在浏览器本地。首页的「找糖点，搜原帖」支持关键词、日期和已收录的作品长链接匹配，页面不会把你的输入发给第三方。想做更开放的问答，可以把 JSON 交给自己的助手。
+打开就能读，原作和讨论留在原平台。按话题看多个剪辑，按原帖的时间找新内容。已读、收藏和来源偏好存在浏览器本地。顶部搜索支持关键词、日期和已收录的作品长链接匹配，页面不会把你的输入发给第三方。想做更开放的问答，可以把 JSON 交给自己的助手。
 
 参考 [AIHOT](https://aihot.news/) 的精选、话题聚合和 Agent 阅读方式。站点、插图与程序独立实现。
+
+## 先选你想看的
+
+- [公开日历](https://ppdbxdawj.github.io/chunzhi/news/?page=cal) 可按人、比赛、活动和商务找日程。单场可以下载，全站日历可以用系统日历订阅。时刻默认北京时间，已确定时间的活动还会显示设备所在时区的时间。只有日期的安排按全天展示。赛果由读者手动展开。
+- [补片](https://ppdbxdawj.github.io/chunzhi/news/?page=archive) 里有节目、图册、两人的时间线、采访、粉丝联创和看赛指南。外部作品在原平台查看，站内壁纸另列。求出处可复制文字，也可去 GitHub 确认发布一个公开 Issue。
+- [我蹲的](https://ppdbxdawj.github.io/chunzhi/news/?page=mine) 按版本提示新进展。可只蹲某一场的首发、赛果、照片或花絮，也可以等双人商务或跨年官宣。浏览器清除数据前，建议在阅读设置里导出备份。仅在本地保存清单不会产生系统通知。
 
 ## 从哪儿看起
 
@@ -26,7 +32,7 @@
 - 「小报」按原帖的北京时间分日、周、月，也能看近 24 小时。每次打开都会重算，补进来的旧帖回到原来的日子。点击标题查看完整上下文。小报的链接保存日期，近 24 小时随打开时间滚动。
 - 「接着看」从第一次加载或上次点「记到这里」算起，区分新增、补充、旧帖和撤回。已读按版本判断，收藏按话题保存。点开过的原帖单独做记号。浏览器之间可以导出和导入已读及收藏。
 - 「我的」可切换字号和夜间阅读。分享图片在浏览器里生成，扫码回到这条话题。二维码算法与许可见 [qr.js](qr.js)。
-- 面向助手的 [llms.txt](llms.txt) 和 [OpenAPI 描述](openapi.json) 都可直接读取。三个接口是公开的静态文件，筛选在客户端完成。RSS 保留最近 40 个话题，完整增量与撤回请读取 JSON。读者可在自己的助手中取消提醒，或从阅读器移除 RSS。
+- 面向助手的 [llms.txt](llms.txt) 和 [OpenAPI 描述](openapi.json) 都可直接读取。接口提供公开静态文件，筛选在客户端完成。RSS 保留最近 40 个话题，完整增量与撤回请读取 JSON。读者可在自己的助手中取消提醒，或从阅读器移除 RSS。
 
 ## 运行与测试
 
@@ -60,6 +66,34 @@ node agent.mjs --mcp
 | chunzhi_digest | 可传 q、platform、category、pair、multi、pick、book、period、date、from、to、after、offset、limit。date 匹配原帖日期，after 是站内最近一次修订时间的严格下界。 |
 | chunzhi_ask | 传 question，匹配已收录的话题，最多返回五条。不能解析需要登录的短链接。 |
 | chunzhi_updates | 传 seen 对象，如 `{"positions":1}`，获得未送达条目、更正及已读条目的撤回。首次传空对象会从全部历史开始，指定 limit 时需处理剩余批次。支持 pair、multi、category 等筛选。 |
+| chunzhi_calendar | 按人、时间、类型和阶段查公开日程。默认隐藏赛果，想看时传 `spoilers: true`。 |
+| chunzhi_archive | 查资料库，支持按话题编号 `topic`、关键词和类别筛选。 |
+| chunzhi_watch | 传关注串 `watch` 和已送达的版本表 `seen`，返回待提醒的后续。 |
+
+### 先看赛程，晚点再补结果
+
+以下命令在 news 目录中运行。默认读取网站。离线时追加 `--file feed.json`，程序从同一目录读取需要的 events.json、archive.json，不会请求网络。日历和资料库的核对时间独立于小报。
+
+~~~sh
+node agent.mjs --calendar --kind 比赛 --who bai --period week
+node agent.mjs --calendar --kind 活动 --from 2026-12-01 --to 2026-12-31
+node agent.mjs --calendar --stage result --spoilers --json
+node agent.mjs --archive --kind 采访
+node agent.mjs --archive --topic positions
+node agent.mjs --watch "g:deal:any,g:gala:any" --state "$HOME/.chunzhi-watch.json" --limit 5 --json
+~~~
+
+- `who` 用 bai 查白小纯，用 qing 查青稚，两者都会带上双人条目。both 只看双人，league 只看联赛。用 `--id` 精确找单条。日历 `kind` 可选比赛、活动、商务，资料库可选视频、图册、时间线、采访、联创、看赛指南。
+- `date`、`from`、`to` 用 YYYY-MM-DD。也可传 `period` 为 day、week 或 month。按北京时间匹配，跨日活动含结束当天。只标有月份的资料在整月查询中可见，日期不详的资料不会混入某一天。按收录或修订时间查询用 `after`。
+- `e:事件编号:any` 蹲这条日程的每个新版本。把 any 换成 lineup、result、interview、video、photo、show、announce、live 或 change 可以只看指定阶段。`a:资料编号:any` 蹲资料更新。`g:deal:any` 只看双人商务，`g:gala:any` 看标题或地点带“跨年”的活动。用英文逗号连接，命中多项的同一条只提醒一次。
+- 关注串和版本表保存在自己设备或助手里。每组关注单独使用状态文件，与小报已读文件分开。首次查询会含已有资料。每次只在送达后合并本批 `batchVersions`。命令行重用相同的 `--watch` 和 `--state`，去掉 `--limit`，加 `--ack "e:事件编号@版本,a:资料编号@版本"`，把示例替换为刚送达的实际编号和版本号。只送达一条就只确认一条。失败时原样重试。更换关注条件时请另用新文件。
+- [订阅公开日历](calendar.ics) 时，在日历应用中添加订阅网址。只含标明确认并允许导出的场次，时间未定的场次按全天显示。刷新频率取决于日历应用，下载导入一次不会自动刷新。单独运行 CLI 或 MCP 不会创建定时任务。
+
+发布者在更新源文件后运行以下命令。先校验，再生成并替换日历文件。浏览器和 Agent 共用 channels.js，命令行入口为 channels.mjs。请使用稳定的 id，时间变化或更正时提高 rev，已确认的订阅条目用 `export: true`。日历使用固定 UID，版本对应 SEQUENCE，结束日期按 iCalendar 的不含终点规则转换。
+
+~~~sh
+npm run check:channels && node channels.mjs ical events.json > calendar.tmp && mv calendar.tmp calendar.ics
+~~~
 
 ### 示例订阅
 
@@ -91,3 +125,11 @@ node collector.mjs check /tmp/chunzhi-edition/feed.json > /dev/null
 第一步接收宿主公开搜索结果字符串数组，提取有时间的原帖元数据，不会自动选稿。第二步接收本轮状态和编辑选中的增量话题。格式见 EDITOR.md。仅当所有校验通过，且远端原文件仍是读取时的版本，才替换公开文件。失败时保留上次成功发布的内容。
 
 本项目为粉丝独立整理，所有观点仅供交流，不代表任何当事人。请在原平台支持作者。若有错误或需要撤下，欢迎通过 [Issues](https://github.com/ppdbxdawj/chunzhi/issues) 提供公开话题编号，勿附隐私信息。
+
+## 维护公开日历和补片
+
+详见 [编辑说明](EDITOR.md)。运行 `node update-channels.mjs batch.json out` 生成经过校验的更新。网页、MCP 和命令行共用 channels.js 的校验、筛选及日历生成逻辑。日历按单一事件编号修订，阶段关注只匹配当前发布的进展。站内提醒需回访网页，系统日历更新和个人助手通知由宿主处理。外部投稿在 GitHub 上需登录确认，不想登录也可以只复制求助文本。
+
+使用 Node 20 以上版本执行 `npm test`。安装 Playwright 与 @sparticuz/chromium 后还可运行 `node qa.cjs` 和 `node full-v2.cjs https://ppdbxdawj.github.io/chunzhi/news/ V X`。后者使用初版日历与补片中的具体记录做回归，发布新赛历后请按读者日期和样例更新预期。
+
+封面为主题插画，取材于 1 号与 8 号球衣、兔子和刺猬的意象。站内壁纸缩略图来自本项目既有作品，另见 [壁纸页](../skins/)。图片不是选手的现场记录。

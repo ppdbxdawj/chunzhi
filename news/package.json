@@ -1,15 +1,17 @@
 {
   "name": "chunzhi-feed",
   "type": "module",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test test.mjs agent.test.mjs edition.test.mjs reader.test.mjs",
+    "test": "node --test test.mjs agent.test.mjs channels.test.mjs edition.test.mjs reader.test.mjs update-channels.test.mjs",
+    "check:channels": "node channels.mjs check events.json archive.json",
     "start": "node agent.mjs",
     "qa": "node qa.cjs",
-    "test:poster": "node postertest.cjs"
+    "test:poster": "node postertest.cjs",
+    "qa:v2": "node full-v2.cjs"
   }
 }

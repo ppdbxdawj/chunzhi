@@ -1,3 +1,4 @@
+import { startStudio } from './studio.js'
 import { selectStories, askWithin, isPair } from './period.js'
 import {
   report,
@@ -209,9 +210,7 @@ function countStatus() {
   $('#revisit').innerHTML =
     `<div class="top"><h2>${icon('bookmark')} 上次看到哪儿了</h2></div><p class="subtitle">${dt(checkpointData.stamp)} · ${n ? '后来有 ' + n + ' 个话题变动' : '已经跟上这次更新'}</p><div class="chips"><button data-act="catch" class="line">接着看 ${icon('arrow')}</button><button data-act="mine" class="line">管理阅读记录</button></div>`
   $('#notices').innerHTML =
-    (n
-      ? `<button data-act="catch">从上次记下的位置起，${n} 个话题有更新 ${icon('arrow')}</button>`
-      : '') +
+    (n ? `<button data-act="catch">从上次记下的位置起，${n} 个话题有更新 ${icon('arrow')}</button>` : '') +
     (last && last.checked > stamp
       ? `<div class="warn">${dt(last.checked)} 有一次新检查，当前可读版仍是 ${dt(stamp)}。<button data-act="coverage">查看记录</button></div>`
       : '')
@@ -242,13 +241,16 @@ function myLibrary() {
  <div class="chips"><button class="line" data-act="saved">我的收藏</button><button class="line" data-act="catch">从上次接着看</button><button class="line" data-act="markAll">这页都看过了</button></div>
  <h3>阅读偏好</h3><div class="chips"><button class="choice" data-act="theme" aria-pressed="${document.documentElement.dataset.theme === 'night'}">夜间阅读</button><button class="choice" data-act="size" aria-pressed="${document.documentElement.dataset.size === 'large'}">大号字体</button></div>
  ${recents.length ? '<h3>最近点开的原帖</h3>' + rows(recents) : ''}
- <h3>换设备时带走收藏和已读</h3>
- <p class="fine">备份只含话题编号和读过的版本，不带浏览记录。导入时合并已有收藏。文件只在本机读取。</p><div class="chips reportsActions"><button class="line" data-act="backup">导出备份</button><button class="line" data-act="import">导入备份</button><input hidden type="file" id="restore" accept="application/json,.json"></div>
+ <h3>换设备时带走收藏、关注和已读</h3>
+ <p class="fine">备份包含话题编号、已读版本和关注清单。导入时合并已有收藏，新增关注从导入当天开始。文件只在本机读取。</p><div class="chips reportsActions"><button class="line" data-act="backup">导出备份</button><button class="line" data-act="import">导入备份</button><input hidden type="file" id="restore" accept="application/json,.json"></div>
  <h3>关于春至</h3><p class="fine">由纯稚粉丝整理。文章归原作者所有，喜欢记得去原帖告诉对方。问题和勘误可以通过 <a class="prompt" href="https://github.com/ppdbxdawj/chunzhi/issues">GitHub 反馈</a>。</p>`,
   )
 }
 function saveFile() {
-  const json = JSON.stringify(backup(saved, read))
+  const data = backup(saved, read)
+  const watch = studio.exportData()
+  if (Object.keys(watch).length) data.watch = Object.fromEntries(Object.keys(watch).map((k) => [k, true]))
+  const json = JSON.stringify(data)
   const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
   const a = document.createElement('a')
   a.href = url
@@ -348,7 +350,7 @@ function detail(t) {
   openSheet(
     'detail',
     '原帖和相关话题',
-    `${rc ? '<button class="prompt back" data-act="return">‹ 返回' + esc(rc.title) + '</button>' : ''}<div class="matches">${card(t, 0, true)}</div><button class="prompt originLine" data-act="sources" data-row="${t.id}">查一查这 ${t.links.length} 条原帖的时间 ${icon('arrow')}</button><section class="findmore"><h3>去小红书接着找</h3>
+    `${rc ? '<button class="prompt back" data-act="return">‹ 返回' + esc(rc.title) + '</button>' : ''}<div class="matches">${card(t, 0, true)}</div><button class="prompt originLine" data-act="sources" data-row="${t.id}">查一查这 ${t.links.length} 条原帖的时间 ${icon('arrow')}</button>${studio.topics(t.id)}<section class="findmore"><h3>去小红书接着找</h3>
   <p>${esc(k)}</p><div class="chips"><button class="line" data-act="words" data-row="${t.id}">${icon('copy')} 复制关键词</button><a class="line" target="_blank" rel="noreferrer" href="https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(k)}">搜相关笔记 ${icon('up')}</a></div></section>${more}`,
   )
 }
@@ -380,7 +382,9 @@ modal.addEventListener('close', () => {
   if (modal.open) return
   releasePoster()
   mode = ''
-  if (params.has('book') || params.has('report')) history.replaceState(null, '', location.pathname)
+  const currentArgs = new URLSearchParams(location.search)
+  if (currentArgs.has('book') || currentArgs.has('report'))
+    history.replaceState(null, '', location.pathname)
   if (deferred) refreshIfDue()
   resume = null
   toast.textContent = ''
@@ -458,9 +462,7 @@ function render() {
   const list = focusId
     ? feed.items.filter((t) => t.id === focusId)
     : filteredStories()
-        .filter((t) =>
-          activeTab === '精选' ? t.pick : activeTab === '收藏' ? saved.includes(t.id) : true,
-        )
+        .filter((t) => (activeTab === '精选' ? t.pick : activeTab === '收藏' ? saved.includes(t.id) : true))
         .filter((t) => !$('#unread').checked || !(read[t.id] >= t.rev))
   for (const b of document.querySelectorAll('.tabbar button')) {
     const on = b.dataset.tab === activeTab && !focusId
@@ -549,7 +551,7 @@ function search(q) {
   question = q || ''
   openSheet(
     'ask',
-    '找糖点，搜原帖',
+    '搜话题、赛程和补片',
     `<div class="fine">记得一个梗也行。试试「彩排站位」，或者直接贴抖音作品的长链接。</div>
     <form class="search"><input maxlength="400" aria-label="搜索话题" placeholder="试试「公主抱」或粘贴作品链接" type="search" value="${esc(question)}"><button class="primary" aria-label="查找">${icon('search')}</button></form>
     <div class="chips">${['今天有新糖吗', '本周双人剪辑', '一题多帖', '豆瓣补课', '彩排站位', '兔子和刺猬', '打分', '喊庆波'].map((x) => `<button class="choice" data-q="${x}">${x}</button>`).join('')}</div>
@@ -570,6 +572,7 @@ function results() {
     (p) => question.includes(p) && ['暂时受限', '未完成'].includes(feed.sources[p]),
   )
   $('.matches').innerHTML =
+    studio.search(question) +
     `<p class="subtitle">${esc(a.label)}</p>${limited ? `<p class="fine">这次没能查全${limited}，这里只列已经收录的原帖。</p>` : ''}${hint}${a.items
       .slice(0, searchSize)
       .map((t, i) => card(t, i))
@@ -617,7 +620,7 @@ function agent(kind = 'now') {
     'agent',
     '让助手帮你蹲更新',
     `<p class="fine">把下面这段话发给能联网的助手就行。选好提醒时间后，让助手告诉你下次什么时候发。以后想改时间或停掉，也跟它说。</p>
-  <h3>怎么读</h3><div class="chips"><button class="choice" data-preset="now" aria-pressed="${kind === 'now'}">读本期</button><button class="choice" data-preset="later" aria-pressed="${kind === 'later'}">每天 20 点</button><button class="choice" data-preset="hour" aria-pressed="${kind === 'hour'}">每小时</button></div>
+  <div class="extraSearch"><a class="jump" href="?page=mine" data-route>单独蹲比赛、商务或补片 →</a></div><h3>怎么读</h3><div class="chips"><button class="choice" data-preset="now" aria-pressed="${kind === 'now'}">读本期</button><button class="choice" data-preset="later" aria-pressed="${kind === 'later'}">每天 20 点</button><button class="choice" data-preset="hour" aria-pressed="${kind === 'hour'}">每小时</button></div>
   <h3>订阅范围 · ${filterLabel(filter) || '全部话题'}</h3>
   ${feed && !filteredStories().length ? '<p class="blurb">这个组合目前没有内容。想收到其他来源的更新，可以先清除列表筛选。</p>' : ''}
   <textarea readonly rows="5" aria-label="Agent 指令">${esc(instruction(kind))}</textarea>
@@ -664,6 +667,7 @@ function show() {
   const y = current?.getBoundingClientRect().top
   sidebar()
   render()
+  studio.onFeed()
   const anchor = current && document.querySelector('#list article[data-id="' + current.dataset.id + '"]')
   if (anchor && scrollY > 400) scrollBy(0, anchor.getBoundingClientRect().top - y)
   if (pendingBook && !focusId && !modal.open) {
@@ -782,13 +786,14 @@ panel.addEventListener('change', async (e) => {
       const raw = await file.text()
       syncReading()
       const data = mergeBackup(feed, raw, saved, read)
+      const missed = studio.restore(JSON.parse(raw).watch)
       saved = data.saved
       read = data.read
       save('saved', saved)
       save('read', read)
       show()
       myLibrary()
-      tip('已合并收藏和已读')
+      tip(missed ? `已合并阅读记录，另有 ${missed} 项关注未能恢复` : '已合并收藏和已读')
     } catch {
       tip('未能读取，请选择春至导出的 JSON 备份')
     }
@@ -808,7 +813,7 @@ panel.addEventListener('submit', (e) => {
 })
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button,a[data-open]')
-  if (!b) return
+  if (!b || (b.closest('#studio') && !b.dataset.act)) return
   const { tab, act, field, option, preset, q, row, open } = b.dataset
   if (open) {
     syncReading()
@@ -915,6 +920,7 @@ document.addEventListener('click', async (e) => {
       $('#restore').click()
       break
     case 'saved':
+      if ($('#homePage').hidden) studio.go('./')
       reset()
       activeTab = '收藏'
       modal.close()
@@ -996,6 +1002,10 @@ document.addEventListener('click', async (e) => {
       break
 
     case 'up':
+      if ($('#homePage').hidden) {
+        window.scrollTo(0, 0)
+        break
+      }
       $('.tabs').scrollIntoView({ block: 'start' })
       break
     case 'compact':
@@ -1160,4 +1170,14 @@ window.addEventListener(
   },
   { passive: true },
 )
+const studio = startStudio({
+  openSheet,
+  tip,
+  copy,
+  getFeed: () => feed,
+  resetHome: () => {
+    focusId = null
+    render()
+  },
+})
 load()
