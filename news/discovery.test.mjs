@@ -114,7 +114,7 @@ test('CLI 名场面按 id 导出，标签搜索和时间过滤互不影响', () 
   assert.equal(cli(['--recent', '--hours', '168']).hours, 168)
 })
 
-import { covers, cleanCards, readCard, cardKey, cardLink, codeFor } from './cards.js'
+import { cardTitle, covers, cleanCards, readCard, cardKey, cardLink, codeFor } from './cards.js'
 import { previousDay, readLog, newSteps, snapshot } from './story-log.js'
 test('四张片单换序后能解码，未识别与撤下项不被其他片段顶替', () => {
   assert.equal(new Set(index.map((m) => codeFor(m.id))).size, index.length)
@@ -176,4 +176,11 @@ test('小报只带上个刊期的日期，不把前情混进当期的原帖', ()
   assert.equal(clip.earlier.date, '2026-12-14')
   assert.ok(clip.links.every((l) => l.at.startsWith('2026-12-16')))
   assert.equal(previousDay(feed, clip, '2026-12-16T00:00:00+08:00', '豆瓣'), null)
+})
+test('标题随内容走，换封面后不会把厨房选片说成绘本', () => {
+  const list = covers[2].ids.map((id) => index.find((m) => m.id === id))
+  assert.equal(cardTitle(list), '那只兔子叫小白')
+  const kitchen = index.find((m) => m.id === 'kitchen')
+  assert.equal(cardTitle(readCard(cardKey(2, [kitchen]), index).entries), kitchen.name)
+  assert.notEqual(cardTitle([kitchen, ...list]), covers[2].line)
 })

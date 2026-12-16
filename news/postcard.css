@@ -482,3 +482,56 @@ dialog p {
     }
   }
 }
+#more {
+  border-top: 1px solid var(--line);
+  margin: 34px 0 16px;
+  padding-top: 18px;
+}
+#recommend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 20px;
+  margin: 16px 0;
+}
+#recommend a {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+#recommend strong {
+  display: block;
+  margin: 8px 0 3px;
+}
+#shelf em {
+  font-size: 13px;
+  color: var(--teal);
+  font-style: normal;
+}
+#shelf a {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+#shelf > div > button {
+  flex-shrink: 0;
+}
+#shelf a > span:last-child {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  #recommend {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  #recommend a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+  #recommend .art {
+    width: 31%;
+    flex-shrink: 0;
+  }
+  #recommend strong {
+    margin-top: 0;
+  }
+}

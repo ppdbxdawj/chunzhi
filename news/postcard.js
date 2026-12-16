@@ -1,7 +1,7 @@
 import { validate } from './core.js'
 import { validateChannel } from './channels.js'
 import { sceneIndex, assertScenes, cleanProgress, stepKey, findScenes } from './discovery.js'
-import { covers, cardKey, readCard, cardLink, cleanCards } from './cards.js'
+import { covers, cardKey, readCard, cardLink, cleanCards, cardTitle } from './cards.js?v=2'
 const $ = (s) => document.querySelector(s)
 const esc = (t) =>
   String(t).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -45,6 +45,8 @@ function toast(s) {
   timer = setTimeout(() => (el.hidden = true), 2200)
 }
 function screen(name) {
+  $('#more').hidden = name !== 'reader'
+  $('#warning').hidden = name !== 'reader'
   for (const id of ['reader', 'builder', 'album', 'loading']) $('#' + id).hidden = name !== id
   scrollTo(0, 0)
 }
@@ -62,10 +64,10 @@ function openCard(s, replace = true) {
   const theme = covers[info.cover]
   if (replace) history.replaceState(null, '', 'postcard.html?s=' + key)
   document.documentElement.style.setProperty('--teal', theme.color)
-  document.title = theme.line + ' · 春至纯稚片单'
+  document.title = cardTitle(info.entries) + ' · 春至纯稚片单'
   $('#hero').className = 'image art pos' + info.cover
   $('#hero').setAttribute('aria-label', theme.name + ' · 一只戴眼镜的兔子和一只刺猬')
-  $('#title').textContent = theme.line
+  $('#title').textContent = cardTitle(info.entries)
   $('#number').textContent = 'NO. ' + num(info.cover + 1)
   $('#blurb').textContent = info.entries.map((x) => x.group).every((x) => x === info.entries[0].group)
     ? info.entries[0].group + '　/　' + info.entries.length + ' 组名场面'
@@ -121,10 +123,43 @@ function openCard(s, replace = true) {
   screen('reader')
   refresh()
 }
+function progressText(items) {
+  const keys = [...new Set(items.flatMap((m) => m.steps.map(stepKey)))]
+  const seen = keys.filter((id) => prog.steps.includes(id)).length
+  if (!keys.length) return ''
+  return seen === keys.length
+    ? '已看完 · ' + seen + ' 段'
+    : seen
+      ? '已看 ' + seen + ' / ' + keys.length + ' 段'
+      : '共 ' + keys.length + ' 段'
+}
 function refresh() {
   readLocal()
   if (!current) return
   const saved = album.includes(key)
+  $('#recommend').innerHTML = covers
+    .map((c, i) => {
+      const items = preset(i)
+      if (
+        items.length !== c.ids.length ||
+        (items.length === current.entries.length && items.every((m, n) => m.id === current.entries[n].id))
+      )
+        return ''
+      return (
+        '<a href="postcard.html?s=' +
+        cardKey(i, items) +
+        '"><span class="art pos' +
+        i +
+        '"></span><span><strong>' +
+        esc(c.line) +
+        '</strong><small>' +
+        esc(items[0].group) +
+        ' · ' +
+        progressText(items) +
+        '</small></span></a>'
+      )
+    })
+    .join('')
   $('#save').textContent = saved ? '已收藏 ✓' : '收藏片单'
   $('#save').setAttribute('aria-pressed', saved)
   $('#showSaved').textContent = '我的片单' + (album.length ? ' ' + album.length : '')
@@ -177,10 +212,12 @@ function shelf() {
           '"><span class="art pos' +
           pack.cover +
           '"></span><span><strong>' +
-          covers[pack.cover].line +
+          esc(cardTitle(pack.entries)) +
           '</strong><small>' +
           esc(pack.entries.map((t) => t.name).join(' / ') || '暂时无法加载') +
-          '</small></span></a><button aria-label="移出片单" data-remove="' +
+          '</small><em>' +
+          progressText(pack.entries) +
+          '</em></span></a><button aria-label="移出片单" data-remove="' +
           s +
           '">移除</button></div>'
         )
@@ -195,11 +232,23 @@ $('#shelf').onclick = (e) => {
   write('cards', album)
   shelf()
 }
-$('#showSaved').onclick = shelf
-$('#closeSaved').onclick = () => (current ? openCard(key, false) : start())
-function editor() {
+let previousScreen = 'reader',
+  previousY = 0
+$('#showSaved').onclick = () => {
+  if (!$('#album').hidden) return
+  previousScreen = !$('#builder').hidden ? 'builder' : current ? 'reader' : 'loading'
+  previousY = scrollY
+  shelf()
+}
+$('#closeSaved').onclick = () => {
+  screen(previousScreen)
+  refresh()
+  if (new URLSearchParams(location.search).has('album')) history.replaceState(null, '', 'postcard.html')
+  scrollTo(0, previousY)
+}
+function editor(blank = false) {
   cover = current.cover
-  entries = current.entries.slice()
+  entries = blank ? [] : current.entries.slice()
   onlySaved = false
   $('#finder').value = ''
   screen('builder')
@@ -268,8 +317,8 @@ function updateEditor() {
       .join('') || '<p>' + (onlySaved ? '没有符合的收藏，试试显示全部。' : '没找到，换个词试试。') + '</p>'
 }
 $('#finder').oninput = updateEditor
-$('#edit').onclick = editor
-$('#cancel').onclick = () => openCard(key, false)
+$('#edit').onclick = () => editor()
+$('#cancel').onclick = () => openCard(key)
 $('#done').onclick = () => {
   if (entries.length) openCard(cardKey(cover, entries))
 }
@@ -325,7 +374,7 @@ $('#share').onclick = async () => {
   $('#preview').showModal()
   $('#art').textContent = '在印小卡…'
   try {
-    const { drawCard } = await import('./card-art.js')
+    const { drawCard } = await import('./card-art.js?v=2')
     const blob = await drawCard(current.cover, current.entries)
     if (g !== drawing || !$('#preview').open) return
     url = URL.createObjectURL(blob)
@@ -365,6 +414,7 @@ function start() {
   const args = new URLSearchParams(location.search)
   if (args.has('s')) return openCard(args.get('s'), false)
   const m = db.find((x) => x.id === args.get('pick'))
+  if (args.has('pick') && !m) return openCard('', false)
   const n = +(args.get('cover') || 0)
   const c = m
     ? Math.max(
@@ -377,7 +427,7 @@ function start() {
   const list = m ? [m] : preset(c)
   openCard(cardKey(c, list.length ? list : db.slice(0, 3)), false)
   if (args.has('album')) shelf()
-  else if (args.has('edit')) editor()
+  else if (args.has('edit')) editor(!m && !args.has('cover'))
 }
 $('#showSaved').disabled = true
 try {

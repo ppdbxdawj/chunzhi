@@ -49,3 +49,15 @@ export function readCard(key, items) {
   const entries = parts.map((k) => map.get(k)).filter(Boolean)
   return { cover: +n, entries, missing: parts.length - entries.length }
 }
+
+// A cover is artwork, not a statement about the selected scenes.
+export function cardTitle(items) {
+  if (!items.length) return '暂时找不到的片单'
+  const match = covers.find(
+    (c) => c.ids.length === items.length && c.ids.every((id, i) => items[i].id === id),
+  )
+  if (match) return match.line
+  if (items.length === 1) return items[0].name
+  const groups = [...new Set(items.map((x) => x.group))]
+  return groups.length === 1 && groups[0] ? groups[0] + ' · 私藏片单' : '想和你一起看的这几段'
+}

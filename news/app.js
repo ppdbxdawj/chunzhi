@@ -1,5 +1,5 @@
 import { previousDay } from './story-log.js'
-import { cleanCards } from './cards.js'
+import { cleanCards, cardLink } from './cards.js'
 import { discover } from './discover-view.js'
 import { makeBrief } from './brief.js'
 import { startStudio } from './studio.js?v=2.4'
@@ -310,7 +310,7 @@ function myLibrary() {
     'mine',
     '我的阅读记录',
     `<div class="reportSummary"><b>收藏 ${savedCount} 篇，读过 ${readCount} 篇</b><p>点开过 ${clicked.length} 条原帖。只记在这台设备上，打开链接不代表已经看完。</p></div>
- <div class="chips"><button class="line" data-act="saved">我的收藏</button><button class="line" data-discover="moments">名场面和进度</button><a href="postcard.html?album" class="prompt">我的片单 ↗</a><button class="line" data-act="exportSaved">导出收藏片单</button><button class="line" data-act="catch">从上次接着看</button><button class="line" data-act="markAll">这页都看过了</button></div>
+ <div class="chips"><button class="line" data-act="saved">我的收藏</button><button class="line" data-discover="moments">名场面和进度</button><a href="postcard.html?album" class="prompt">我的片单 ${cleanCards(get('cards', [])).length || ''} ↗</a><button class="line" data-act="exportSaved">导出收藏片单</button><button class="line" data-act="catch">从上次接着看</button><button class="line" data-act="markAll">这页都看过了</button></div>
  <h3>阅读偏好</h3><div class="chips"><button class="choice" data-act="theme" aria-pressed="${document.documentElement.dataset.theme === 'night'}">夜间阅读</button><button class="choice" data-act="size" aria-pressed="${document.documentElement.dataset.size === 'large'}">大号字体</button></div>
  ${recents.length ? '<h3>最近点开的原帖</h3>' + rows(recents) : ''}
  <h3>换设备时带走收藏、关注和已读</h3>
@@ -321,8 +321,9 @@ function myLibrary() {
 function exportSaved() {
   const active = feed.items.filter((t) => saved.includes(t.id))
   const scenes = discovery.progress().saved
-  if (!active.length && !scenes.length) {
-    tip('先收藏一个话题或名场面，再来导出吧。')
+  const cards = cleanCards(get('cards', []))
+  if (!active.length && !scenes.length && !cards.length) {
+    tip('还没收藏过话题、名场面或片单。')
     return
   }
   const entries = active.map(
@@ -338,6 +339,10 @@ function exportSaved() {
   )
   if (scenes.length)
     entries.push('## 名场面\n\n' + scenes.map((id) => '- ' + home + '?moment=' + id).join('\n'))
+  if (cards.length)
+    entries.push(
+      '## 同担片单\n\n' + cards.map((s, i) => '- [片单 ' + (i + 1) + '](' + cardLink(s) + ')').join('\n'),
+    )
   const file = URL.createObjectURL(
     new Blob(['# 春至 · 我的收藏\n\n' + entries.join('\n\n') + '\n'], {
       type: 'text/markdown;charset=utf-8',

@@ -1,5 +1,5 @@
 import { qrMatrix } from './qr.js'
-import { covers, cardKey, cardLink } from './cards.js'
+import { covers, cardKey, cardLink, cardTitle } from './cards.js?v=2'
 const ink = '#0c3342'
 export async function drawCard(cover, items) {
   const art = new Image()
@@ -33,7 +33,11 @@ export async function drawCard(cover, items) {
   rect(0, 720, 1080, 10, color)
   txt('春至   /   纯稚片单', 60, 809, 32, 700, color)
   txt('NO. 0' + (cover + 1) + '    ' + design.name, 740, 809, 30, 700, color)
-  txt(design.line, 56, 923, 81, 820, ink)
+  const title = cardTitle(items)
+  let headingSize = 81
+  font(headingSize, 820)
+  while (headingSize > 33 && c.measureText(title).width > 951) font(--headingSize, 820)
+  txt(title, 56, 923, headingSize, 820, ink, 951)
   c.beginPath()
   c.setLineDash([10, 9])
   c.moveTo(56, 979)
