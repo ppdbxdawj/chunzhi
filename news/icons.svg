@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg"><symbol id="search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></symbol>
-<symbol id="agent" viewBox="0 0 24 24"><path d="M10 4Q10 11 3 12Q10 13 10 20Q11 13 18 12Q11 11 10 4ZM18 2v6m-3-3h6m-2 11v5m-2.5-2.5h5"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M4 6h1m0 6H4m0 6h1M9 6h11M9 12h11M9 18h11"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
 <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 4Q6 3 7 3h10q1 0 1 1v17l-6-4-6 4Z"/></symbol>
 <symbol id="share" viewBox="0 0 24 24"><path d="M5 12V20H19V12M12 15V3M7 8l5-5 5 5"/></symbol>

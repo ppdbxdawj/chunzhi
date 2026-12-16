@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#f7faf7" />
+    <meta name="theme-color" content="#fbf8f1" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self';object-src 'none';base-uri 'none';form-action 'none';frame-src 'none'"
@@ -12,7 +12,7 @@
     <title>春至 · 纯稚新糖速递</title>
     <meta
       name="description"
-      content="白小纯与青稚的公开动态、剪辑、粉丝讨论和考古指路。合并同一话题，一起去原帖。"
+      content="白小纯和青稚，打比赛的、上节目的，还有那些看第二遍才发现的小细节。点进来一起补。"
     />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -35,42 +35,57 @@
             rel="noopener"
             >GitHub <i data-i="up"></i
           ></a>
-          <button class="dark" data-act="agent"><i data-i="agent"></i>接入 Agent</button>
+          <button class="dark" data-act="agent"><i data-i="mail"></i>订阅更新</button>
         </div>
       </div>
     </header>
     <main class="container">
       <section class="hero">
-        <img src="spring.svg" class="art" alt="戴耳机的白团和系蝴蝶结的青团兔，捧着同一颗爱心" />
+        <button class="mascots" data-act="detail" data-row="picturebook" aria-label="兔子和刺猬的故事">
+          <img
+            src="spring.svg"
+            class="art"
+            alt="小纯穿着一号球衣，青稚穿着八号球衣。小刺猬和小兔子牵着一根红线。"
+          />
+        </button>
         <div class="lead">
-          <div class="kicker" id="stamp">CHUNZHI &nbsp; / &nbsp; 纯稚情报站</div>
+          <div class="kicker" id="stamp">白小纯 × 青稚</div>
           <h1>纯稚<span>新糖</span>速递</h1>
-          <p>白小纯 × 青稚<span class="dot"> · </span>把错过的糖补回来</p>
+          <p id="slogan">今天又嗑到了什么？</p>
           <button class="heroBtn" data-act="ask">
-            <i data-i="search"></i>问问春至<i data-i="arrow"></i>
+            <i data-i="search"></i>找糖点，搜原帖<i data-i="arrow"></i>
           </button>
         </div>
       </section>
+      <section class="shelves" aria-label="按主题补课" id="shelves"></section>
       <div id="status" role="status"></div>
       <div class="columns">
         <div class="left">
           <div class="tabs">
             <div class="tabbar" aria-label="内容分组">
-              <button data-tab="精选" aria-pressed="true">精选</button
-              ><button data-tab="全部">全部</button><button data-tab="收藏">收藏</button>
+              <button data-tab="全部" aria-pressed="true">最新</button
+              ><button data-tab="精选">精选</button><button data-tab="收藏">收藏</button>
             </div>
             <div class="actions">
-              <label class="switch"><input type="checkbox" id="unread" /><span></span>未读</label
+              <button
+                data-act="compact"
+                class="compact"
+                aria-label="只看标题"
+                aria-pressed="false"
+                title="只看标题"
+              >
+                <i data-i="list"></i><span>只看标题</span></button
+              ><label class="switch"><input type="checkbox" id="unread" /><span></span>未读</label
               ><button class="filter" data-act="filter"><i data-i="filter"></i>筛选</button>
             </div>
           </div>
           <div id="filters"></div>
           <div class="mobileInfo">
-            <button data-act="daily"><i data-i="mail"></i>今日速读</button
+            <button data-act="daily"><i data-i="mail"></i>今日小报</button
             ><button data-act="coverage" id="mobStatus">来源与时间</button>
           </div>
           <section id="list" aria-label="话题列表" aria-live="polite">
-            <p class="empty">正在翻找最新的糖…</p>
+            <p class="empty">正在打开小报…</p>
           </section>
           <noscript>请打开 JavaScript，或直接查看 <a href="feed.json">结构化内容</a>。</noscript>
         </div>
@@ -83,13 +98,17 @@
         </aside>
       </div>
       <footer>
-        <b>春至</b>　纯稚粉丝独立整理，与选手、俱乐部及节目组无关。<br />AI
-        辅助整理公开资料，原作权利归各自作者。请去原帖支持创作者。<br /><a href="agent/">Agent 使用说明</a
-        >　<a href="feed.json">JSON</a>　<a href="https://github.com/ppdbxdawj/chunzhi/tree/main/news"
-          >源码</a
-        >　<a href="https://github.com/ppdbxdawj/chunzhi/issues">勘误与撤下</a>
+        <b>春至</b>　纯稚粉丝自制，与选手、俱乐部及节目组无关。<br />AI
+        辅助整理。喜欢哪一条，记得去原帖给作者点个赞。<br /><a href="agent/">Agent 使用说明</a>　<a
+          href="feed.json"
+          >JSON</a
+        >　<a href="https://github.com/ppdbxdawj/chunzhi/tree/main/news">源码</a>　<a
+          href="https://github.com/ppdbxdawj/chunzhi/issues"
+          >勘误与撤下</a
+        >
       </footer>
     </main>
+    <button id="up" data-act="up" hidden aria-label="回到列表开头"><i data-i="arrow"></i></button>
     <dialog id="sheet" aria-labelledby="topic">
       <div class="top">
         <h2 id="topic"></h2>

@@ -170,3 +170,20 @@ test('只确认本次实际送达版本，失败不丢消息', () => {
     rmSync(dir, { recursive: true })
   }
 })
+
+test('fan phrasing, picture book and archives', () => {
+  for (const [q, id] of [
+    ['他俩像兔子和刺猬的那个', 'picturebook'],
+    ['谁是刺猬？', 'picturebook'],
+    ['🐰🦔', 'picturebook'],
+    ['天霸时间线', 'timeline'],
+    ['刚入坑，从哪儿补起', 'timeline'],
+    ['8.5', 'score'],
+    ['两个猫', 'cats'],
+    ['一起打篮球', 'basketball'],
+    ['投票', 'vote'],
+    ['小白和小刺', 'picturebook'],
+  ]) {
+    if (live.items.some((t) => t.id === id)) assert.equal(ask(live, q).items[0]?.id, id, q)
+  }
+})

@@ -12,33 +12,30 @@
  <g id="cheek"><ellipse rx="12" ry="5.8" fill="#ffb3a8" opacity=".85"/><path d="M-4 -2L-6 2M1 -2L-1 2M6 -2L4 2" stroke="#f08785" stroke-width="1.6" stroke-linecap="round"/></g>
 </defs>
 <g mask="url(#mask)">
-<circle cx="368" cy="153" r="129" fill="#fff4ca"/>
+<circle cx="368" cy="153" r="129" fill="#ffe6ac"/>
 <g fill="#fcfffa"><path d="M86 112q6 -11 26 -12q18 -26 41 -3q33 -8 36 13Z"/><path d="M432 93q6 -9 27 -11q23 -39 53 -3q22 -2 34 16Z"/><path d="M264 57q5 -11 15 -9q8 -21 25 -6q19 -2 20 11Z"/></g>
 <path d="M20 239Q116 130 223 178T492 150Q554 128 610 145V270H20Z" fill="#bde6ce"/>
 <path d="M-5 245Q111 163 237 200Q381 247 503 182Q569 142 610 169V270H0Z" fill="#88cfb0"/>
 <path d="M0 232Q181 179 376 220Q519 250 610 207V270H0Z" fill="#64b69c"/>
-<g fill="none" stroke="#589e89" stroke-width="1.8" stroke-dasharray="4 6" stroke-linecap="round"><path d="M43 165C173 179 142 99 106 130S158 196 211 78"/><path d="M473 117q75 36 132 -23"/></g>
-<g transform="translate(210 70) rotate(-25)" stroke="#277565" stroke-linejoin="round" stroke-width="2.1"><path fill="#fff" d="M-36 -13L37 -7L-23 14L-19 -1Z"/><path fill="#86d5c6" d="M37 -7L-19 -1L-23 14L-9 4Z"/><path fill="white" d="M-11 4L37 -7L3 21Z"/></g>
+<g fill="none" stroke="#589e89" stroke-width="1.8" stroke-dasharray="4 6" stroke-linecap="round"><path d="M18 113C125 125 52 73 51 101S79 130 127 81"/><path d="M473 117q75 36 132 -23"/></g>
+<g transform="translate(133 76) rotate(-25)" stroke="#277565" stroke-linejoin="round" stroke-width="2.1"><path fill="#fff" d="M-36 -13L37 -7L-23 14L-19 -1Z"/><path fill="#86d5c6" d="M37 -7L-19 -1L-23 14L-9 4Z"/><path fill="white" d="M-11 4L37 -7L3 21Z"/></g>
 <g fill="none" stroke="#498e77" stroke-width="2.5" stroke-linecap="round"><path d="M504 54q8 -6 14 2q2 -9 11 -8M539 37q5 -4 9 0q1 -5 7 -7"/></g>
 <ellipse cx="353" cy="240" rx="158" ry="13" fill="#318773" opacity=".41"/>
 <g stroke="#224f47" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round">
-<!-- little lop-eared puppy, number 1 -->
+<!-- chestnut hedgehog, number 1 -->
 <g transform="rotate(-5 285 149)">
- <path fill="#fdf9ed" d="M248 211Q218 181 214 203Q209 230 254 225"/>
+ <path fill="#bc7751" d="M247 219Q207 211 191 183L208 183Q177 158 180 145L198 150Q174 129 182 111L200 119Q185 80 199 77L213 88Q206 54 220 48L235 65Q237 34 255 32L263 51Q284 13 298 24L297 48Q325 20 332 40L328 59Q369 43 357 71L351 80Q381 75 370 102L349 135L328 199Z" stroke="#593f31"/>
+<path fill="#de9961" stroke="none" d="M201 95L225 114 227 67 247 86 259 49 278 71 301 47 305 82 334 63 327 94 359 79 338 161 212 160Z"/>
+<g stroke="#fae1b0" stroke-width="4.5" fill="none"><path d="M200 135l7 5m-4 19 8 6m2-74 4 7m5-29 4 9m22-19 1 9m36-27-4 10m39-4-5 9m28 12-9 5m23 17-6 5m-154 27 5 4"/></g>
  <path fill="url(#fur)" d="M245 169Q218 213 247 226Q275 239 318 226Q350 216 321 168Z"/>
  <path fill="#388f7b" d="M246 161Q223 175 225 198L241 202L238 216Q278 230 327 214L325 203L344 197Q340 169 319 161Z"/>
  <path fill="none" stroke="#9fe4be" stroke-width="4" d="M245 211Q276 220 320 209M232 190L241 194"/>
  <path d="M278 192l7 -5v19" stroke="#fff" fill="none" stroke-width="5.5"/>
  <path fill="url(#fur)" d="M239 196C219 192 220 220 232 220Q241 220 241 201ZM241 221C233 238 264 246 269 228C274 210 248 205 241 221M305 216C285 232 315 250 328 229C335 214 318 205 305 216"/>
- <path fill="url(#fur)" d="M218 122C207 147 215 176 270 179C313 182 349 177 355 148Q359 135 351 124C352 93 326 69 282 70C282 62 271 57 264 59Q273 64 271 71Q246 65 242 73Q250 72 254 77Q224 85 218 122Z"/>
- <path fill="#e8d1ac" d="M237 87C217 83 189 112 204 136C210 149 224 139 227 126C228 111 242 97 237 87M330 86C338 75 371 100 368 128C366 143 348 138 346 126Q341 103 330 86"/>
- <path fill="none" stroke="#224f47" stroke-width="11" d="M217 127C208 33 354 31 350 123"/>
- <path fill="none" stroke="#f6cd65" stroke-width="5" d="M217 126C208 33 354 31 350 123"/>
- <rect x="205" y="118" width="23" height="40" rx="11" fill="#ffbb54" transform="rotate(-14 217 138)"/>
- <rect x="345" y="119" width="17" height="34" rx="8" fill="#ffbb54"/>
- <path fill="none" stroke="#fff5b8" d="M212 130L215 143"/>
- <path d="M254 110l8 -2m51 -1l7 3M279 144q6 7 11 -1q7 7 12 -1" fill="none" stroke-width="2.5"/>
- <path d="M286 137q4 -2 9 0q-4 7 -9 0" fill="#214037" stroke="#214037" stroke-width="2"/>
+ <path d="M226 116C206 101 222 79 241 93M327 90C347 77 358 102 343 112" fill="#ffd2a9" stroke="#593f31"/>
+<path d="M218 123C209 154 222 179 280 179C335 180 359 165 355 133C351 94 320 78 291 105Q286 111 282 104C263 77 228 89 218 123Z" stroke="#593f31" fill="url(#fur)"/>
+<path d="M254 110l8 -2m51 -1l7 3M279 144q6 7 11 -1q7 7 12 -1" fill="none" stroke-width="2.5"/>
+ <path d="M283 136q7 -4 15 0q-7 12 -15 0" fill="#214037" stroke="#214037" stroke-width="2"/>
 </g>
 <!-- tall-eared rabbit, number 8 -->
 <g transform="rotate(6 417 170)">
@@ -65,5 +62,6 @@
 <use href="#cheek" x="371" y="137"/><use href="#cheek" x="446" y="141"/>
 <g fill="url(#leaf)"><path d="M65 270Q62 230 106 245Q93 182 141 232Q153 174 185 239Q209 215 213 241Q270 214 266 270M428 270Q426 229 496 239Q476 173 528 219Q538 147 563 190Q609 152 605 252L610 271"/></g>
 <use href="#daisy" transform="translate(143 227) rotate(-20) scale(.74)"/><use href="#daisy" transform="translate(204 242) rotate(15) scale(.5)"/><use href="#daisy" transform="translate(532 217) rotate(23) scale(.86)"/><use href="#daisy" transform="translate(507 238) rotate(-16) scale(.6)"/><use href="#daisy" transform="translate(576 174) scale(.5)"/>
-<use href="#star" x="202" y="163"/><use href="#star" x="320" y="39"/><use href="#star" x="498" y="130"/><use href="#star" transform="translate(530 116) scale(.6)"/><use href="#sprig" x="167" y="188"/><use href="#sprig" x="490" y="204"/><use href="#sprig" x="559" y="156"/>
+<path d="M45 237C144 224 123 165 99 184S142 251 224 184M470 184C571 251 589 89 548 127C516 164 582 174 608 143" fill="none" stroke="#e06758" stroke-width="2.5" stroke-linecap="round"/>
+<use href="#sprig" x="167" y="188"/><use href="#sprig" x="490" y="204"/><use href="#sprig" x="559" y="156"/>
 </g></svg>

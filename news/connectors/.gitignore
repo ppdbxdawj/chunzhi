@@ -1,0 +1,7 @@
+*
+!.gitignore
+!settings.example.json
+!README.md
+!collect.py
+!test_collect.py
+!start.command

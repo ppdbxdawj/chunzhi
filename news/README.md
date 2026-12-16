@@ -2,9 +2,20 @@
 
 [打开网站](https://ppdbxdawj.github.io/chunzhi/news/) · [接入助手](https://ppdbxdawj.github.io/chunzhi/news/agent/) · [订阅 JSON](https://ppdbxdawj.github.io/chunzhi/news/feed.json)
 
-打开就能读，原作和讨论留在原平台。按话题看多个剪辑，按原帖的时间找新内容。已读、收藏和来源偏好存在浏览器本地。前台的「问问春至」支持关键词、日期和已收录的作品长链接匹配，页面不会把你的输入发给第三方。想做更开放的问答，可以把 JSON 交给自己的助手。
+打开就能读，原作和讨论留在原平台。按话题看多个剪辑，按原帖的时间找新内容。已读、收藏和来源偏好存在浏览器本地。首页的「找糖点，搜原帖」支持关键词、日期和已收录的作品长链接匹配，页面不会把你的输入发给第三方。想做更开放的问答，可以把 JSON 交给自己的助手。
 
 参考 [AIHOT](https://aihot.news/) 的精选、话题聚合和 Agent 阅读方式。站点、插图与程序独立实现。
+
+## 从哪儿看起
+
+- [从天霸开始](https://ppdbxdawj.github.io/chunzhi/news/?book=tianba)　从青训时间线到队内语音。
+- [兔子和刺猬](https://ppdbxdawj.github.io/chunzhi/news/?book=bunny)　小白、小刺和粉丝们攒下的巧合。
+- [名场面回放](https://ppdbxdawj.github.io/chunzhi/news/?book=scenes)　打招呼、打分、豆皮、换位。
+- [一起看节目](https://ppdbxdawj.github.io/chunzhi/news/?book=watch)　投票、长评和陪看。
+
+专题可以单独分享。想扫一眼全部标题就点列表图标。打开标题可以找到原帖、同一专题的下一条和去小红书搜索的关键词。点击去原平台搜索后，对方会收到对应的搜索词。
+
+站主可以查看[三平台采集工具和本机配置](connectors/)。读者不用安装这些工具。
 
 ## 运行与测试
 

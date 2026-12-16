@@ -1,0 +1,22 @@
+{
+  "keywords": [
+    "纯稚",
+    "白小纯 青稚",
+    "后会友期"
+  ],
+  "limit": 10,
+  "douyin": {
+    "via": "",
+    "mcp": "http://127.0.0.1:18080/mcp"
+  },
+  "xiaohongshu": {
+    "via": "",
+    "mcp": "http://127.0.0.1:18060/mcp"
+  },
+  "douban": {
+    "via": "",
+    "group": "765667",
+    "entry": "",
+    "authorized": false
+  }
+}

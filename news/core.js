@@ -97,8 +97,27 @@ export function changed(f, seen = {}) {
   }
 }
 export const linkFor = (t) => home + '?id=' + encodeURIComponent(t.id)
+// Search aliases are kept here so the web page, CLI and MCP resolve the same phrases.
+const aliases = {
+  picturebook: '兔子 刺猬 兔兔 小白 小刺 动物塑 小兔子 小刺猬 绘本 绝交',
+  score: '8.5 1.5 1.6 加密打分',
+  vote: '投票 再见朋友 选择题',
+  timeline: '入坑 时间线 青训',
+  cats: '小猫 猫猫 布偶',
+  basketball: '篮球 运动会',
+  positions: '换位 站位 彩排',
+  'teammate-ob': '星y 星 y',
+  calling: '喊庆波 叫庆波',
+}
 export const haystack = (t) =>
-  [t.title, t.note, t.category, t.id, ...t.links.flatMap((s) => [s.label, s.url, source(s.url)])]
+  [
+    t.title,
+    t.note,
+    t.category,
+    t.id,
+    aliases[t.id] || '',
+    ...t.links.flatMap((s) => [s.label, s.url, source(s.url)]),
+  ]
     .join(' ')
     .toLowerCase()
 export function find(
@@ -121,7 +140,12 @@ export function find(
   )
 }
 export function ask(f, input, now = Date.now()) {
-  const s = input.trim().toLowerCase()
+  const s = input
+    .trim()
+    .toLowerCase()
+    .replace(/[🐇🐰]/gu, '兔子')
+    .replace(/🦔/gu, '刺猬')
+  const intro = /入坑|从头补|从哪.*补|先补什么/.test(s)
   const src = platforms.find((p) => s.includes(p))
   const date =
     s.includes('今天') || s.includes('今日')
@@ -130,26 +154,31 @@ export function ask(f, input, now = Date.now()) {
         ? day(+new Date(now) - 86400000)
         : s.match(/\d{4}-\d\d-\d\d/)?.[0]
   const category =
-    categories.find((c) => s.includes(c)) || (/值得补|入坑|考古/.test(s) ? '补课' : undefined)
+    categories.find((c) => s.includes(c)) || (intro || /值得补|考古/.test(s) ? '补课' : undefined)
   const many = /多个来源|多个视角|多视角|不同视角|另一.{0,2}视角|对照/.test(s)
   const id = s.match(/\/(?:video|item|topic|explore)\/([a-f0-9]{5,24})/)?.[1]
   const rest = s
     .replace(
-      /\d{4}-\d\d-\d\d|下班|上班|错过|值得补|考古|新帖子|新帖|新内容|有啥糖|有啥|新(?=动态)|不同视角|多个来源|多个视角|另一.{0,2}视角|多视角|对照|今天|今日|昨天|最新|最近|现在|有没有|哪些|有什么|有什么糖|什么|些糖|糖点|给我|帮我|我想|找找|看看|想看|只看|推荐|看点|内容|话题|纯稚|补课|精选|更新|新糖|动态|二创|抖音|豆瓣|小红书|一下|关于|两人|了吗|吗|的|啦|呀|吧|了|有|看|那条|哪里|在哪|出处|原片|原帖|有啥|糖|帖子|求|想|帮忙|和|跟|还|从|开始|入坑|[？?。，！!]/g,
+      /\d{4}-\d\d-\d\d|下班|上班|错过|刚刚|两个人|他俩|新的糖点|这个|他们|那个|值得补|考古|新帖子|新帖|新内容|有啥糖|有啥|新(?=动态)|不同视角|多个来源|多个视角|另一.{0,2}视角|多视角|对照|今天|今日|昨天|最新|最近|现在|有没有|哪些|有什么|有什么糖|什么|些糖|糖点|给我|帮我|我想|找找|看看|想看|只看|推荐|看点|内容|话题|纯稚|补课|精选|更新|新糖|动态|二创|抖音|豆瓣|小红书|一下|关于|两人|了吗|吗|的|啦|呀|吧|了|有|看|那条|哪里|在哪|出处|原片|原帖|有啥|糖|帖子|求|想|帮忙|和|跟|还|从|开始|入坑|[？?。，！!]/g,
       ' ',
     )
     .trim()
-  let q = id || rest
+  let q = id || (intro ? rest.replace(/刚|头|哪儿|哪里|哪|补起|补|怎么|先/g, ' ').trim() : rest)
   const rawLink = /https?:/.test(s)
   if (rawLink && !id) return { label: '暂时只认作品长链接。可以换成作品标题里的关键词。', items: [] }
   const options = { category, platform: src, date, pick: s.includes('精选') }
   let list = find(f, options).filter((t) => !many || t.links.length > 1)
+  if (intro && !id && !q) {
+    const route = ['timeline', 'team-mic', 'desk', 'confetti', 'basketball', 'pick-show']
+    const ix = (t) => (route.indexOf(t.id) < 0 ? 999 : route.indexOf(t.id))
+    list.sort((a, b) => ix(a) - ix(b))
+  }
   if (!id && q) {
     const exact = find({ ...f, items: list }, { q })
     if (exact.length) list = exact
     else {
       const terms = q.match(
-        /白小纯|青稚|suk|pel|天霸|刺激杯|礼花|生日|彩排|站位|公主抱|小刺|绘本|红线|赛车|同框|直播|比赛|队内语音|采访|菜单|豆皮|花絮|预告|切片|出场|出镜/g,
+        /白小纯|青稚|suk|pel|天霸|刺激杯|礼花|生日|彩排|站位|公主抱|刺猬|兔子|小刺(?!猬)|绘本|红线|赛车|同框|直播|比赛|队内语音|采访|菜单|豆皮|花絮|预告|切片|出场|出镜|打分|篮球|猫|时间线|青训|投票|饭桌|选择题|新衣服|语音包|称呼|庆波|黄山|上海|小白|片尾|四选一|队友|四号位|换位|8\.5|流星雨|合照|肩膀|天花板|陈晓楠|张泉灵|讲解|对谈|偷看|礼根/g,
       )
       list = terms ? list.filter((t) => terms.every((k) => haystack(t).includes(k))) : []
     }
@@ -159,9 +188,8 @@ export function ask(f, input, now = Date.now()) {
       '找到 ' +
       list.length +
       ' 条' +
-      (list.length > 5 ? '，先看最近 5 条' : '')
-    : (date ? date + ' 这期还没有匹配的原帖。' : '这期还没收录匹配的内容。') +
-      '可以换个关键词，或查看全部。'
+      (list.length > 5 ? (intro ? '，建议从这 5 条看起' : '，先看最近 5 条') : '')
+    : (date ? date + ' 还没收进符合条件的帖子。' : '暂时没找到这条。') + '换个说法试试，或者只搜两个字。'
   return { label, items: list.slice(0, 5) }
 }
 export function describe(f, items = f.items) {
