@@ -142,7 +142,7 @@ header .right .mine,
   border-radius: 2px;
   margin: 0;
   box-shadow: none;
-  aspect-ratio: 3.55;
+  aspect-ratio: 3.18;
   min-height: 0;
   background: #edfcff;
   display: flex;
@@ -1754,7 +1754,7 @@ html[data-size='large'] .entry h2 {
   font-size: 15px;
 }
 #homePage .hero .mascots img.art {
-  object-position: 50% 58%;
+  object-position: 50% 51%;
 }
 .rail {
   display: flex;
@@ -1944,5 +1944,41 @@ html[data-size='large'] .entry h2 {
 @media (max-width: 600px) {
   .pairLinks a {
     padding: 7px 0;
+  }
+}
+
+#homePage .hero .mascots {
+  cursor: zoom-in;
+}
+#sheet:has(.panorama) {
+  width: min(94vw, 1100px);
+  max-width: 94vw;
+}
+.panorama .scene {
+  overflow: auto;
+  max-height: 60dvh;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.panorama img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+.panorama img.near {
+  width: max(152%, 860px);
+}
+.panorama .controls2 {
+  justify-content: space-between;
+  margin: 10px 0 2px;
+}
+@media (max-width: 600px) {
+  #sheet:has(.panorama) {
+    max-width: 100%;
+    width: 100%;
+  }
+  .panorama .controls2 {
+    gap: 8px;
   }
 }

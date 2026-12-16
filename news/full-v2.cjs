@@ -180,8 +180,13 @@ async function routeRequest(route) {
   const asset = { status: res.status, headers, body: Buffer.from(await res.arrayBuffer()) }
   // Reuse the public edition retrieved at the start of this run across isolated
   // browser contexts. Tests for outages and revisions override these responses.
-  if (res.ok && (/\.(?:js|css|svg|webp|png)$/.test(u.pathname) ||
-     (process.env.CZ_QA_PIN_EDITION==='1' && (u.pathname===base.pathname||u.pathname.endsWith('.json'))))) cache.set(u.href, asset)
+  if (
+    res.ok &&
+    (/\.(?:js|css|svg|webp|png)$/.test(u.pathname) ||
+      (process.env.CZ_QA_PIN_EDITION === '1' &&
+        (u.pathname === base.pathname || u.pathname.endsWith('.json'))))
+  )
+    cache.set(u.href, asset)
   await route.fulfill(asset)
 }
 
@@ -241,6 +246,24 @@ async function main() {
     }
   }
   try {
+    await test('V00', '封面放大、左右细节与绘本入口', async (p) => {
+      await p.locator('.hero .art').evaluate((img) => img.decode())
+      await action(p, 'act', 'panorama').click()
+      const large = p.locator('.panorama .scene img')
+      await large.evaluate((img) => img.decode())
+      await action(p, 'act', 'closer').click()
+      const pos = await large.evaluate((img) => ({
+        x: img.parentNode.scrollLeft,
+        width: img.clientWidth,
+        viewport: img.parentNode.clientWidth,
+      }))
+      assert.ok(pos.width > pos.viewport && pos.x > 0)
+      await action(p, 'act', 'closer').click()
+      await p.locator('.panorama [data-row="picturebook"]').click()
+      await p.locator('#inside [data-id="picturebook"]').waitFor()
+      await action(p, 'act', 'return').click()
+      await large.waitFor()
+    })
     await test('V01', '默认首页、下一场入口、四页切换与返回首页', async (p) => {
       await pageReady(p, 'home')
       const next = p.locator('#nextEvent')
@@ -699,6 +722,8 @@ async function main() {
         const done = p.waitForResponse((r) => r.url().includes('/events.json'))
         await p.clock.fastForward(310000)
         await done
+        // Wait for both channels before advancing another five minutes.
+        await p.locator('#studio[aria-busy="false"]').waitFor({ state: 'attached' })
         if (i === 0) assert.equal(await studio(p).locator('[data-ack]').count(), 0)
       }
       await studio(p).locator('.newItems').getByText('模拟第二轮').first().waitFor()

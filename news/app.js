@@ -1,4 +1,4 @@
-import { startStudio } from './studio.js?v=2.1'
+import { startStudio } from './studio.js?v=2.2'
 import { selectStories, askWithin, isPair } from './period.js'
 import {
   report,
@@ -853,6 +853,25 @@ document.addEventListener('click', async (e) => {
   }
   if (act === 'refresh') {
     load(true)
+    return
+  }
+  if (act === 'panorama') {
+    const art = $('.hero .art')
+    openSheet(
+      'panorama',
+      '兔子和刺猬',
+      `<section class="panorama"><div class="scene"><img alt="${esc(art.alt)}" src="${esc(art.src)}"></div><div class="controls2"><button data-act="closer" aria-pressed="false">看近一点 ＋</button><button data-act="detail" data-row="picturebook">它们俩的故事 →</button></div></section>`,
+    )
+    return
+  }
+  if (act === 'closer') {
+    const scene = $('.panorama .scene'),
+      pic = scene.querySelector('img')
+    const near = pic.classList.toggle('near')
+    b.textContent = near ? '看全图 －' : '看近一点 ＋'
+    b.setAttribute('aria-pressed', String(near))
+    scene.scrollLeft = near ? scene.scrollWidth * 0.7 - scene.clientWidth * 0.5 : 0
+    scene.scrollTop = near ? scene.scrollHeight * 0.54 - scene.clientHeight * 0.5 : 0
     return
   }
   if (act === 'agent') {

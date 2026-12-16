@@ -369,6 +369,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
       kinds.archive
         .map((k) => {
           let group = items.filter((t) => t.kind === k)
+          if (k !== '时间线' && k !== '看赛指南') group.sort((a, b) => b.updated.localeCompare(a.updated))
           if (k === '时间线') group.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
           if (!group.length) return ''
           const title =
@@ -737,6 +738,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
   async function load(force = false) {
     if (working || (!force && Date.now() - last < 300000)) return
     working = true
+    area.setAttribute('aria-busy', 'true')
     last = Date.now()
     const before = today
     today = day()
@@ -765,6 +767,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
       )
     } finally {
       working = false
+      area.setAttribute('aria-busy', 'false')
     }
     if (changed) {
       let resumed = false
