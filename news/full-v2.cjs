@@ -112,8 +112,7 @@ async function inspectLinks(scope) {
     assert.equal(u.protocol, 'https:')
     assert.ok(!u.username && !u.password)
     assert.ok(link.text, '缺少能理解的来源名称')
-    if (link.target === '_blank')
-      assert.match(link.rel, /\b(?:noopener|noreferrer)\b/, '外链缺少窗口隔离')
+    if (link.target === '_blank') assert.match(link.rel, /\b(?:noopener|noreferrer)\b/, '外链缺少窗口隔离')
     external.add(u.href)
   }
   return external
@@ -153,9 +152,7 @@ async function fit(p, key, width) {
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     const screen = window.innerWidth
     const doc = document.documentElement
-    const bad = Array.from(
-      document.querySelectorAll('#studio [data-entry],#nextEvent,#findArchive'),
-    )
+    const bad = Array.from(document.querySelectorAll('#studio [data-entry],#nextEvent,#findArchive'))
       .filter((el) => el.getClientRects().length)
       .filter((el) => {
         const r = el.getBoundingClientRect()
@@ -165,10 +162,7 @@ async function fit(p, key, width) {
     return { screen, scroll: doc.scrollWidth, bad }
   })
   assert.equal(result.screen, width, key + ' 缺少移动端视口')
-  assert.ok(
-    result.scroll <= width + 1 && result.bad.length === 0,
-    key + ' ' + JSON.stringify(result),
-  )
+  assert.ok(result.scroll <= width + 1 && result.bad.length === 0, key + ' ' + JSON.stringify(result))
   for (const dest of ['home', 'cal', 'archive', 'mine'])
     assert.ok(await nav(p, dest).isVisible(), width + ' 缺少 ' + dest + ' 导航')
 }
@@ -184,7 +178,10 @@ async function routeRequest(route) {
   const headers = Object.fromEntries(res.headers)
   for (const key of ['content-encoding', 'transfer-encoding', 'content-length']) delete headers[key]
   const asset = { status: res.status, headers, body: Buffer.from(await res.arrayBuffer()) }
-  if (res.ok && /\.(?:js|css|svg|webp|png)$/.test(u.pathname)) cache.set(u.href, asset)
+  // Reuse the public edition retrieved at the start of this run across isolated
+  // browser contexts. Tests for outages and revisions override these responses.
+  if (res.ok && (/\.(?:js|css|svg|webp|png)$/.test(u.pathname) ||
+     (process.env.CZ_QA_PIN_EDITION==='1' && (u.pathname===base.pathname||u.pathname.endsWith('.json'))))) cache.set(u.href, asset)
   await route.fulfill(asset)
 }
 
@@ -238,13 +235,7 @@ async function main() {
       console.log('PASS', id, label, note || '')
     } catch (e) {
       report.push({ id, ok: false })
-      console.error(
-        'FAIL',
-        id,
-        label,
-        String(e.message).slice(0, 520),
-        errors.slice(0, 3).join(' / '),
-      )
+      console.error('FAIL', id, label, String(e.message).slice(0, 520), errors.slice(0, 3).join(' / '))
     } finally {
       await ctx.close()
     }
@@ -287,8 +278,7 @@ async function main() {
       const refs = await inspectLinks(meet)
       const raw = (await channel(p, 'events')).find((t) => t.id === 'meet')
       assert.ok(raw && raw.refs.length >= 2, '同场名单至少需要两条独立链接')
-      for (const [, url] of raw.refs)
-        assert.ok(refs.has(new URL(url).href), '页面缺少名单出处 ' + url)
+      for (const [, url] of raw.refs) assert.ok(refs.has(new URL(url).href), '页面缺少名单出处 ' + url)
       const ics = await downloadICS(p, action(meet, 'ics'))
       assert.equal((ics.match(/BEGIN:VEVENT/g) || []).length, 1)
       assert.match(ics, /DTSTART;VALUE=DATE:20261229\b/)
@@ -301,11 +291,7 @@ async function main() {
       const root = studio(p)
       await action(root, 'kind', '商务').click()
       await action(root, 'who', 'both').click()
-      assert.equal(
-        await root.locator('[data-entry]:visible').count(),
-        0,
-        '单人商务不应拼成双人合作',
-      )
+      assert.equal(await root.locator('[data-entry]:visible').count(), 0, '单人商务不应拼成双人合作')
       assert.match(await root.innerText(), /还没有|暂无|没[有找]|尚无|暂未|等.*官宣|没有可确认/)
       for (const who of ['bai', 'qing']) {
         await action(root, 'who', who).click()
@@ -521,10 +507,7 @@ async function main() {
       await noLeak(root)
       await action(root, 'when', 'next').click()
       const future = await current()
-      assert.ok(
-        !rows.some((r) => r.stage === 'result' && future.includes(r.id)),
-        '接下来混入已完赛记录',
-      )
+      assert.ok(!rows.some((r) => r.stage === 'result' && future.includes(r.id)), '接下来混入已完赛记录')
       await action(root, 'when', '').click()
       const card = entry(p, 'duel-bai')
       assert.match(await card.innerText(), /17:15.*北京.*20:15.*当地/)
@@ -696,9 +679,7 @@ async function main() {
       await p.evaluate(() => window.dispatchEvent(new Event('online')))
       await studio(p).getByText('黄山调整后').first().waitFor()
       assert.equal(await box.inputValue(), '黄山')
-      assert.ok(
-        await box.evaluate((el) => el === document.activeElement && el.selectionStart === 1),
-      )
+      assert.ok(await box.evaluate((el) => el === document.activeElement && el.selectionStart === 1))
     })
     await test('X05', '连续打开十分钟可靠更新资料，未改动的清单不重复提示', async (p) => {
       await p.clock.install({ time: new Date(now || Date.now()) })
@@ -763,6 +744,12 @@ async function main() {
         p.locator('.printBig a[download]').click(),
       ])
       assert.equal(download.suggestedFilename(), id + '.png')
+      const stream = await download.createReadStream(),
+        chunks = []
+      for await (const chunk of stream) chunks.push(chunk)
+      const bytes = Buffer.concat(chunks)
+      assert.equal(bytes.toString('hex', 0, 8), '89504e470d0a1a0a')
+      assert.equal(bytes.readUInt32BE(16), width)
       await download.delete()
       await action(p, 'act', 'close').click()
       await action(root, 'who', 'both').click()

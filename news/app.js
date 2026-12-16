@@ -1,4 +1,4 @@
-import { startStudio } from './studio.js'
+import { startStudio } from './studio.js?v=2.1'
 import { selectStories, askWithin, isPair } from './period.js'
 import {
   report,

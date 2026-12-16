@@ -416,7 +416,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
     return `<section class="subscribe2"><h3>订阅公开日历</h3><p>已确认的比赛和公开活动可一起加入系统日历。刷新频率和提醒时间由你的日历应用决定。</p>
   <a class="solid2" href="${home.replace('https:', 'webcal:')}calendar.ics">用日历订阅 ↗</a>
   <button data-copy-cal>复制订阅地址</button>
-  <a href="calendar.ics" download>下载当前 .ics</a></section>`
+  <a href="calendar.ics" data-whole-cal download>下载当前 .ics</a></section>`
   }
   function ticker() {
     const next = docs()
@@ -604,8 +604,40 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
       openSheet(
         'print',
         el.title,
-        `<div class="printBig"><img alt="${esc(el.title)}" src="${u}"><div class="controls2"><a href="${u}" download>保存原尺寸</a><a href="../skins/">去看全部壁纸 ↗</a></div></div>`,
+        `<div class="printBig"><p role="status">正在打开大图…</p><div class="controls2"><a href="${u}" download="${d.print}.png">保存原尺寸</a><a href="../skins/">去看全部壁纸 ↗</a></div></div>`,
       )
+      const preview = $('.printBig')
+      const controller = new AbortController()
+      let objectUrl
+      $('#sheet').addEventListener(
+        'close',
+        () => {
+          controller.abort()
+          if (objectUrl) setTimeout(() => URL.revokeObjectURL(objectUrl), 30000)
+        },
+        { once: true },
+      )
+      fetch(u, { signal: controller.signal })
+        .then(async (res) => {
+          if (!res.ok) throw Error()
+          const blob = await res.blob()
+          if (!preview.isConnected || controller.signal.aborted) return
+          const img = new Image()
+          img.alt = el.title
+          img.src = objectUrl = URL.createObjectURL(blob)
+          await img.decode()
+          preview.querySelector('a[download]').href = objectUrl
+          preview.querySelector('p').replaceWith(img)
+        })
+        .catch(() => {
+          if (!preview.isConnected) return
+          preview.querySelector('p').textContent = '没能加载大图，请试试原图链接。'
+          const link = preview.querySelector('a[download]')
+          link.removeAttribute('download')
+          link.textContent = '打开原图 ↗'
+          link.target = '_blank'
+          link.rel = 'noopener'
+        })
     } else if (d.daypick) {
       filter.date = filter.date === d.daypick ? '' : d.daypick
       filter.when = filter.date ? 'date' : ''
@@ -624,15 +656,17 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
         btn.focus({ preventScroll: true })
         window.scrollBy(0, btn.getBoundingClientRect().top - y)
       }
-    } else if (d.ics) {
+    } else if (d.ics || 'wholeCal' in d) {
       const t = byKey('e:' + d.ics)
-      if (t?.export) {
-        const blob = new Blob([makeCalendar({ ...state.events, items: [t] })], {
+      if (state.events && (t?.export || 'wholeCal' in d)) {
+        e.preventDefault()
+        const calendar = t ? { ...state.events, items: [t] } : state.events
+        const blob = new Blob([makeCalendar(calendar)], {
           type: 'text/calendar;charset=utf-8',
         })
         const a = document.createElement('a')
         a.href = URL.createObjectURL(blob)
-        a.download = '春至-' + t.id + '.ics'
+        a.download = t ? '春至-' + t.id + '.ics' : 'calendar.ics'
         document.body.append(a)
         a.click()
         a.remove()
