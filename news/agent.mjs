@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { boardReport, joinSamples, updateBoard, localStamp } from './weibo.js'
 import { cardKey, cardLink, covers } from './cards.js'
 import { previousDay } from './story-log.js'
 import { assertScenes, sceneIndex, findScenes, orderSteps, recentPicks } from './discovery.js'
@@ -72,6 +73,20 @@ async function readDocument(name, file, request = fetch) {
 
 async function readFor(name, a, file) {
   checkArgs(name, a)
+  if (name === 'chunzhi_weibo') {
+    const path = file
+      ? join(dirname(file), 'weibo-sample.json')
+      : new URL('./weibo-sample.json', import.meta.url)
+    let base
+    try {
+      base = joinSamples([JSON.parse(await readFile(path, 'utf8'))])
+    } catch {
+      if (file) throw Error('未找到本地微博快照')
+    }
+    if (file) return { weibo: base, via: 'file' }
+    const { pack, ...status } = await updateBoard({ base, date: a.date, timeout: 19000 })
+    return { weibo: pack, via: status.loaded ? 'public' : 'saved', status }
+  }
   if (name === 'chunzhi_sources') return readDocument('sources', file && join(dirname(file), 'sources.json'))
   const names = name === 'chunzhi_moments' ? ['feed', 'archive', 'events', 'moments'] : channelsFor(name, a)
   if (!names.length) return readFeed(file)
@@ -131,6 +146,17 @@ const channelFilters = {
 }
 const spoilers = { type: 'boolean', description: '默认隐藏赛果。仅在读者明确想看比赛结果时传 true。' }
 const toolList = [
+  tool(
+    'weibo',
+    '微博热搜。按北京时间查指定日，默认近48小时。名次是已采样范围内的最好名次。先查看数据时间、覆盖小时数和来源状态，转述时说明来源，标题只作搜索线索。',
+    {
+      date: string('日期 YYYY-MM-DD'),
+      who: choice(['all', 'both', 'bai', 'qing'], 'all 全部、both 双人、bai 白小纯单人、qing 青稚单人'),
+      q: filters.q,
+      spoilers,
+      limit,
+    },
+  ),
   tool(
     'moments',
     '按梗或编号看名场面，串联节目、比赛、图文和粉丝讨论。只返回可用的步骤，日期是资料的日期。',
@@ -384,6 +410,7 @@ export function answer(src, name, a = {}, now = Date.now()) {
   const { feed: f, via } = src
   checkArgs(name, a)
   now = +new Date(now)
+  if (name === 'chunzhi_weibo') return { via, ...src.status, ...boardReport(src.weibo, a, now) }
   if (name === 'chunzhi_moments') {
     const from = a.offset ?? 0
     const all = sceneIndex(src.moments, f, src)
@@ -507,6 +534,7 @@ const help = [
   '  --moments --card little-white,one-point-five --cover book   同担片单',
   '  --moments [--id little-white | --q 兔稚] [--order story|earliest|latest]   名场面',
   '  --recent [--hours 48|168]   最近值得看的双人话题',
+  '  --weibo [--who both|bai|qing] [--date YYYY-MM-DD] [--q 庆波]   微博热搜，默认隐藏赛果',
   '  --sources [--q 陪看]   查看固定作者、栏目和最近一次可读的时间',
   '  --calendar [--kind 比赛|活动|商务] [--stage result] [--spoilers]   默认隐藏赛果',
   '  --archive [--kind 视频|图册|时间线|采访|联创|看赛指南] [--topic 话题编号]',
@@ -536,6 +564,7 @@ function argumentsFor(args) {
     'collections',
     'recent',
     'moments',
+    'weibo',
     'sources',
     'calendar',
     'archive',
@@ -736,6 +765,7 @@ async function main(args) {
     collections: books,
     recent,
     moments,
+    weibo,
     sources,
     calendar,
     archive,
@@ -756,6 +786,7 @@ async function main(args) {
       !calendar && !archive && !moments && id,
       recent,
       moments,
+      weibo,
       report,
       status,
       books,
@@ -776,6 +807,37 @@ async function main(args) {
     Object.keys(query).length
   )
     throw Error('这组参数不能同时使用，请查看 --help')
+  if (weibo) {
+    const mode = 'chunzhi_weibo'
+    const r = answer(await readFor(mode, query, file), mode, query)
+    if (json) console.log(JSON.stringify(r))
+    else {
+      console.log(
+        '微博热搜 · ' + (r.window === '48h' ? '近 48 小时' : r.window) + ' · ' + r.count + ' 个词 · 北京时间',
+      )
+      console.log(
+        '已读整点榜 ' +
+          r.hours +
+          ' 份。' +
+          (r.latest ? '最近采样 ' + localStamp(r.latest) : '这个时段还没有可用记录。') +
+          (r.via === 'file' ? '（本地文件）' : r.via === 'saved' ? '（此前保存）' : ''),
+      )
+      if (!query.date && !r.fresh) console.log('近期快照暂缺，以下为历史记录。')
+      if (r.failed) console.log('部分时段没有取到，记录可能不完整。')
+      for (const item of r.items)
+        console.log(
+          localStamp(item.last) +
+            '  ' +
+            item.title +
+            ' · 样本最高第 ' +
+            item.best +
+            ' 名' +
+            (item.url ? '\n' + item.url : ''),
+        )
+      console.log(r.page)
+    }
+    return
+  }
   if (recent || moments) {
     const name = recent ? 'chunzhi_recent' : 'chunzhi_moments'
     if (moments && id) query.id = id

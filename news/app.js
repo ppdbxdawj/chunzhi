@@ -710,6 +710,44 @@ function search(q) {
   if (q) results()
   else $('.search input').focus()
 }
+// Only fixed destinations. Search text stays on the reader's device.
+const readerPaths = [
+  [
+    /大事记|大事件|时间线|入坑必看|从头补|关键节点|编年史/,
+    'milestones.html',
+    '纯稚大事记 · 从一起捧杯到再上赛场',
+  ],
+  [
+    /毯子|裹毯|泪海|淚海|青[稚雉]哭|青[稚雉]落泪/,
+    'milestones.html#tears',
+    '《泪海》· 第五期上 30:33，正片和二创',
+  ],
+  [
+    /袁记|袁記|原记|原机云角|云[饺角餃]|摇[一摇]|水饺|同款外卖/,
+    'milestones.html#dumplings',
+    '袁记云饺 · 直播间里一起摇盒子的那天',
+  ],
+  [
+    /雪山|重新认识|你就是很好的人|你就是一个很好的人/,
+    'milestones.html#snow',
+    '雪山谈心 · 20:25、22:40 和 34:43',
+  ],
+  [/春决|春季赛冠军|夺冠|一起捧杯/, 'milestones.html#cup', '2024 年春季赛 · 同队时的合照和报道'],
+  [/转会|离开天霸|wbg/, 'milestones.html#transfer', '小纯离开天霸那年 · 联赛转会公告'],
+  [/纯恨|初见|开播/, 'milestones.html#reunion', '《后会友期》第一期 · 从「纯恨」看起'],
+  [/第[八8]期|赛场重逢|重新做朋友/, 'milestones.html#return', '第八期下 · 重新做朋友，再上赛场'],
+  [
+    /叫青稚庆波|喊庆波|叫庆波|热搜第一/,
+    'hot.html?date=2026-12-11&who=both&q=庆波',
+    '12 月 11 日 · 看「庆波」上榜记录',
+  ],
+  [/热搜|微博榜|上榜|热榜/, 'hot.html', '微博热搜 · 分开查双人和单人，按天回看'],
+  [/gray|格瑞|格雷|波根|拨根|二象性|二项性/, 'watch.html#gray', 'Gray 老师 · 波根二象性从哪儿来'],
+  [/火树|火樹/, 'watch.html#tree', '火树 · 饭桌和和好两段陪看'],
+  [/唐马鹿|唐马路/, 'watch.html#tang', '唐马鹿 · 从纯稚篇第一回开始'],
+  [/春知网|纯知网|纯稚网/, 'watch.html#study', '春知网 · 同担长文和波根二象性专题'],
+  [/领[嗑磕客]员|陪看|reaction/, 'watch.html', '领嗑员 · 找人一起看《后会友期》'],
+]
 function results() {
   let a
   try {
@@ -718,6 +756,11 @@ function results() {
     a = { items: [], label: '这个日期在日历上找不到，换一天试试吧。' }
   }
   const clean = question.replace(/\s/g, '').toLowerCase()
+  const shortcuts = readerPaths
+    .filter(([matches]) => matches.test(clean))
+    .slice(0, 3)
+    .map(([, url, label]) => `<a class="readerPath" href="${esc(url)}">${label} →</a>`)
+    .join('')
   const rank = (t) =>
     [t.title, t.note, ...t.links.map((l) => l.label)].reduce(
       (n, v, i) => n + (v.toLowerCase().replace(/\s/g, '').includes(clean) ? [10, 4][i] || 1 : 0),
@@ -731,9 +774,10 @@ function results() {
   )
   $('.matches').innerHTML =
     searchTools +
+    shortcuts +
     discovery.matches(question) +
     studio.search(question) +
-    `<p class="subtitle">${esc(a.label)}</p>${limited ? `<p class="fine">这次没能查全${limited}，这里只列已经收录的原帖。</p>` : ''}${hint}${a.items
+    `<p class="subtitle">${shortcuts && !a.items.length ? '新帖里没有别的匹配了。' : esc(a.label)}</p>${limited ? `<p class="fine">这次没能查全${limited}，这里只列已经收录的原帖。</p>` : ''}${hint}${a.items
       .slice(0, searchSize)
       .map((t, i) => card(t, i))
       .join(

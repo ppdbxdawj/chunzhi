@@ -6,6 +6,15 @@
 
 参考 [AIHOT](https://aihot.news/) 的精选、话题聚合和 Agent 阅读方式。站点、插图与程序独立实现。
 
+## 想从头看，或找一句上过热搜的话
+
+[大事记](https://ppdbxdawj.github.io/chunzhi/news/milestones.html)收七个日子，点期数看芒果 TV 正片。分秒按节目页的章节定位。想跟着别人看，去[领嗑员](https://ppdbxdawj.github.io/chunzhi/news/watch.html)。搜「袁记云饺」「泪海」「雪山告白」「波根二象性」也能找到。
+
+[微博热搜](https://ppdbxdawj.github.io/chunzhi/news/hot.html)与 CLI、MCP 共用 `weibo.js`。数据来自 [solarhell 的前 20 快照和日汇总](https://github.com/solarhell/hot-search-crawler)以及 [nateafish 的整点前 50](https://github.com/nateafish/weibo-hot-hub)。仅访问免登录公开文件，不使用微博账号或令牌。页面打开且可见时每十分钟检查一次，命令行和 MCP 按需读取。页面关闭后春至不会在后台持续轮询，第三方档案各自更新。短暂上榜、同名歧义、榜单延迟和网络受限都会造成遗漏。
+
+页面只在本机缓存筛过的样本，不发送搜索词。CLI 加 `--file feed.json` 时仅使用同目录的 `weibo-sample.json`。文件里的 samples 按采样时间倒排，rows 依次为标题、名次、首次与末次出现时间，时间戳为毫秒。日汇总中的最好名次不对应具体时刻。离线样本只供回看，更新时在 news 目录运行 `node weibo-snapshot.mjs > weibo-new.json`，成功后核对覆盖与内容再替换原样本。12 月 11 日和 16 日的回看例子保留。
+
+
 ## 在微信、抖音或飞书收一份
 
 [先看群消息长什么样](https://ppdbxdawj.github.io/chunzhi/news/agent/push.html)。可切日报、周报，复制到群里。群主在[设置页](https://ppdbxdawj.github.io/chunzhi/news/agent/push.html#setup)按平台准备机器人。抖音需通过群聊小助手内测，个人微信需用第三方推送加，企业微信和飞书可用群机器人。只有发布了正式邀请才显示扫码或入群按钮。
@@ -76,6 +85,8 @@
 npm test
 node agent.mjs --recent --hours 48 --json
 node agent.mjs --moments --q 兔稚 --order earliest
+node agent.mjs --weibo --who both
+node agent.mjs --weibo --date 2026-12-11 --q 庆波 --json
 node agent.mjs --report week --pair
 node agent.mjs --report 24h --multi --json
 node agent.mjs --status
@@ -95,6 +106,7 @@ node agent.mjs --mcp
 
 | 工具 | 用途 |
 | --- | --- |
+| chunzhi_weibo | 查微博热搜。默认近 48 小时，按北京时间传 date。who 可选 all、both、bai、qing，q 搜词。默认隐藏赛况。 |
 | chunzhi_moments | 按 id 或 q 找名场面及其原帖。order 可选 story、earliest、latest，只返回可解析的步骤。 |
 | chunzhi_recent | 取站内双人选读，hours 可用 48、168，最多 10 条。 |
 | chunzhi_status | 最近核对、来源状态、原帖及修订时间。 |

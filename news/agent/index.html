@@ -151,7 +151,7 @@
       <section class="paper">
         <h2>接入自己的程序</h2>
         <p>
-          <a href="../moments.json">名场面目录</a> · <a href="../issues.json">已结束的刊期</a> ·
+          <a href="../milestones.html">纯稚大事记</a> · <a href="../moments.json">名场面目录</a> · <a href="../issues.json">已结束的刊期</a> ·
           <a href="../openapi.json">只读接口说明</a>
         </p>
         <p>站点、命令行和本机 MCP 共用一份公开数据。读取不需要密钥。</p>
@@ -202,6 +202,8 @@ node agent.mjs --archive --kind 采访
 node agent.mjs --watch "g:deal:any,g:gala:any" --json
 node agent.mjs --sources --q 陪看
 node agent.mjs --moments --q 兔稚
+node agent.mjs --weibo --who both
+node agent.mjs --weibo --date 2026-12-11 --q 庆波 --json
 node agent.mjs --recent --hours 48
 node agent.mjs --today --multi
 node agent.mjs --report day --pair
@@ -251,6 +253,8 @@ node agent.mjs --after 2026-12-16T08:00+08:00 --json</pre>
             </dd>
             <dt>chunzhi_recent</dt>
             <dd>近 48 小时或 7 天的双人选读。传 <code>hours</code> 为 48 或 168。</dd>
+            <dt>chunzhi_weibo</dt>
+            <dd>查<a href="../hot.html">微博热搜</a>。默认近 48 小时，传 <code>date</code> 查北京时间某一天。<code>who</code> 可选 both、bai、qing 或 all。<code>q</code> 搜词条，默认隐藏赛况。名次只代表读到的样本，短时上榜可能漏掉。</dd>
             <dt>chunzhi_moments</dt>
             <dd>
               用 <code>q</code> 搜梗，或传专题编号

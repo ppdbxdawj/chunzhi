@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#fffef9" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self' https://solarhell.github.io https://raw.githubusercontent.com; img-src 'self'; frame-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'"
+    />
+    <title>微博热搜 · 春至</title>
+    <meta name="description" content="翻翻白小纯、青稚和纯稚的微博热搜，按日期找词条和当时的原帖。" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="extras.css?v=1" />
+    <script type="module" src="hot.js?v=1"></script>
+  </head>
+  <body>
+    <header>
+      <a href="./" class="brand"><img src="mark.svg" width="31" height="31" alt="" />春至</a
+      ><a href="milestones.html">大事记</a><a href="watch.html">领嗑员</a><a href="./">回首页 ↗</a>
+    </header>
+    <main>
+      <div class="mast hot">
+        <div>
+          <span class="eyebrow">白小纯 × 青稚</span>
+          <h1>微博热搜</h1>
+          <p>那天，大家在搜什么？</p>
+        </div>
+        <div class="drawing" aria-hidden="true"></div>
+      </div>
+      <div class="dates tool">
+        <button data-window="recent" aria-pressed="true">近 48 小时</button
+        ><button data-window="today">今天</button><button data-window="yesterday">昨天</button>
+        <label class="cal"
+          ><span id="choose">选日期 ↓</span
+          ><input type="date" min="2026-10-31" id="day" aria-label="查看其他日期"
+        /></label>
+      </div>
+      <a id="signal" href="#record">正在读取榜单…</a>
+      <div class="two">
+        <div>
+          <nav class="who" aria-label="按人筛选">
+            <button data-who="both">双人</button><button data-who="bai">白小纯</button
+            ><button data-who="qing">青稚</button><button data-who="all">全部</button>
+          </nav>
+          <div class="tool find">
+            <input
+              type="search"
+              id="q"
+              aria-label="在热搜里找词"
+              placeholder="搜词条，比如「庆波」"
+              maxlength="50"
+            /><label><input type="checkbox" id="shield" checked /> 隐藏赛况</label>
+          </div>
+          <div class="heading">
+            <span id="count" aria-live="polite">正在读榜单…</span><button id="order">最近看到 ↓</button>
+          </div>
+          <section id="results" aria-label="热搜记录"></section>
+          <p class="fine">榜单上的话题是网友当时的搜索词。想知道发生了什么，点开词条去微博找相关帖子。</p>
+        </div>
+        <aside>
+          <section class="record" id="record">
+            <div class="tool">
+              <h2>榜单记录</h2>
+              <button id="refresh">刷新 ↻</button>
+            </div>
+            <p id="note" role="status">正在读取公开榜单。</p>
+            <dl id="time"></dl>
+            <details>
+              <summary>名次怎么算？</summary>
+              <p>
+                同一个词出现几次，只记一条。列表里的「最高」取自已读样本，实际名次可能更高。整点间短暂上榜的词可能漏掉。按北京时间归档。
+              </p>
+              <p>
+                <a
+                  href="https://github.com/solarhell/hot-search-crawler"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >快照与日汇总 ↗</a
+                >
+                取微博前 20。<a
+                  href="https://github.com/nateafish/weibo-hot-hub"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >整点档案 ↗</a
+                >
+                收前 50。第三方采集偶有延迟，页面打开时每十分钟检查一次。
+              </p>
+              <p>
+                含两人姓名或明确指向纯稚的词放进双人。单人页只看各自的词。略去同名作品、私人传闻和部分歧义词。
+              </p>
+            </details>
+          </section>
+          <section class="backpages">
+            <h2>那天的热搜</h2>
+            <a href="hot.html?date=2026-12-11&amp;who=both&amp;q=庆波"
+              ><small>12 月 11 日</small>小纯喊了一声「庆波」 →</a
+            >
+            <a href="hot.html?date=2026-12-16&amp;who=both"
+              ><small>12 月 16 日</small>两个人的名字又上了同一条热搜 →</a
+            >
+            <a href="./?moment=weibo-hot">去补热搜里的名场面 →</a>
+          </section>
+        </aside>
+      </div>
+      <noscript
+        >查看榜单需要开启 JavaScript。也可以直接看<a href="weibo-sample.json">随站保存的样本</a>。</noscript
+      >
+    </main>
+    <footer>
+      <span>春至 · 粉丝整理</span><a href="about.html#feedback">勘误</a><a href="agent/">接入助手</a>
+    </footer>
+  </body>
+</html>

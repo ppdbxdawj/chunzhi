@@ -6,6 +6,12 @@
 
 调用 chunzhi_report 时用 period=day、week、month 或 24h。先读 highlights，双人话题至多 3、5、7 或 3 个。只给命中刊期的 links，不拿同一话题的其他日期当作本期新帖。日期按北京时间计算，周一开始。标明粉丝创作、回看和公开互动的区别。图册与活动另查 chunzhi_archive、chunzhi_calendar，默认隐藏赛果。分享链接用 https://ppdbxdawj.github.io/chunzhi/news/?report=week&date=2026-12-14 这样的格式，把 week 和日期换成本期类型与首日。
 
+## 大事记与微博热搜
+
+- [纯稚大事记](https://ppdbxdawj.github.io/chunzhi/news/milestones.html) 的七个节点依次为 #cup、#transfer、#reunion、#dumplings、#tears、#snow、#return。正片按播出日列，引用分秒要写期数和版本。只把「雪山告白」当作观众对这段谈心的称呼。《泪海》是二创配乐。
+- [领嗑员](https://ppdbxdawj.github.io/chunzhi/news/watch.html) 按作者和片段索引。陪看、切片和解读应注明作者或类型。
+- [微博热搜](https://ppdbxdawj.github.io/chunzhi/news/hot.html) 用 chunzhi_weibo。who 可选 all、both、bai、qing。默认近 48 小时，date 按北京时间指定日期，q 为词。items[].best 仅为读到的最好名次，records[].source 指向第三方样本。fast 和 hourly 分别是前 20 和整点前 50 的采集时间，单位为毫秒。页面快照会滚动更新。emptyCoverage 表示没有可用样本，count 为零也不能证明从未上榜。缺少工具时可用 [站内样本](https://ppdbxdawj.github.io/chunzhi/news/weibo-sample.json) 回看已存日期，先确认时间范围。不要把搜索词转述成事实。
+
 ## 名场面与订阅
 
 想把几段发给同担，先查 chunzhi_moments 获取编号，再单独传 card（用半角逗号隔开一至四个不同的编号，顺序即播放清单顺序）和可选的 cover（lake 雪山、court 球场、book 绘本、team 赛场）。例子为 card=little-white,one-point-five 和 cover=book。直接返回 postcard.url，不猜编号，不代发。也可以打开 https://ppdbxdawj.github.io/chunzhi/news/postcard.html?edit 手动选。分享链接不带本机收藏或观看记录。

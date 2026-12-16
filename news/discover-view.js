@@ -181,6 +181,9 @@ export function discover({
       n +
         notice() +
         `<p class="sceneLede">${esc(m.description)}</p>
+ ${m.id === 'weibo-hot' ? '<a class="readerPath" href="hot.html">查最近的榜单，或翻到指定日期 →</a>' : ''}
+ ${m.id === 'watch-along' ? '<a class="readerPath" href="watch.html">还有 Gray 老师、火树和春知网 →</a>' : ''}
+ ${['snow-talk', 'tears-to-snow', 'sixteen-to-spring', 'after-the-transfer'].includes(m.id) ? '<a class="readerPath" href="milestones.html">看大事记 · 捧杯、转会、袁记云饺和雪山 →</a>' : ''}
  <div class="sceneTools"><button data-scene-save ${select(placed(m.id))}>${placed(m.id) ? '★ 已收藏' : '☆ 收藏这一组'}</button><button data-scene-copy>复制链接</button><button data-scene-text>复制片单</button><a class="printCard" href="postcard.html?pick=${m.id}">做成小卡 ↗</a></div>
  ${extra.length ? '<div class="savedUpdate">收藏后，有 ' + extra.length + ' 段新增或更新 <button data-next-fresh>看变化 ↓</button>' + (complete(m) ? '<button data-note-scene>我知道了</button>' : '') + '</div>' : placed(m.id) ? '<p class="sceneFoot">下次有新片段或原帖补充，首页会提醒你。</p>' : ''}
  <div class="sceneProgress">${progressText(m)} · ${next ? '<button data-scene-skip>从没看过的接着补 ↓</button>' : '<button data-scene-reset>再看一次</button>'}</div>
