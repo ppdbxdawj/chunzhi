@@ -372,7 +372,7 @@ header .container {
   }
 }
 
-@media (max-width: 530px) {
+@media (max-width: 720px) {
   #assistant .modes {
     display: grid;
     grid-template-columns: 1fr 1fr;

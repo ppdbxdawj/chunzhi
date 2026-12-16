@@ -15,17 +15,14 @@
       content="白小纯和青稚，打比赛的、上节目的，还有那些看第二遍才发现的小细节。点进来一起补。"
     />
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="reading.css" />
-    <link rel="stylesheet" href="desk.css" />
-    <link rel="stylesheet" href="comfort.css" />
-    <link rel="stylesheet" href="coast.css?v=2.3" />
+    <link rel="stylesheet" href="front.css?v=2.6" />
+    <link rel="modulepreload" href="front.js?v=2.6" />
     <link rel="preload" href="summer.webp?v=face-to-face" as="image" />
     <link rel="alternate" type="text/calendar" href="calendar.ics" title="春至 · 公开日历" />
     <script src="comfort.js"></script>
     <link rel="alternate" type="application/rss+xml" href="rss.xml" title="春至 · 纯稚新糖速递" />
     <link rel="alternate" type="application/json" href="feed.json" title="春至公开订阅" />
-    <script type="module" src="app.js?v=2.4"></script>
+    <script type="module" src="front.js?v=2.6"></script>
   </head>
   <body>
     <header>
@@ -78,6 +75,12 @@
         </section>
         <div id="nextEvent"></div>
         <section class="shelves" aria-label="按主题补课" id="shelves"></section>
+        <div class="briefRail" aria-label="纯稚小报">
+          <button data-act="daily" aria-label="打开今日嗑糖日报"><i data-i="mail"></i>嗑糖速读<span id="briefTease"></span></button>
+          <button data-act="issue" data-scope="day">日报</button>
+          <button data-act="issue" data-scope="week">周报</button>
+          <button data-act="issue" data-scope="month">月报</button>
+        </div>
         <div id="notices" aria-live="polite"></div>
         <div id="status" role="status"></div>
         <div class="columns">
@@ -104,11 +107,11 @@
             <div class="quick">
               <button data-act="pair" aria-pressed="false">双人选集</button
               ><button data-act="multi" aria-pressed="false">一题多帖</button
-              ><button data-act="recent">近 24 小时</button>
+              ><button data-act="recent" class="recentWide">近 24 小时</button>
               <a class="srcJump" href="sources.html">追更 ↗</a>
             </div>
             <div class="mobileInfo track">
-              <button data-act="daily"><i data-i="mail"></i><span id="todayLabel">今日小报</span></button
+              <button data-act="recent">近 24 小时<span id="todayLabel" hidden></span></button
               ><button data-act="catch" id="catchTab">接着看</button
               ><button data-act="coverage" id="mobStatus">来源与时间</button>
             </div>

@@ -79,9 +79,7 @@ const formatLocal = (t) => {
     '-' +
     String(d.getDate()).padStart(2, '0')
   return (
-    t.time +
-    ' 北京' +
-    (time === t.time ? '' : ' · ' + (plus !== t.date ? md(plus) + ' ' : '') + time + ' 当地')
+    t.time + ' 北京' + (time === t.time ? '' : ' · ' + (plus !== t.date ? md(plus) + ' ' : '') + time + ' 当地')
   )
 }
 const stageList = (t) =>
@@ -97,14 +95,13 @@ function read() {
     if (data && typeof data === 'object' && !Array.isArray(data))
       return Object.fromEntries(
         Object.entries(data).filter(
-          ([k, v]) =>
-            validKey(k) && v && typeof v.seen === 'object' && v.seen && typeof v.title === 'string',
+          ([k, v]) => validKey(k) && v && typeof v.seen === 'object' && v.seen && typeof v.title === 'string',
         ),
       )
   } catch {}
   return {}
 }
-export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
+export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChannels }) {
   const area = $('#studio')
   const state = { events: null, archive: null }
   const trouble = {}
@@ -173,9 +170,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
       all = id + ':any'
     return `<div class="controls2">${followButton(all)}${
       isEvent(t)
-        ? `<details class="chooseStage" data-stagebox="${id}"><summary>只蹲某一项</summary><div>${stageList(
-            t,
-          )
+        ? `<details class="chooseStage" data-stagebox="${id}"><summary>只蹲某一项</summary><div>${stageList(t)
             .map(
               (s) =>
                 `<button data-follow="${id}:${s}" aria-pressed="${!!follows[id + ':' + s]}">${follows[id + ':' + s] ? '✓ ' : ''}${stages[s]}</button>`,
@@ -374,9 +369,8 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
           if (k === '时间线') group.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
           if (!group.length) return ''
           const title =
-            { 采访: '采访与队友视角', 联创: '周年与联创', 图册: '图册与原图出处', 时间线: '他们的时间线' }[
-              k
-            ] || k
+            { 采访: '采访与队友视角', 联创: '周年与联创', 图册: '图册与原图出处', 时间线: '他们的时间线' }[k] ||
+            k
           const short = !selected && !filter.q && group.length > 2
           return `<section class="chapter ${k === '时间线' ? 'timeline' : ''}"><div class="cover">
     <img width="300" height="200" loading="lazy" src="covers/${covers[k]}.svg" alt="">
@@ -466,9 +460,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
       area.innerHTML = ''
       return
     }
-    const boxes = [...area.querySelectorAll('details[open][data-stagebox]')].map(
-      (el) => el.dataset.stagebox,
-    )
+    const boxes = [...area.querySelectorAll('details[open][data-stagebox]')].map((el) => el.dataset.stagebox)
     const doc = cal ? 'events' : 'archive'
     const data = state[doc],
       focus = new URL(location.href).searchParams.get(cal ? 'event' : 'archive')
@@ -576,11 +568,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
         title &&
         !/xsec_token|access_token|disposable_login_token|cookie=|token=/i.test(msg) &&
         (type !== '补充公开原帖' || /^https:\/\/[^\s/?#]+\.[^\s/]+\/\S+$/i.test(clue))
-      $('#seekHint').textContent = ok
-        ? ''
-        : !title
-          ? '先写想找的内容。'
-          : '请使用无登录参数的公开原帖长链接。'
+      $('#seekHint').textContent = ok ? '' : !title ? '先写想找的内容。' : '请使用无登录参数的公开原帖长链接。'
       const a = $('#seekHref')
       if (ok)
         a.href =
@@ -596,8 +584,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
 
   document.addEventListener('click', (e) => {
     const el = e.target.closest('button,a')
-    if (!el || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0)
-      return
+    if (!el || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) return
     const d = el.dataset
     if (el.matches('[data-page],[data-route]')) {
       e.preventDefault()
@@ -785,6 +772,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
         resumed = true
       }
       if (resumed) save()
+      onChannels?.()
       const input = $('#findArchive'),
         focus = input && document.activeElement === input
       const pos = focus ? input.selectionStart : 0
@@ -805,6 +793,13 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
   position()
   load(true)
   return {
+    documents: docs,
+    reportDelay() {
+      const missing = ['archive', 'events'].filter((k) => !state[k] || trouble[k])
+      if (!missing.length) return ''
+      const which = missing.map((x) => (x === 'archive' ? '补片' : '日历')).join('和')
+      return working ? '正在读' + which + '…' : which + '还没有更新成功，先看已经读到的内容。'
+    },
     search(q) {
       if (!q.trim()) return ''
       const items = entries().filter((t) => match(t, q))
@@ -836,8 +831,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome }) {
         }
         const [type, id] = k.split(':'),
           title = type === 'g' ? ghosts[id] : byKey(type + ':' + id)?.title
-        if (title)
-          follows[k] = { title, seen: Object.fromEntries(watchedNow(k).map((x) => [x.key, x.t.rev])) }
+        if (title) follows[k] = { title, seen: Object.fromEntries(watchedNow(k).map((x) => [x.key, x.t.rev])) }
         else if (!state[type === 'a' ? 'archive' : 'events'])
           follows[k] = { title: '资料恢复后显示', pending: true, seen: {} }
         else missing++

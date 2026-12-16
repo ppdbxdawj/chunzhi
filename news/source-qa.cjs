@@ -14,6 +14,7 @@ const { chromium } = require('playwright'),
       permissions: ['clipboard-write', 'clipboard-read'],
     })
     p.setDefaultTimeout(15000)
+    if (live) p.setDefaultNavigationTimeout(45000)
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))
     const assets = new Map()

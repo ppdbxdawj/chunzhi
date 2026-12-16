@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { highlights } from './brief.js'
 import { validateSources, sourceReport } from './sources.js'
 import { createInterface } from 'node:readline'
 import { readFile, writeFile, rename, open, unlink } from 'node:fs/promises'
@@ -184,10 +185,14 @@ const toolList = [
     },
     ['seen'],
   ),
-  tool('report', '按原帖发布时间汇总日、周、月或近 24 小时的内容，含分类、平台、一题多帖统计。默认今天。', {
-    ...filters,
-    ...paging,
-  }),
+  tool(
+    'report',
+    '按原帖发布时间汇总日、周、月或近 24 小时的内容，highlights 给出双人速读与本期原帖，另含分类、平台及一题多帖统计。默认今天。',
+    {
+      ...filters,
+      ...paging,
+    },
+  ),
   tool(
     'item',
     '用话题编号或春至分享链接读取这个话题的全部已收录原帖。含撤回状态，不访问分享地址。',
@@ -301,7 +306,7 @@ function selectPage(feed, a, now, report) {
     hasMore: next < all.length,
     nextOffset: next < all.length ? next : null,
     ...(report
-      ? { summary: summarize(all) }
+      ? { summary: summarize(all), highlights: highlights(all, opts.period) }
       : {
           removed: feed.removed.filter((v) => !a.after || Date.parse(v.updated) > Date.parse(a.after)),
         }),
@@ -526,6 +531,10 @@ async function acknowledge(path, acks, feed, watch) {
 function human({ feed }, out, mode) {
   if (out.stale) console.log('距上次核对已超过 2 小时，可能还有新帖没有收进来。')
   if (out.label) console.log(out.label)
+  if (out.highlights?.length) {
+    console.log('本期先看')
+    for (const t of out.highlights) console.log(t.tag + ' · ' + t.text + ' ' + t.links[0].url)
+  }
   if (out.summary) {
     const s = out.summary
     console.log(s.topics + ' 个话题，' + s.links + ' 条原帖，其中 ' + s.multi + ' 个话题有两条或更多原帖。')

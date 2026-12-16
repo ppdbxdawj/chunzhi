@@ -2043,3 +2043,384 @@ html[data-size='large'] .entry h2 {
     gap: 3px;
   }
 }
+
+/* Homepage masthead and the compact reading edition */
+.briefRail {
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+  background: var(--tint);
+  margin-bottom: 16px;
+  min-height: 52px;
+  padding-inline: 18px 6px;
+}
+.briefRail button {
+  min-height: 44px;
+  justify-content: center;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 15px;
+  padding-inline: 22px;
+}
+.briefRail button:first-child {
+  font-style: italic;
+  gap: 10px;
+  color: var(--green);
+  min-width: 0;
+  margin-right: auto;
+  padding-inline: 0 18px;
+  font-size: 18px;
+  font-weight: 900;
+}
+.briefRail svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.briefRail #briefTease {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  font-size: 14px;
+  margin-left: 10px;
+  color: var(--sub);
+  font-style: normal;
+}
+.briefRail button + button:hover,
+.briefRail button + button:focus-visible {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+#sheet:has(.issue) {
+  width: min(94%, 650px);
+  max-height: 92dvh;
+}
+#sheet:has(.issue) > .top {
+  border-bottom: 0;
+  padding-bottom: 6px;
+}
+#sheet:has(.issue) > .top h2 {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  font-style: italic;
+}
+#sheet .issue {
+  line-height: 1.6;
+  text-align: left;
+}
+.issueTabs,
+.issueDate,
+.issueActions,
+.issueLinks {
+  display: flex;
+  align-items: center;
+}
+.issueTabs {
+  gap: 5%;
+  border-bottom: 1px solid var(--line);
+}
+.issueTabs button {
+  position: relative;
+  min-height: 43px;
+  justify-content: center;
+  white-space: nowrap;
+  color: var(--sub);
+  font-size: 15px;
+}
+.issueTabs button:last-child {
+  margin-left: auto;
+}
+.issueTabs button[aria-pressed='true'] {
+  color: var(--green);
+  font-weight: 800;
+}
+.issueTabs button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  inset-inline: 0;
+  height: 3px;
+  background: currentColor;
+  transform: skewX(-20deg);
+}
+.issueDate {
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 14px;
+}
+.issueDate button {
+  min-height: 44px;
+  white-space: nowrap;
+  color: var(--sub);
+  font-size: 13px;
+}
+.issueDate button:disabled {
+  opacity: 0.45;
+}
+.issueDate label {
+  position: relative;
+  text-align: center;
+  font-weight: 680;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.4;
+}
+.issueDate input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  min-width: 0;
+}
+.issueDate label:focus-within {
+  outline: 2px solid var(--green);
+}
+.issueLead {
+  background: var(--pale);
+  color: var(--ink);
+  padding: 16px 18px 18px;
+  border-bottom: 2px solid var(--green);
+}
+.issueTabs + .issueLead {
+  margin-top: 12px;
+}
+.issueLead small {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 650;
+}
+#inside .issueLead h3 {
+  font-size: clamp(18px, 4.7vw, 23px);
+  font-weight: 780;
+  line-height: 1.5;
+  letter-spacing: -0.025em;
+  margin: 6px 0 0;
+}
+.issueLead button {
+  font-size: 14px;
+  margin: 10px 20px 0 0;
+  color: var(--green);
+  min-height: 34px;
+  font-weight: 700;
+}
+.issueStory {
+  padding: 16px 0 9px;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 9px;
+  border-bottom: 1px solid var(--line);
+  align-items: start;
+}
+.issueStory > span {
+  font: italic 900 23px/1 var(--num);
+  color: var(--green);
+  letter-spacing: -0.06em;
+}
+.issueMeta {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+}
+.issueMeta time {
+  float: right;
+  font-family: var(--num);
+  font-variant-numeric: tabular-nums;
+}
+.issueStory div > button[data-row] {
+  display: block;
+  width: 100%;
+  font-size: 16px;
+  line-height: 1.65;
+  text-align: left;
+  margin: 4px 0 1px;
+  color: var(--ink);
+  font-weight: 580;
+}
+.issueStory i {
+  color: var(--green);
+  font-style: normal;
+}
+.issueLinks {
+  gap: 2px 16px;
+  flex-wrap: wrap;
+}
+.issueLinks a,
+.issueLinks button {
+  display: inline-flex;
+  min-height: 35px;
+  font-weight: 600;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--green);
+}
+.issueLinks a.visited {
+  color: var(--sub);
+}
+.issueLinks a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#inside .issue h3.issueSub {
+  margin: 24px 0 3px;
+  font-weight: 750;
+  font-size: 16px;
+}
+.issueEntry {
+  display: grid;
+  grid-template-columns: 95px 1fr auto;
+  gap: 9px;
+  font-size: 15px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+}
+.issueEntry strong {
+  font-weight: 580;
+}
+.issueEntry span,
+.issueEntry small,
+.issueEntry em {
+  color: var(--green);
+  font-weight: 550;
+  font-size: 13px;
+  font-style: normal;
+}
+.issueEntry em {
+  color: var(--sub);
+  white-space: nowrap;
+  font-size: 12px;
+}
+.issue details summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--green);
+  font-weight: 670;
+  padding: 12px 0;
+  font-size: 14px;
+}
+.issue details summary:after {
+  content: '＋';
+  float: right;
+}
+.issue details[open] summary:after {
+  content: '－';
+}
+.issueNote,
+#issuePending {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-top: 12px;
+}
+#issuePending:empty {
+  display: none;
+}
+.issueActions {
+  position: sticky;
+  bottom: -1px;
+  margin: 16px 0 -5px;
+  padding: 9px 0 max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  gap: 10px;
+  z-index: 1;
+}
+.issueActions button {
+  min-height: 40px;
+  font-size: 14px;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  flex: 1;
+  font-weight: 660;
+}
+.issueActions button:first-child {
+  background: var(--green);
+  color: var(--paper);
+  border-color: var(--green);
+}
+.issueActions svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 850px) {
+  .quick .recentWide {
+    display: none;
+  }
+  .briefRail {
+    margin: 0 0 8px;
+    min-height: 44px;
+    padding-inline: 12px 0;
+  }
+  .briefRail button {
+    min-height: 42px;
+  }
+  .briefRail button:first-child {
+    font-size: 16px;
+    gap: 7px;
+  }
+  .briefRail button {
+    padding: 0 15px;
+    font-size: 14px;
+  }
+  .briefRail #briefTease {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  #sheet:has(.issue) {
+    width: 100%;
+    max-width: 100%;
+    max-height: 94dvh;
+  }
+  .briefRail button {
+    padding-inline: clamp(9px, 3.4vw, 17px);
+  }
+  .briefRail button:first-child {
+    padding-right: 6px;
+  }
+  .issueStory {
+    grid-template-columns: 27px 1fr;
+    gap: 7px;
+  }
+  .issueStory > span {
+    font-size: 20px;
+  }
+  .issueStory div > button[data-row] {
+    font-size: 15px;
+  }
+  .issueDate label {
+    font-size: 13px;
+  }
+  .issueLead {
+    padding: 13px 14px;
+  }
+  .issueEntry {
+    grid-template-columns: 76px 1fr auto;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .issueEntry small {
+    font-size: 12px;
+  }
+  .issueLinks a {
+    font-size: 13px;
+  }
+}
+
+.issueReminder {
+  display: inline-block;
+  color: var(--sea, #007674);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 0 14px;
+}

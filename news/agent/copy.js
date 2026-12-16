@@ -1,6 +1,6 @@
-import { home, validate } from '../core.js'
+import { home, validate, day } from '../core.js'
 import { collections } from '../collections.js'
-import { selectStories, summarize } from '../period.js'
+import { selectStories, summarize, periodWindow } from '../period.js'
 
 const $ = (selector) => document.querySelector(selector)
 const siteData = home + 'feed.json'
@@ -57,6 +57,28 @@ function instruction({ mode, shelf, category, platform }) {
       ' 。' +
       rules
     )
+  if (mode === 'day' || mode === 'week') {
+    const weekly = mode === 'week'
+    return (
+      ask +
+      '如果能定时，请按北京时间' +
+      (weekly
+        ? '每周一早上 9 点给我发一份纯稚周报，回顾上周一到上周日'
+        : '每天早上 9 点给我发一份纯稚日报，回顾昨天零点到今天零点之前') +
+      '。创建成功后告诉我下一次发送时间。如果不能定时，就直接帮我看完最近一期，并说明没有设置提醒。按每条 links.at 的北京时间筛选，移除没有命中的话题。' +
+      pref +
+      '同一个 id 只讲一次，双人内容优先，最多讲' +
+      (weekly ? '五' : '三') +
+      '个话题。每条用一两句话说清楚值得看哪儿。标明是新互动、旧片回看还是粉丝创作，单人动态另列。没有双人内容就直说，未读到数据时要说明读取失败。别剧透赛果。最后附本期链接 ' +
+      home +
+      '?report=' +
+      mode +
+      '&date=YYYY-MM-DD ，日期替换为' +
+      (weekly ? '上周一' : '昨天') +
+      '。' +
+      rules
+    )
+  }
   if (mode === 'scheduled' || mode === 'hour')
     return (
       ask +
@@ -83,8 +105,13 @@ function show() {
   $('#platformLabel').hidden = intro
   $('#scope').textContent = intro ? '想从哪个专题看起' : '想看什么'
   $('#prompt').value = instruction(choice)
-  $('#note').textContent =
-    mode === 'scheduled' || mode === 'hour'
+  const digest = mode === 'week' || mode === 'day'
+  const date = digest ? day(Date.parse(periodWindow({ period: mode }).from) - 1) : undefined
+  const slot = digest ? (mode === 'day' ? '昨天' : '上周') : '近 24 小时'
+  $('#note').textContent = digest
+    ? (mode === 'week' ? '周一早上 9 点补上周' : '每天早上 9 点补昨天') +
+      '，按北京时间。把指令发给支持定时的助手，等它确认下次发送时间。'
+    : mode === 'scheduled' || mode === 'hour'
       ? '按北京时间提醒。复制后发给助手，让它确认下次发送时间。需要停掉时，请让助手取消任务。'
       : '复制后发给能联网的助手，就可以直接问了。'
   const preview = $('#preview')
@@ -96,19 +123,24 @@ function show() {
   if (!feed) return
   const stories = intro
     ? shelf.ids.map((id) => feed.items.find((t) => t.id === id)).filter(Boolean)
-    : selectStories(feed, { ...prefs, period: '24h' })
+    : selectStories(feed, { ...prefs, period: digest ? mode : '24h', date })
   const count = summarize(stories)
   const head = document.createElement('strong')
   const limited = prefs.platform && ['暂时受限', '未完成'].includes(feed.sources[prefs.platform])
   head.textContent = intro
     ? '这个专题有 ' + count.topics + ' 个话题'
     : count.topics
-      ? '近 24 小时，' + count.topics + ' 个话题有 ' + count.links + ' 条原帖'
+      ? slot + '，' + count.topics + ' 个话题有 ' + count.links + ' 条原帖'
       : limited
         ? '这一轮没能读到' + prefs.platform + '的新帖'
-        : '近 24 小时还没收进符合条件的原帖'
+        : slot + '还没收进符合条件的原帖'
   preview.append(head)
-  if (stories.length) {
+  if (digest) {
+    const a = document.createElement('a')
+    a.href = '../?report=' + mode + '&date=' + periodWindow({ period: mode, date }).from.slice(0, 10)
+    a.textContent = '打开' + slot + '的完整' + (mode === 'week' ? '周报' : '日报') + ' ↗'
+    preview.append(a)
+  } else if (stories.length) {
     const a = document.createElement('a')
     a.textContent = (intro ? '第一篇 · ' : '最新一条 · ') + stories[0].title + ' ↗'
     a.href = intro ? '../?book=' + shelf.slug : '../?id=' + encodeURIComponent(stories[0].id)
@@ -177,9 +209,7 @@ async function copy(id) {
     notify('浏览器没有开放剪贴板，已帮你选好文字，请手动复制')
   }
 }
-document
-  .querySelectorAll('[data-copy]')
-  .forEach((b) => b.addEventListener('click', () => copy(b.dataset.copy)))
+document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(b.dataset.copy)))
 $('#assistant').addEventListener('change', show)
 const params = new URLSearchParams(location.search)
 for (const field of ['category', 'platform', 'book']) {
@@ -189,8 +219,9 @@ for (const field of ['category', 'platform', 'book']) {
     if (field === 'book') $('[value="intro"]').checked = true
   }
 }
-if (params.get('mode') === 'hour') $('[value="hour"]').checked = true
-if (params.get('mode') === 'scheduled') $('[value="scheduled"]').checked = true
+for (const radio of document.querySelectorAll('input[name="mode"]')) {
+  if (radio.value === params.get('mode')) radio.checked = true
+}
 async function load() {
   try {
     const r = await fetch('../feed.json', { cache: 'no-store', signal: AbortSignal.timeout?.(10000) })

@@ -1,10 +1,10 @@
+import { makeBrief } from './brief.js'
 import { startStudio } from './studio.js?v=2.4'
 import { getAuthors, mergeAuthors } from './source-follow.js'
-import { selectStories, askWithin, isPair } from './period.js'
+import { selectStories, askWithin } from './period.js'
 import {
   report,
   reportTypes,
-  shortDigest,
   parseCheck,
   checkDelta,
   newLinks,
@@ -15,18 +15,7 @@ import {
   validDate,
 } from './reader.js'
 import { collections, keyword } from './collections.js'
-import {
-  home,
-  platforms,
-  categories,
-  validate,
-  source,
-  find,
-  latest,
-  day,
-  describe,
-  linkFor,
-} from './core.js'
+import { home, platforms, categories, validate, source, find, latest, day, describe, linkFor } from './core.js'
 const $ = (s) => document.querySelector(s)
 const esc = (s) =>
   String(s).replace(
@@ -160,45 +149,64 @@ function catchUp() {
  <p class="fine">只更新这条分界线，已读和收藏会照旧保留。</p>`,
   )
 }
+function issueData(p = period, d = date) {
+  return makeBrief(feed, studio.documents(), p, d)
+}
 function dailyReport() {
-  const r = report(feed, period, date)
+  const r = issueData()
   const opts = Object.entries(reportTypes)
     .map(
       ([key, label]) =>
-        `<button class="choice" data-act="period" data-period="${key}" aria-pressed="${period === key}">${label}</button>`,
+        `<button data-act="period" data-period="${key}" aria-pressed="${period === key}">${label}</button>`,
     )
     .join('')
-  const label = period === 'day' ? '天' : period === 'week' ? '周' : '月'
-  const past =
-    r.end.slice(0, 4) !== day().slice(0, 4) && period !== 'month' ? r.start.slice(0, 4) + ' 年 ' : ''
-
-  const originals = count(r.items)
-  const pairs = r.items.filter((t) => isPair(t))
-  const extras = r.items.filter((t) => !isPair(t))
-  const top = r.sorted.find(isPair) || r.sorted[0]
-  const clipOnly = pairs.length && pairs.every((t) => t.category === '二创')
-  const lead = clipOnly
-    ? '双人相关的 ' + pairs.length + ' 个话题都是粉丝创作。还没收到能确认有新互动的原帖。'
-    : pairs.length
-      ? '其中 ' + pairs.length + ' 个和两个人都有关。'
-      : '这期还没有收进双人话题。'
-  const blocks = [
-    ['两个人的故事', pairs],
-    ['选手动态和其他帖子', extras],
-  ]
-  const summary = r.items.length
-    ? `<div class="reportSummary"><b>${past}${r.label}</b><p>${originals} 条原帖，合在 ${r.items.length} 个话题里。${lead}</p>
- ${r.items.length > 1 ? `<button class="leadPick" data-act="detail" data-row="${top.id}">只看一条的话<br><strong>${esc(top.title)} ↗</strong></button>` : ''}</div>`
-    : `<div class="blurb">${past}${r.label} 没有收录到新帖。可以换个日子，或者看看最近有更新的那期。</div>${feed.items.length ? '<button data-act="lastIssue" class="line">最近一期</button>' : ''}`
+  const names = { day: '一天', week: '一周', month: '个月' }
+  const calendar =
+    period === '24h'
+      ? ''
+      : `<div class="issueDate"><button data-act="prev" ${r.prev < '2020-01-01' ? 'disabled' : ''}>‹ 上${names[period]}</button><label>${esc(r.label.split(' · ')[0])}<input aria-label="选择日期" type="date" min="2020-01-01" max="${day()}" value="${date}"></label><button data-act="next" ${r.next > day() ? 'disabled' : ''}>下${names[period]} ›</button></div>`
+  const content = r.total || r.also.length
+  const lead = `<div class="issueLead"><small>${r.current ? '更新中 · ' : ''}${r.pairs ? '双人话题 ' + r.pairs + ' 个' : '双人话题暂无'}${r.onlyEdits ? ' · 都是粉丝创作' : ''}</small><h3>${esc(r.lead)}</h3>
+ ${!r.total && r.lastDate ? '<button data-act="lastIssue">看最近有新帖的一天 →</button>' : ''}
+ ${!r.current ? '<button data-act="jumpToday">回到' + ({ day: '今天', week: '本周', month: '本月' }[period] || '今天') + ' →</button>' : ''}</div>`
+  const picks = r.picks
+    .map(
+      (t, i) => `<section class="issueStory">
+ <span>${String(i + 1).padStart(2, '0')}</span><div><div class="issueMeta">${esc(t.tag)} <time>${t.at.slice(5, 10).replace('-', '.')}</time></div>
+ <button data-act="detail" data-row="${t.id}">${esc(t.text)} <i>${read[t.id] >= t.rev ? '✓' : '›'}</i></button>
+ <div class="issueLinks">${t.links
+   .slice(0, 2)
+   .map(
+     (l) =>
+       `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" data-key="${esc(openedKey(l))}" data-open="link">${esc(l.label)} ↗</a>`,
+   )
+   .join(
+     '',
+   )}${t.links.length > 2 ? `<button data-act="detail" data-row="${t.id}">另有 ${t.links.length - 2} 条</button>` : ''}</div></div></section>`,
+    )
+    .join('')
+  const linked = (s) =>
+    `<a class="issueEntry" href="${esc(s.path)}" target="_blank" rel="noopener noreferrer"><small>${s.date.slice(5).replace('-', '.')} · ${esc(s.kind)}</small><strong>${esc(s.title)}${s.score ? ' <em>赛果已折叠</em>' : ''}</strong><span>›</span></a>`
+  const extra = r.also.length
+    ? `<h3 class="issueSub">图、视频和公开动态</h3>${r.also.slice(0, 4).map(linked).join('')}${r.also.length > 4 ? `<details><summary>另外 ${r.also.length - 4} 条</summary>${r.also.slice(4).map(linked).join('')}</details>` : ''}`
+    : ''
+  const more = r.more.length
+    ? r.picks.length && r.more.length > 3
+      ? `<details class="issueRest"><summary>其他话题 · ${r.more.length}</summary>${rows(r.more)}</details>`
+      : `<h3 class="issueSub">${r.picks.length ? '其他话题' : '这期的帖子'}</h3>${rows(r.more)}`
+    : ''
+  const stale = Date.now() - Date.parse(feed.checked) > 7200000
+  const reminder = ['day', 'week'].includes(period)
+    ? `<a class="issueReminder" href="agent/?mode=${period}">${period === 'day' ? '让助手每天早上发来昨天的日报' : '让助手每周一发来上周的周报'} →</a>`
+    : ''
+  const note = `<p class="issueNote">${r.total} 个话题，${r.countLinks} 条原帖。按北京时间的发帖或编辑时间整理，旧片重剪也算新帖。${period === '24h' ? '近 24 小时只统计带时间的帖子。' : '图册和日历按作品或活动日期另列。'}<br>原帖核对到 ${dt(feed.checked)}${stale ? '，这期可能还有遗漏。' : ''}</p>`
+  const actions = content
+    ? `<div class="issueActions"><button data-act="copyDay">${icon('copy')} 复制这期摘要</button><button data-act="copyIssue">${icon('share')} 复制链接</button></div>`
+    : ''
   openSheet(
     'daily',
-    '春至小报',
-    `<div class="chips reportTabs">${opts}</div>
- ${period === '24h' ? '' : `<div class="calendar"><button class="line" data-act="prev" ${r.prev < '2020-01-01' ? 'disabled' : ''}>‹ 上一${label}</button><input aria-label="选择日期" type="date" min="2020-01-01" max="${day()}" value="${date}"><button class="line" data-act="next" ${r.next > day() ? 'disabled' : ''}>下一${label} ›</button></div>`}
- ${summary}
- <p class="fine">全站小报 · 按原帖发布或编辑的北京时间收录，不代表当天有新互动。点击标题可看这件事的全部出处。</p>
- ${r.items.length ? `<div class="chips reportsActions"><button class="line" data-act="copyDay">${icon('copy')} 复制简报</button><button class="line" data-act="copyIssue">${icon('share')} 复制小报链接</button></div>` : ''}
- ${blocks.map(([k, ts]) => (ts.length ? `<h3>${k} · ${ts.length}</h3>${rows(ts)}` : '')).join('')}`,
+    '纯稚小报',
+    `<div class="issue"><div class="issueTabs">${opts}</div>${calendar}${lead}${picks}${extra}<div id="issuePending">${studio.reportDelay()}</div>${more}${note}${reminder}${actions}</div>`,
   )
 }
 function countStatus() {
@@ -386,8 +394,7 @@ modal.addEventListener('close', () => {
   releasePoster()
   mode = ''
   const currentArgs = new URLSearchParams(location.search)
-  if (currentArgs.has('book') || currentArgs.has('report'))
-    history.replaceState(null, '', location.pathname)
+  if (currentArgs.has('book') || currentArgs.has('report')) history.replaceState(null, '', location.pathname)
   if (deferred) refreshIfDue()
   resume = null
   toast.textContent = ''
@@ -396,8 +403,7 @@ modal.addEventListener('close', () => {
 modal.addEventListener('click', (e) => {
   if (e.target === modal) {
     const b = modal.getBoundingClientRect()
-    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom)
-      modal.close()
+    if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) modal.close()
   }
 })
 const dt = (s) =>
@@ -531,6 +537,8 @@ const rows = (ts) =>
     .join('')
 function sidebar() {
   const { stamp, all, top } = today()
+  const edition = makeBrief(feed, {}, 'day', stamp)
+  $('#briefTease').textContent = edition.picks[0]?.title || (all.length ? '看看今天的选手动态' : '翻翻最近一期')
   const update = feed.checked,
     d = new Date(update)
   shelfBooks()
@@ -545,7 +553,7 @@ function sidebar() {
     ${platforms.map((p, i) => `<div class="row p${p}"><span class="labels"><span class="platform">${['♪', '豆', '红'][i]}</span>${p}</span><small class="${['未完成', '暂时受限'].includes(feed.sources[p]) ? 'limited' : ''}">${feed.sources[p]}</small></div>`).join('')}
     <p class="fine coverageText">${dt(update)} 核对 · 北京时间<br>${feed.items.length} 个话题，${count(feed.items)} 个原帖<br>日期按原帖发布或编辑时间排。标着「公开索引」的，只核对过搜索页上的文案。视频里发生了什么，还得点开原片看。</p>`
   $('#mobStatus').innerHTML = `${dt(update)} 核对 ${icon('arrow')}`
-  $('#todayLabel').textContent = all.length ? '小报 · ' + all.length : '翻小报'
+  $('#todayLabel').textContent = all.length ? all.length + ' 个话题' : '往期小报'
   countStatus()
   notice()
 }
@@ -646,8 +654,7 @@ async function logChecks() {
     const r = await fetch('./checks.json', { cache: 'no-store', signal: AbortSignal.timeout?.(10000) })
     if (!r.ok) throw Error('missing')
     const data = parseCheck(await r.json())
-    if (data.length && (!checkedRows.length || data[0].checked >= checkedRows[0].checked))
-      checkedRows = data
+    if (data.length && (!checkedRows.length || data[0].checked >= checkedRows[0].checked)) checkedRows = data
     if (feed) {
       countStatus()
       if (mode === 'coverage') refreshSheet()
@@ -736,7 +743,7 @@ async function load(manual = false) {
 function refreshIfDue() {
   if (document.hidden) return
   if (day() !== currentDay) {
-    if (period === 'day' && date === currentDay) date = day()
+    if (date === currentDay && !params.has('date')) date = day()
     currentDay = day()
     if (feed) {
       show()
@@ -973,6 +980,15 @@ document.addEventListener('click', async (e) => {
       render()
       myLibrary()
       break
+    case 'issue':
+      period = b.dataset.scope
+      date = day()
+      dailyReport()
+      break
+    case 'jumpToday':
+      date = day()
+      dailyReport()
+      break
     case 'period':
       if (period === '24h' || b.dataset.period === '24h') date = day()
       period = b.dataset.period
@@ -989,7 +1005,7 @@ document.addEventListener('click', async (e) => {
       dailyReport()
       break
     case 'lastIssue':
-      date = latest(feed.items[0]).slice(0, 10)
+      date = issueData().lastDate || day()
       period = 'day'
       dailyReport()
       break
@@ -1125,7 +1141,7 @@ document.addEventListener('click', async (e) => {
       copy(describe(feed, filteredStories().slice(0, 12)))
       break
     case 'copyDay':
-      copy(shortDigest(report(feed, mode === 'daily' ? period : 'day', mode === 'daily' ? date : day())))
+      copy(issueData(mode === 'daily' ? period : 'day', mode === 'daily' ? date : day()).text)
       break
     case 'ask':
       search('')
@@ -1194,6 +1210,17 @@ window.addEventListener(
   { passive: true },
 )
 const studio = startStudio({
+  onChannels() {
+    if (mode === 'daily' && modal.open && feed && !panel.querySelector('input:focus')) {
+      const open = [...panel.querySelectorAll('details')].map((d) => d.open)
+      const y = modal.scrollTop
+      dailyReport()
+      panel.querySelectorAll('details').forEach((d, i) => {
+        if (i < open.length) d.open = open[i]
+      })
+      modal.scrollTop = y
+    }
+  },
   openSheet,
   tip,
   copy,

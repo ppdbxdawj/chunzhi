@@ -15,10 +15,10 @@
       content="把白小纯和青稚的更新交给自己的助手。可复制订阅指令、订阅 RSS，或用本机 MCP 和命令行查看公开来源。"
     />
     <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="agent.css?v=2.3" />
+    <link rel="stylesheet" href="agent.css?v=reports" />
     <link rel="icon" href="../mark.svg" />
     <link rel="alternate" type="application/rss+xml" title="春至 · 纯稚新糖速递" href="../rss.xml" />
-    <script type="module" src="copy.js"></script>
+    <script type="module" src="copy.js?v=reports"></script>
   </head>
   <body>
     <header>
@@ -46,6 +46,8 @@
         <fieldset class="modes">
           <legend class="visually-hidden">阅读方式</legend>
           <label><input type="radio" name="mode" value="once" checked /><span>近 24 小时</span></label>
+          <label><input type="radio" name="mode" value="day" /><span>早间日报</span></label>
+          <label><input type="radio" name="mode" value="week" /><span>周一周报</span></label>
           <label><input type="radio" name="mode" value="scheduled" /><span>每天晚八点</span></label>
           <label><input type="radio" name="mode" value="hour" /><span>每小时</span></label>
           <label><input type="radio" name="mode" value="intro" /><span>从头补课</span></label>
@@ -158,6 +160,7 @@ node agent.mjs --archive --kind 采访
 node agent.mjs --watch "g:deal:any,g:gala:any" --json
 node agent.mjs --sources --q 陪看
 node agent.mjs --today --multi
+node agent.mjs --report day --pair
 node agent.mjs --report 24h
 node agent.mjs --report week --date 2026-12-16
 node agent.mjs --report month --platform 豆瓣
@@ -205,7 +208,7 @@ node agent.mjs --after 2026-12-16T08:00+08:00 --json</pre>
             <dt>chunzhi_report</dt>
             <dd>
               日、周、月和近 24 小时回顾。<code>period</code> 用 day、week、month 或 24h。指定日历周期时可附日期
-              <code>date</code>。汇总统计涵盖所有命中，翻页用 <code>nextOffset</code>。
+              <code>date</code>。先读 <code>highlights</code>，能看到双人话题的看点和本期原帖。统计涵盖所有命中，翻页用 <code>nextOffset</code>。
             </dd>
             <dt>chunzhi_item</dt>
             <dd>按话题编号或春至分享链接查看完整来源，确认是否已经撤回。</dd>

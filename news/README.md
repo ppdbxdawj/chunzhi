@@ -29,7 +29,9 @@
 
 首页点「双人选集」。想看同一件事的几条原帖，叠加「一题多帖」。两支单人剪辑放在一起不算双人选集。已整理的话题由编辑挑选，新话题根据分类和明确的双人描述初筛，可能漏选。看不同剪辑不等于有多个独立信源。
 
-- 「小报」按原帖的北京时间分日、周、月，也能看近 24 小时。每次打开都会重算，补进来的旧帖回到原来的日子。点击标题查看完整上下文。小报的链接保存日期，近 24 小时随打开时间滚动。
+- 首页「嗑糖速读」可打开[日报](https://ppdbxdawj.github.io/chunzhi/news/?report=day)、[周报](https://ppdbxdawj.github.io/chunzhi/news/?report=week)、[月报](https://ppdbxdawj.github.io/chunzhi/news/?report=month)。分别先讲最多 3、5、7 个双人话题。每条可以直接点原帖，点介绍能看完整上下文。复制摘要可分享给朋友，复制链接会保留刊期。
+- 按各条原帖的北京时间归期，周一开始。先筛时间，再按话题合并多条原帖。旧帖补录后会出现在原日期。图册和活动按各自的日期另列，赛果折叠。「近 24 小时」随打开时间滚动，只计算带具体时间的帖子。
+- [早间日报](https://ppdbxdawj.github.io/chunzhi/news/agent/?mode=day)和[周一周报](https://ppdbxdawj.github.io/chunzhi/news/agent/?mode=week)可复制指令给自己的助手，默认北京时间早上九点回顾昨天或上周。需由助手确认定时成功。网站不会自动开启提醒。
 - 「接着看」从第一次加载或上次点「记到这里」算起，区分新增、补充、旧帖和撤回。已读按版本判断，收藏按话题保存。点开过的原帖单独做记号。浏览器之间可以导出和导入已读及收藏。
 - 「我的」可切换字号和夜间阅读。分享图片在浏览器里生成，扫码回到这条话题。二维码算法与许可见 [qr.js](qr.js)。
 - 面向助手的 [llms.txt](llms.txt) 和 [OpenAPI 描述](openapi.json) 都可直接读取。接口提供公开静态文件，筛选在客户端完成。RSS 保留最近 40 个话题，完整增量与撤回请读取 JSON。读者可在自己的助手中取消提醒，或从阅读器移除 RSS。
@@ -62,7 +64,7 @@ node agent.mjs --mcp
 | chunzhi_status | 最近核对、来源状态、原帖及修订时间。 |
 | chunzhi_item | 按 id 或站内分享链接找完整条目和撤回。 |
 | chunzhi_collections | 取四个专题的阅读顺序和链接。 |
-| chunzhi_report | 按 day、week、month 或 24h 汇总，先筛原帖，后统计和分页。 |
+| chunzhi_report | 按 day、week、month 或 24h 汇总，先筛原帖，后统计和分页。highlights 返回全体命中里的双人精选和本期链接。 |
 | chunzhi_digest | 可传 q、platform、category、pair、multi、pick、book、period、date、from、to、after、offset、limit。date 匹配原帖日期，after 是站内最近一次修订时间的严格下界。 |
 | chunzhi_ask | 传 question，匹配已收录的话题，最多返回五条。不能解析需要登录的短链接。 |
 | chunzhi_updates | 传 seen 对象，如 `{"positions":1}`，获得未送达条目、更正及已读条目的撤回。首次传空对象会从全部历史开始，指定 limit 时需处理剩余批次。支持 pair、multi、category 等筛选。 |
@@ -143,3 +145,15 @@ node collector.mjs check /tmp/chunzhi-edition/feed.json > /dev/null
 - 读 [sources.json](sources.json) 时，先按 `id` 记住 `rev`。以后只有目录变化才涨版本。时间 `attempt` 记录检查，`success` 是最后成功，`mark.key` 的含义由平台决定。看到 `misses` 非零，先提示用户页面受限，再给最后一次成功的结果。
 - 同一作者既可能发新作品，也可能调整旧合集。B 站目录按稿件数量和分段文本指纹对照，豆列按收藏列表的更新时间、首帖和条数，节目按更新日期。微博只记录最新公开帖的时间与编号。只有原作本身有新内容，才值得发提醒。
 - 来源读取由支持公开网页检索的定时助手执行。开源仓库单独部署只会展示已保存的快照。配置和验收见 [编辑说明](EDITOR.md)。
+
+## 网页打包
+
+首页和追更页使用仓库内已构建的 front.js、front.css 和 source-view.js。公开数据、个人记录、海报生成和站主采集器独立于这三个文件。网页源文件修改后，在 news 目录按锁定版本重建，更新 index.html、sources.html 的资源版本号，并把三个构建文件随源码提交。只变更公开数据时不需要打包。
+
+```sh
+npm ci
+npm run build
+npm test
+```
+
+运行命令行和 MCP 不需要安装构建依赖。构建命令不会修改任何订阅数据或下载内容。
