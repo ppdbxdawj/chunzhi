@@ -57,7 +57,7 @@ export function validate(f) {
     f.schema === 1 && Array.isArray(f.items) && f.items.length <= 500 && Array.isArray(f.removed),
     '版本或容量',
   )
-  time(f.checked, '2100')
+  time(f.checked, stamp(Date.now() + 10 * 60000))
   keys(f.sources, platforms.join(' '))
   for (const p of platforms) ok(status.includes(f.sources[p]), '覆盖情况')
   const ids = new Set(),
@@ -82,6 +82,9 @@ export function validate(f) {
     for (const l of t.links) {
       keys(l, 'url at label basis')
       ok(typeof l.url === 'string' && source(l.url) && !urls.has(l.url), '重复或非原帖链接')
+      const key = source(l.url) + '/' + l.url.split('/').filter(Boolean).at(-1)
+      ok(!urls.has(key), '同一作品的不同地址')
+      urls.add(key)
       urls.add(l.url)
       time(l.at, f.checked)
       line(l.label, 32)
@@ -99,13 +102,20 @@ export function changed(f, seen = {}) {
 export const linkFor = (t) => home + '?id=' + encodeURIComponent(t.id)
 // Search aliases are kept here so the web page, CLI and MCP resolve the same phrases.
 const aliases = {
-  picturebook: '兔子 刺猬 兔兔 小白 小刺 动物塑 小兔子 小刺猬 绘本 绝交',
+  'team-mic': '白小纯 青稚 哄 安慰 白小纯被哄 队内语音 天霸麦霸 十二期 第12期',
+  confetti: '白小纯 青稚 十八岁 18岁 生日 放礼花 烟花',
+  hug: '白小纯 青稚 同框 公主抱 抱起来',
+  portrait: '白小纯 青稚 同框 双人照 合影',
+  hello: '打招呼 hello 同框',
+  menu: '早餐 菜单 菜单卡 干湿豆皮 吃饭',
+  looks: '偷瞄 同框 对视',
+  picturebook: '纯仔 兔稚 小兔 小刺猬 兔子 刺猬 兔兔 小白 小刺 动物塑 小兔子 小刺猬 绘本 绝交',
   score: '8.5 1.5 1.6 加密打分',
   vote: '投票 再见朋友 选择题',
-  timeline: '入坑 时间线 青训',
+  timeline: '入坑 时间线 青训 铁幕演说 天霸 白小纯 青稚',
   cats: '小猫 猫猫 布偶',
   basketball: '篮球 运动会',
-  positions: '换位 站位 彩排',
+  positions: '换位 站位 彩排 同框 白小纯 青稚',
   'teammate-ob': '星y 星 y',
   calling: '喊庆波 叫庆波',
 }
@@ -139,12 +149,37 @@ export function find(
     ),
   )
 }
-export function ask(f, input, now = Date.now()) {
-  const s = input
-    .trim()
+export function ask(f, input, now = Date.now(), limit = 5) {
+  const raw = input.trim()
+  const ref = raw.match(/https?:\/\/[^\s，。！？）"<>]+/i)?.[0]
+  if (ref) {
+    let url
+    try {
+      const u = new URL(ref)
+      if (u.port || u.username || u.password) throw Error()
+      url = u.origin + u.pathname.replace(/\/$/, '') + (u.hostname === 'www.douban.com' ? '/' : '')
+    } catch {}
+    if (!url || !source(url)) return { label: '请贴作品原链，或者搜标题里的几个字。', items: [] }
+    const items = ordered(f.items.filter((t) => t.links.some((l) => l.url === url)))
+    return { label: items.length ? '找到这条原帖了' : '这条原帖还没收进来。', items }
+  }
+  let s = raw
     .toLowerCase()
-    .replace(/[🐇🐰]/gu, '兔子')
+    .replace(/[🐰🐇]/gu, '兔子')
     .replace(/🦔/gu, '刺猬')
+    .replace(/昨晚|昨日|昨天晚上/g, '昨天')
+    .replace(/今晚|今天晚上/g, '今天')
+    .replace(/发糖|撒糖|发了糖|磕糖|嗑糖/g, '新糖')
+    .replace(/bxc/g, '白小纯')
+    .replace(/qzz/g, '青稚')
+    .replace(/(?:上|今)午|那场|那一段|那段/g, ' ')
+  const md = s.match(
+    /(?:^|[^\d])((?:(20\d{2})[年./-])?(1[0-2]|0?[1-9])[月./-](0?[1-9]|[12]\d|3[01])(?:日|号)?)(?!\d)/,
+  )
+  if (md && !(md[1].includes('.') && !md[2] && md[4].length === 1 && !/月|日|号/.test(md[1]))) {
+    const date = [md[2] || day(now).slice(0, 4), md[3].padStart(2, '0'), md[4].padStart(2, '0')].join('-')
+    s = s.replace(md[1], date)
+  }
   const intro = /入坑|从头补|从哪.*补|先补什么/.test(s)
   const src = platforms.find((p) => s.includes(p))
   const date =
@@ -155,42 +190,43 @@ export function ask(f, input, now = Date.now()) {
         : s.match(/\d{4}-\d\d-\d\d/)?.[0]
   const category =
     categories.find((c) => s.includes(c)) || (intro || /值得补|考古/.test(s) ? '补课' : undefined)
-  const many = /多个来源|多个视角|多视角|不同视角|另一.{0,2}视角|对照/.test(s)
-  const id = s.match(/\/(?:video|item|topic|explore)\/([a-f0-9]{5,24})/)?.[1]
+  const many = /一题多帖|多个来源|多个视角|多视角|不同视角|另一.{0,2}视角|对照/.test(s)
   const rest = s
     .replace(
-      /\d{4}-\d\d-\d\d|下班|上班|错过|刚刚|两个人|他俩|新的糖点|这个|他们|那个|值得补|考古|新帖子|新帖|新内容|有啥糖|有啥|新(?=动态)|不同视角|多个来源|多个视角|另一.{0,2}视角|多视角|对照|今天|今日|昨天|最新|最近|现在|有没有|哪些|有什么|有什么糖|什么|些糖|糖点|给我|帮我|我想|找找|看看|想看|只看|推荐|看点|内容|话题|纯稚|补课|精选|更新|新糖|动态|二创|抖音|豆瓣|小红书|一下|关于|两人|了吗|吗|的|啦|呀|吧|了|有|看|那条|哪里|在哪|出处|原片|原帖|有啥|糖|帖子|求|想|帮忙|和|跟|还|从|开始|入坑|[？?。，！!]/g,
+      /\d{4}-\d\d-\d\d|下班|上班|错过|刚刚|两个人|他俩|新的糖点|这个|他们|那个|值得补|考古|新帖子|新帖|新内容|一题多帖|有啥糖|有啥|新(?=动态)|不同视角|多个来源|多个视角|另一.{0,2}视角|多视角|对照|今天|今日|昨天|最新|最近|现在|有没有|哪些|有什么|有什么糖|什么|些糖|糖点|给我|帮我|我想|找找|看看|想看|只看|推荐|看点|内容|话题|纯稚|补课|精选|更新|新糖|动态|二创|抖音|豆瓣|小红书|一下|关于|两人|了吗|吗|的|啦|呀|吧|了|有|看|那条|哪里|在哪|出处|原片|原帖|有啥|糖|帖子|求|想|帮忙|和|跟|还|从|开始|入坑|[？?。，！!]/g,
       ' ',
     )
     .trim()
-  let q = id || (intro ? rest.replace(/刚|头|哪儿|哪里|哪|补起|补|怎么|先/g, ' ').trim() : rest)
-  const rawLink = /https?:/.test(s)
-  if (rawLink && !id) return { label: '暂时只认作品长链接。可以换成作品标题里的关键词。', items: [] }
+  const q = intro ? rest.replace(/刚|头|哪儿|哪里|哪|补起|补|怎么|先/g, ' ').trim() : rest
   const options = { category, platform: src, date, pick: s.includes('精选') }
   let list = find(f, options).filter((t) => !many || t.links.length > 1)
-  if (intro && !id && !q) {
+  if (intro && !q) {
     const route = ['timeline', 'team-mic', 'desk', 'confetti', 'basketball', 'pick-show']
     const ix = (t) => (route.indexOf(t.id) < 0 ? 999 : route.indexOf(t.id))
     list.sort((a, b) => ix(a) - ix(b))
   }
-  if (!id && q) {
+  if (q) {
     const exact = find({ ...f, items: list }, { q })
     if (exact.length) list = exact
     else {
       const terms = q.match(
-        /白小纯|青稚|suk|pel|天霸|刺激杯|礼花|生日|彩排|站位|公主抱|刺猬|兔子|小刺(?!猬)|绘本|红线|赛车|同框|直播|比赛|队内语音|采访|菜单|豆皮|花絮|预告|切片|出场|出镜|打分|篮球|猫|时间线|青训|投票|饭桌|选择题|新衣服|语音包|称呼|庆波|黄山|上海|小白|片尾|四选一|队友|四号位|换位|8\.5|流星雨|合照|肩膀|天花板|陈晓楠|张泉灵|讲解|对谈|偷看|礼根/g,
+        /哄|安慰|同框|铁幕演说|兔稚|纯仔|白小纯|青稚|suk|pel|天霸|刺激杯|礼花|生日|彩排|站位|公主抱|刺猬|兔子|小刺(?!猬)|绘本|红线|赛车|同框|直播|比赛|队内语音|采访|菜单|豆皮|花絮|预告|切片|出场|出镜|打分|篮球|猫|时间线|青训|投票|饭桌|选择题|新衣服|语音包|称呼|庆波|黄山|上海|小白|片尾|四选一|队友|四号位|换位|8\.5|流星雨|合照|肩膀|天花板|陈晓楠|张泉灵|讲解|对谈|偷看|礼根/g,
       )
-      list = terms ? list.filter((t) => terms.every((k) => haystack(t).includes(k))) : []
+      const nameOnly =
+        terms &&
+        terms.every((k) => ['青稚', '白小纯', '礼根', '庆波'].includes(k)) &&
+        q.replace(/青稚|白小纯|礼根|庆波|\s/g, '').length > 1
+      list = terms && !nameOnly ? list.filter((t) => terms.every((k) => haystack(t).includes(k))) : []
     }
-  } else if (id) list = list.filter((t) => t.links.some((l) => l.url.split('/').includes(id)))
+  }
   const label = list.length
     ? (date ? date + ' 发布或编辑 · ' : '') +
       '找到 ' +
       list.length +
       ' 条' +
-      (list.length > 5 ? (intro ? '，建议从这 5 条看起' : '，先看最近 5 条') : '')
+      (list.length > limit ? '，先看前 ' + limit + ' 条' : '')
     : (date ? date + ' 还没收进符合条件的帖子。' : '暂时没找到这条。') + '换个说法试试，或者只搜两个字。'
-  return { label, items: list.slice(0, 5) }
+  return { label, items: list.slice(0, limit) }
 }
 export function describe(f, items = f.items) {
   return [
