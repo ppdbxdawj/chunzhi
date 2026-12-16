@@ -179,7 +179,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
         : ''
     }
   ${t.export ? `<button data-ics="${t.id}">存日历</button>` : ''}
-  <button data-share-entry="${id}">复制链接</button><button data-seek="${id}">求出处 / 补档</button></div>`
+  <button data-share-entry="${id}">复制链接</button><button data-seek="${id}">求出处 / 补档</button><a class="sceneReport" href="about.html?kind=${id.startsWith('e:') ? 'event' : 'archive'}&topic=${t.id}">纠错或撤下</a></div>`
   }
   function score(t) {
     if (!t.score?.length) return ''
@@ -427,7 +427,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     badge.textContent = count
     badge.hidden = !count
     $('#nextEvent').innerHTML = next
-      ? `<a href="${url(next)}" data-route><strong>${md(next.date)}${next.end && next.end !== next.date ? ' – ' + md(next.end) : ''}</strong><span>两人都在</span><b>${esc(next.place)}</b><i>↗</i></a>`
+      ? `<a href="${url(next)}" data-route><strong>${md(next.date)}${next.end && next.end !== next.date ? ' – ' + md(next.end) : ''}</strong><span>${next.relation === '节目预告' ? '节目预告' : '两人都在'}</span><b>${esc(next.place)}</b><i>↗</i></a>`
       : '<a href="?page=cal" data-route><strong>赛历</strong><b>看比赛、活动和商务预告</b><i>↗</i></a>'
   }
   const choice = () => {

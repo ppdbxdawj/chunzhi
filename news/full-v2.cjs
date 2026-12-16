@@ -264,7 +264,7 @@ async function main() {
       await pageReady(p, 'home')
       const next = p.locator('#nextEvent')
       await next.waitFor()
-      assert.match(await next.innerText(), /运动会|成都|刺激杯|比赛|赛程|活动|公开|下一场|两人都在/)
+      assert.match(await next.innerText(), /运动会|成都|刺激杯|比赛|赛程|活动|公开|下一场|两人都在|节目预告/)
       await noLeak(next)
       await next.locator('a').first().click()
       const target = urls(p).searchParams.get('event')
@@ -318,7 +318,11 @@ async function main() {
         assert.ok((await list.count()) > 0, who + ' 的商务筛选无内容')
         const body = (await list.allInnerTexts()).join(' ')
         assert.match(body, who === 'bai' ? /AYOR|潮玩/i : /益禾堂/)
-        assert.doesNotMatch(body, who === 'qing' ? /AYOR|潮玩/i : /益禾堂/)
+        assert.doesNotMatch(body, who === 'qing' ? /AYOR/i : /益禾堂|天霸 · 青稚系列潮玩/)
+        const records = await channel(p, 'events')
+        const ids = await list.evaluateAll((nodes) => nodes.map((n) => n.dataset.entry))
+        const expected = records.filter((t) => t.kind === '商务' && t.who === who)
+        assert.deepEqual(ids.sort(), expected.map((t) => t.id).sort(), '按本人核对商务，不能按品类推断')
       }
     })
     await test('V04', '防剧透覆盖可见正文、读屏标签、手动展开和重新访问', async (p) => {

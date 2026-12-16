@@ -15,10 +15,10 @@
       content="把白小纯和青稚的更新交给自己的助手。可复制订阅指令、订阅 RSS，或用本机 MCP 和命令行查看公开来源。"
     />
     <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="agent.css?v=reports" />
+    <link rel="stylesheet" href="agent.css?v=3.0" />
     <link rel="icon" href="../mark.svg" />
     <link rel="alternate" type="application/rss+xml" title="春至 · 纯稚新糖速递" href="../rss.xml" />
-    <script type="module" src="copy.js?v=reports"></script>
+    <script type="module" src="copy.js?v=3.0"></script>
   </head>
   <body>
     <header>
@@ -87,7 +87,31 @@
         </details>
       </section>
       <section class="paper rss">
-        <h2>平时用 RSS 看更新？</h2>
+        <h2 id="rss-list">想攒到周末再看？</h2>
+        <p>
+          用 RSS 阅读器订阅，选一份就行。小报只收已结束的刊期，有内容才发。想看正在更新的这期，<a
+            href="../?report=week"
+            >直接翻周报</a
+          >。
+        </p>
+        <div class="editions">
+          <div>
+            <a href="../daily.xml">日报 ↗</a
+            ><span id="r-daily" hidden>https://ppdbxdawj.github.io/chunzhi/news/daily.xml</span
+            ><button class="line" data-copy="r-daily">复制地址</button>
+          </div>
+          <div>
+            <a href="../weekly.xml">周报 ↗</a
+            ><span id="r-weekly" hidden>https://ppdbxdawj.github.io/chunzhi/news/weekly.xml</span
+            ><button class="line" data-copy="r-weekly">复制地址</button>
+          </div>
+          <div>
+            <a href="../monthly.xml">月报 ↗</a
+            ><span id="r-monthly" hidden>https://ppdbxdawj.github.io/chunzhi/news/monthly.xml</span
+            ><button class="line" data-copy="r-monthly">复制地址</button>
+          </div>
+        </div>
+        <h3>每条新帖都想看</h3>
         <p>把订阅地址添加到阅读器，就能和其他订阅放在一起看。什么时候刷新和提醒，由阅读器决定。</p>
         <div class="copybar">
           <a class="address" id="rss" href="../rss.xml">https://ppdbxdawj.github.io/chunzhi/news/rss.xml</a
@@ -111,7 +135,29 @@
         <button type="button" class="line" data-copy="weekday">复制这一句</button>
       </section>
       <section class="paper technical">
+        <h2 id="use-assistant">给常用助手留一份阅读指南</h2>
+        <p>
+          如果助手支持自定义 Skill，<a href="reader.md" download="SKILL.md">下载 SKILL.md</a>，按它的说明放到
+          chunzhi-reader 目录。也可以把下面这句话复制给能联网的助手，直接让它帮忙找片。
+        </p>
+        <pre id="reader">
+请参照 https://ppdbxdawj.github.io/chunzhi/news/agent/reader.md 查春至公开资料，给我选三段值得补的纯稚名场面。说说先看哪一段，每一段都附上原帖链接。</pre>
+        <button class="line" data-copy="reader">复制这句话</button>
+        <h3>已经有群机器人？</h3>
+        <p>
+          自己部署的助手可以先在本机预览，再选择接入企业微信群机器人、飞书、Telegram 或自己的 Webhook。<a
+            href="https://github.com/ppdbxdawj/chunzhi/blob/main/news/NOTIFY.md"
+            >看接入说明 ↗</a
+          >
+        </p>
+        <p class="fine">春至不收取群地址或密钥，也不会替你向群里发消息。</p>
+      </section>
+      <section class="paper">
         <h2>接入自己的程序</h2>
+        <p>
+          <a href="../moments.json">名场面目录</a> · <a href="../issues.json">已结束的刊期</a> ·
+          <a href="../openapi.json">只读接口说明</a>
+        </p>
         <p>站点、命令行和本机 MCP 共用一份公开数据。读取不需要密钥。</p>
         <details open>
           <summary>公开数据与字段</summary>
@@ -159,6 +205,8 @@ node agent.mjs --calendar --period week
 node agent.mjs --archive --kind 采访
 node agent.mjs --watch "g:deal:any,g:gala:any" --json
 node agent.mjs --sources --q 陪看
+node agent.mjs --moments --q 兔稚
+node agent.mjs --recent --hours 48
 node agent.mjs --today --multi
 node agent.mjs --report day --pair
 node agent.mjs --report 24h
@@ -172,7 +220,7 @@ node agent.mjs --after 2026-12-16T08:00+08:00 --json</pre>
           <button type="button" class="line" data-copy="examples">复制示例</button>
         </details>
         <details>
-          <summary>MCP · 十一个只读工具</summary>
+          <summary>MCP · 十三个只读工具</summary>
           <p>
             按上面的命令下载代码。在支持本地 stdio 的客户端填写下方配置。先将示例路径换成自己电脑上的完整路径。
           </p>
@@ -205,10 +253,19 @@ node agent.mjs --after 2026-12-16T08:00+08:00 --json</pre>
               >
               只看双人选集，里面也有回看和二创。
             </dd>
+            <dt>chunzhi_recent</dt>
+            <dd>近 48 小时或 7 天的双人选读。传 <code>hours</code> 为 48 或 168。</dd>
+            <dt>chunzhi_moments</dt>
+            <dd>
+              用 <code>q</code> 搜梗，或传专题编号
+              <code>id</code>。按推荐顺序、最早或最近的日期列出每一步和出处。
+            </dd>
             <dt>chunzhi_report</dt>
             <dd>
               日、周、月和近 24 小时回顾。<code>period</code> 用 day、week、month 或 24h。指定日历周期时可附日期
-              <code>date</code>。先读 <code>highlights</code>，能看到双人话题的看点和本期原帖。统计涵盖所有命中，翻页用 <code>nextOffset</code>。
+              <code>date</code>。先读
+              <code>highlights</code>，能看到双人话题的看点和本期原帖。统计涵盖所有命中，翻页用
+              <code>nextOffset</code>。
             </dd>
             <dt>chunzhi_item</dt>
             <dd>按话题编号或春至分享链接查看完整来源，确认是否已经撤回。</dd>

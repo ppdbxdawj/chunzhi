@@ -6,4 +6,4 @@ const shared = {
 }
 await build({...shared, entryPoints:['app.js'], outfile:'front.js', format:'esm',external:['./poster.js']})
 await build({...shared, entryPoints:['source-page.js'], outfile:'source-view.js', format:'esm'})
-await build({...shared, stdin:{contents:['style','reading','desk','comfort','coast'].map(file=>'@import "./'+file+'.css";').join('\n'), resolveDir:process.cwd(), loader:'css'}, outfile:'front.css'})
+await build({...shared, stdin:{contents:['style','reading','desk','comfort','coast','discovery'].map(file=>'@import "./'+file+'.css";').join('\n'), resolveDir:process.cwd(), loader:'css'}, outfile:'front.css'})

@@ -402,3 +402,39 @@ header .container {
     color: white;
   }
 }
+
+.editions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 15px 0 22px;
+}
+.editions > div {
+  display: grid;
+  gap: 9px;
+  border-top: 2px solid var(--green);
+  padding-top: 12px;
+}
+.editions a {
+  font-weight: 670;
+  color: var(--ink);
+  font-size: 17px;
+}
+.editions .line {
+  width: 100%;
+  padding-inline: 3px;
+  font-size: 14px;
+}
+.guide p a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 430px) {
+  .editions {
+    gap: 9px;
+  }
+  .editions .line {
+    font-size: 13px;
+  }
+}

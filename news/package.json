@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test test.mjs agent.test.mjs channels.test.mjs edition.test.mjs reader.test.mjs update-channels.test.mjs sources.test.mjs brief.test.mjs",
+    "test": "node --test test.mjs agent.test.mjs channels.test.mjs edition.test.mjs reader.test.mjs update-channels.test.mjs sources.test.mjs brief.test.mjs discovery.test.mjs issues.test.mjs notify.test.mjs",
     "check:channels": "node channels.mjs check events.json archive.json",
     "start": "node agent.mjs",
     "qa": "node qa.cjs",

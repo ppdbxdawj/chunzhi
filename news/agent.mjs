@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { assertScenes, sceneIndex, findScenes, orderSteps, recentPicks } from './discovery.js'
 import { highlights } from './brief.js'
 import { validateSources, sourceReport } from './sources.js'
 import { createInterface } from 'node:readline'
@@ -36,7 +37,13 @@ export function readFeed(file, request = fetch) {
 }
 async function readDocument(name, file, request = fetch) {
   const check = (doc) =>
-    name === 'feed' ? validate(doc) : name === 'sources' ? validateSources(doc) : validateChannel(doc, name)
+    name === 'moments'
+      ? assertScenes(doc)
+      : name === 'feed'
+        ? validate(doc)
+        : name === 'sources'
+          ? validateSources(doc)
+          : validateChannel(doc, name)
   const upstream = [
     home + name + '.json',
     'https://raw.githubusercontent.com/ppdbxdawj/chunzhi/main/news/' + name + '.json',
@@ -64,9 +71,11 @@ async function readDocument(name, file, request = fetch) {
 async function readFor(name, a, file) {
   checkArgs(name, a)
   if (name === 'chunzhi_sources') return readDocument('sources', file && join(dirname(file), 'sources.json'))
-  const names = channelsFor(name, a)
+  const names = name === 'chunzhi_moments' ? ['feed', 'archive', 'events', 'moments'] : channelsFor(name, a)
   if (!names.length) return readFeed(file)
-  const docs = await Promise.all(names.map((n) => readDocument(n, file && join(dirname(file), n + '.json'))))
+  const docs = await Promise.all(
+    names.map((n) => readDocument(n, file && (n === 'feed' ? file : join(dirname(file), n + '.json')))),
+  )
   const src = { via: {} }
   names.forEach((n, i) => {
     src[n] = docs[i][n]
@@ -120,6 +129,16 @@ const channelFilters = {
 }
 const spoilers = { type: 'boolean', description: '默认隐藏赛果。仅在读者明确想看比赛结果时传 true。' }
 const toolList = [
+  tool('moments', '按梗或编号看名场面，串联节目、比赛、图文和粉丝讨论。只返回可用的步骤，日期是资料的日期。', {
+    id: string('专题编号，例如 little-white'),
+    q: string('梗名、关键词，如 兔稚'),
+    order: choice(['story', 'earliest', 'latest'], '推荐顺序、最早在前、最近在前'),
+    ...paging,
+  }),
+  tool('recent', '最近值得看的双人话题，默认过去 48 小时，最多十条。站内选读，不能当成全网热度。', {
+    hours: { type: 'integer', enum: [48, 168], minimum: 48, maximum: 168, description: '48 小时或 168 小时' },
+    limit,
+  }),
   tool(
     'sources',
     '查固定作者、栏目、上次读到的位置与来源状态，包含微博、B 站、芒果和豆列。目录变化须回原帖核对。',
@@ -338,6 +357,39 @@ export function answer(src, name, a = {}, now = Date.now()) {
   const { feed: f, via } = src
   checkArgs(name, a)
   now = +new Date(now)
+  if (name === 'chunzhi_moments') {
+    const from = a.offset ?? 0
+    const matches = findScenes(sceneIndex(src.moments, f, src), a.q || '').filter((m) => !a.id || m.id === a.id)
+    const items = matches
+      .slice(from, from + (a.limit ?? 12))
+      .map((m) => ({ ...m, steps: orderSteps(m, a.order || 'story') }))
+    const hasMore = from + items.length < matches.length
+    return {
+      via,
+      checked: f.checked,
+      updated: { feed: f.checked, archive: src.archive.checked, events: src.events.checked },
+      count: matches.length,
+      items,
+      hasMore,
+      nextOffset: hasMore ? from + items.length : null,
+    }
+  }
+  if (name === 'chunzhi_recent') {
+    const hours = a.hours || 48
+    const items = recentPicks(f, hours, now)
+      .slice(0, a.limit || 10)
+      .map(({ score, ...t }) => t)
+    return {
+      via,
+      checked: f.checked,
+      hours,
+      sources: f.sources,
+      stale: now - Date.parse(f.checked) > 7200000,
+      notice: '仅按本次收录的双人话题选读。重剪日期不代表互动日期。',
+      items,
+      count: items.length,
+    }
+  }
   if (name === 'chunzhi_sources') return { via, ...sourceReport(src.sources, a.q, now) }
   if (channelsFor(name, a).length) return channelAnswer(src, name, a, now)
   let result
@@ -410,6 +462,8 @@ const help = [
   'node agent.mjs [--file feed.json] [--json] [查询方式] [筛选]',
   '  --ask 问题   --id 话题编号   --status   --collections   --mcp',
   '  --report day|week|month|24h  按原帖时间回顾，默认显示最近 10 条',
+  '  --moments [--id little-white | --q 兔稚] [--order story|earliest|latest]   名场面',
+  '  --recent [--hours 48|168]   最近值得看的双人话题',
   '  --sources [--q 陪看]   查看固定作者、栏目和最近一次可读的时间',
   '  --calendar [--kind 比赛|活动|商务] [--stage result] [--spoilers]   默认隐藏赛果',
   '  --archive [--kind 视频|图册|时间线|采访|联创|看赛指南] [--topic 话题编号]',
@@ -437,6 +491,8 @@ function argumentsFor(args) {
     'multi',
     'status',
     'collections',
+    'recent',
+    'moments',
     'sources',
     'calendar',
     'archive',
@@ -461,6 +517,8 @@ function argumentsFor(args) {
     'limit',
     'offset',
     'watch',
+    'order',
+    'hours',
     'who',
     'stage',
     'kind',
@@ -475,7 +533,7 @@ function argumentsFor(args) {
     if (valuesForKey.length !== 1) throw Error('重复参数 --' + k)
     const v = valuesForKey[0]
     if (typeof v === 'string' && !v.trim()) throw Error('请输入 --' + k + ' 的值')
-    if (k === 'offset' || k === 'limit') {
+    if (k === 'offset' || k === 'limit' || k === 'hours') {
       if (!/^\d+$/.test(v)) throw Error('请输入整数 --' + k)
       parsed[k] = Number(v)
     } else parsed[k] = v
@@ -631,6 +689,8 @@ async function main(args) {
     report,
     status,
     collections: books,
+    recent,
+    moments,
     sources,
     calendar,
     archive,
@@ -648,7 +708,9 @@ async function main(args) {
       mcp,
       !watch && state,
       question,
-      !calendar && !archive && id,
+      !calendar && !archive && !moments && id,
+      recent,
+      moments,
       report,
       status,
       books,
@@ -664,8 +726,34 @@ async function main(args) {
   if (today) query.date = day()
   if (report && query.period) throw Error('请在 --period 和 --report 中任选一个')
   if (report) query.period = report
-  if ((mcp || question || (!channel && id) || status || books || ack) && Object.keys(query).length)
+  if ((mcp || question || (!channel && !moments && id) || status || books || ack) && Object.keys(query).length)
     throw Error('这组参数不能同时使用，请查看 --help')
+  if (recent || moments) {
+    const name = recent ? 'chunzhi_recent' : 'chunzhi_moments'
+    if (moments && id) query.id = id
+    const out = answer(await readFor(name, query, file), name, query)
+    if (json) console.log(JSON.stringify(out))
+    else {
+      if (out.stale) console.log('上次核对已超过两小时，可能有遗漏。')
+      console.log(
+        (recent ? '近 ' + out.hours + ' 小时 · 站内选读' : '春至 · 名场面') + ' · ' + out.count + ' 条',
+      )
+      for (const row of out.items) {
+        if (recent) console.log(row.tag + ' · ' + row.text + '\n' + row.links.map((l) => l.url).join('\n'))
+        else
+          console.log(
+            [
+              row.name,
+              row.href,
+              row.description,
+              ...row.steps.map((s, i) => i + 1 + '. ' + s.why + ' ' + (s.refs[0]?.url || s.locator)),
+            ].join('\n'),
+          )
+      }
+      if (out.hasMore) console.log('后续请用 --offset ' + out.nextOffset)
+    }
+    return
+  }
   if (sources) {
     const data = answer(await readFor('chunzhi_sources', query, file), 'chunzhi_sources', query)
     console.log(

@@ -74,3 +74,28 @@ node channels.mjs ical events.json > /tmp/calendar.ics
 ## 测试
 
 运行 `npm test`。网站测试另需 Playwright 和 @sparticuz/chromium。用静态服务打开仓库根目录，执行 `node source-qa.cjs http://127.0.0.1:8080/news/`，再执行 `node full-v2.cjs http://127.0.0.1:8080/news/ V X`。前者在独立浏览器中模拟一次目录变化，不会改仓库里的数据。
+
+## 维护名场面和双人选读
+
+每个专题要回答一个具体问题。目录在 [moments.json](moments.json)。编号固定，可更新选段顺序、简介、查找用的关键词和步骤提示。每一步只引用站内已核过的编号，story 对应 feed，archive 对应补片，event 对应公开日历。节目、发布、补录和比赛的时间要分清。链接和赛果等数据从源条目读取，不在专题另抄一套。来源撤回时检查同一专题的简介和相邻步骤是否仍成立，删去依赖已撤回材料的说法。先确定原链和片名，没核到时间戳就不要凭片长推算。切片里提到老队友时先看清具体指谁。
+
+每小时看芒果 TV 的公开目录时，同时对照[正片和预告](https://www.mgtv.com/h/914227.html)、[沉浸版](https://www.mgtv.com/h/916176.html)。标题、预告日期和嘉宾比总页的“更新至”更具体。能确认正片时，在原预告上增加直达链接并更新状态，不发一件事的两条通知。需要会员的内容只留公开片名、目录、提示和原站链接。
+
+## 生成刊期与上线
+
+在 news 目录运行下面的命令。无运行依赖。前三行可独立离线操作，机器人只预览。
+
+~~~sh
+node --test discovery.test.mjs issues.test.mjs notify.test.mjs
+node issues.mjs --file feed.json --out ../out
+node notify.mjs --file feed.json --mode daily --dry-run
+npm ci
+npm run build
+npm test
+~~~
+
+每日、每周、每月的已结束刊期写到 daily.xml、weekly.xml、monthly.xml 和 issues.json。仅上传有实际差异的文件，按同一个 feed 快照生成。检查已结束的原帖时间窗口，日历跨月、同一话题跨天和撤回时的归并。已结束刊期默认不生成空号。新一期没有原帖时，保留最近有内容的刊期。发稿用的时钟需要包含时区。回放时可显式指定 --now 2026-12-17T06:10+08:00。
+
+浏览器端的缓存和静态读取互不依赖。站点更新脚本或样式时要运行构建，同时更新 index.html 与 sources.html 的资源版本。涉及数据时只更新相应 JSON 或日历。发布前基于最新 main 校对文件 SHA，遇冲突重读，禁止以旧版覆盖并发增量。发布后等待 Pages 成功，再核对公开地址返回的正文与内容指纹。手动收录、定时核对、来源受限、无新增与发布失败分别记录。
+
+配合本地服务跑浏览器测试时，以站点根目录为工作目录启动 HTTP 服务。从 news 目录运行 node discovery-qa.cjs http://localhost:8080/news/ 和 node brief-qa.cjs http://localhost:8080/news/ 。前者包括加载延迟、断网、过期及条目关联，后者使用 2026 年 12 月 16 日的内容做一次历史刊期回放。

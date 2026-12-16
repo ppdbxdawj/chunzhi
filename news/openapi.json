@@ -151,6 +151,142 @@
           }
         }
       }
+    },
+    "/moments.json": {
+      "get": {
+        "operationId": "getChunzhiMoments",
+        "summary": "名场面目录。按 kind、id 关联站内公开资料",
+        "responses": {
+          "200": {
+            "description": "公开只读",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "schema",
+                    "items"
+                  ],
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/issues.json": {
+      "get": {
+        "operationId": "getChunzhiIssues",
+        "summary": "已结束的日报、周报、月报目录",
+        "responses": {
+          "200": {
+            "description": "公开只读",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "schema",
+                    "daily",
+                    "weekly",
+                    "monthly"
+                  ],
+                  "properties": {
+                    "schema": {
+                      "type": "integer",
+                      "const": 1
+                    },
+                    "daily": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "weekly": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "monthly": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/daily.xml": {
+      "get": {
+        "operationId": "getChunzhiDaily",
+        "summary": "已结束的日报",
+        "responses": {
+          "200": {
+            "description": "公开只读",
+            "content": {
+              "application/rss+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/weekly.xml": {
+      "get": {
+        "operationId": "getChunzhiWeekly",
+        "summary": "已结束的周报",
+        "responses": {
+          "200": {
+            "description": "公开只读",
+            "content": {
+              "application/rss+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monthly.xml": {
+      "get": {
+        "operationId": "getChunzhiMonthly",
+        "summary": "已结束的月报",
+        "responses": {
+          "200": {
+            "description": "公开只读",
+            "content": {
+              "application/rss+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {

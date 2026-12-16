@@ -1,3 +1,4 @@
+import { discover } from './discover-view.js'
 import { makeBrief } from './brief.js'
 import { startStudio } from './studio.js?v=2.4'
 import { getAuthors, mergeAuthors } from './source-follow.js'
@@ -64,6 +65,36 @@ if (!categories.includes(filter.category)) filter.category = ''
 if (!platforms.includes(filter.platform)) filter.platform = ''
 let compact = get('compact', false) === true
 let resume = null
+let readingSpot = get('readingSpot', null),
+  unreadPinned = new Set(),
+  folded = new Set()
+function savePlace() {
+  if (!feed || busy || focusId || $('#homePage').hidden || modal.open || scrollY < 480 || activeTab !== '全部')
+    return
+  const el = [...document.querySelectorAll('#list article:not([hidden])')].find(
+    (a) => a.getBoundingClientRect().bottom > 120,
+  )
+  if (el && el.dataset.id !== readingSpot?.id) {
+    readingSpot = { id: el.dataset.id }
+    save('readingSpot', readingSpot)
+  }
+}
+function offerPlace() {
+  const item = feed?.items.find((x) => x.id === readingSpot?.id)
+  const host = $('#resumeRow')
+  host.hidden =
+    !item ||
+    !!focusId ||
+    activeTab !== '全部' ||
+    !filteredStories().some((x) => item?.id === x.id) ||
+    $('#unread').checked
+  if (!host.hidden)
+    host.innerHTML = `<button data-act="resumeSpot">上次看到　<strong>${esc(item.title)}</strong></button><button data-act="noSpot" aria-label="关闭续读提示">×</button>`
+}
+window.addEventListener('pagehide', savePlace)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) savePlace()
+})
 
 let checkedRows = [],
   lastError = '',
@@ -206,7 +237,7 @@ function dailyReport() {
   openSheet(
     'daily',
     '纯稚小报',
-    `<div class="issue"><div class="issueTabs">${opts}</div>${calendar}${lead}${picks}${extra}<div id="issuePending">${studio.reportDelay()}</div>${more}${note}${reminder}${actions}</div>`,
+    `<div class="issue"><div class="issueTabs">${opts}</div>${calendar}${lead}${picks}${extra}<div id="issuePending">${studio.reportDelay()}</div>${more}${note}<button class="sceneAll" data-discover="issues">按月份找往期小报 →</button>${reminder}${actions}</div>`,
   )
 }
 function countStatus() {
@@ -247,16 +278,49 @@ function myLibrary() {
     'mine',
     '我的阅读记录',
     `<div class="reportSummary"><b>收藏 ${savedCount} 篇，读过 ${readCount} 篇</b><p>点开过 ${clicked.length} 条原帖。只记在这台设备上，打开链接不代表已经看完。</p></div>
- <div class="chips"><button class="line" data-act="saved">我的收藏</button><button class="line" data-act="catch">从上次接着看</button><button class="line" data-act="markAll">这页都看过了</button></div>
+ <div class="chips"><button class="line" data-act="saved">我的收藏</button><button class="line" data-discover="moments">名场面和进度</button><button class="line" data-act="exportSaved">导出收藏片单</button><button class="line" data-act="catch">从上次接着看</button><button class="line" data-act="markAll">这页都看过了</button></div>
  <h3>阅读偏好</h3><div class="chips"><button class="choice" data-act="theme" aria-pressed="${document.documentElement.dataset.theme === 'night'}">夜间阅读</button><button class="choice" data-act="size" aria-pressed="${document.documentElement.dataset.size === 'large'}">大号字体</button></div>
  ${recents.length ? '<h3>最近点开的原帖</h3>' + rows(recents) : ''}
  <h3>换设备时带走收藏、关注和已读</h3>
- <p class="fine">备份包含收藏、已读、蹲的活动与补片，还有追更的作者和栏目。导入时合并当前清单。文件只在本机读取。</p><div class="chips reportsActions"><button class="line" data-act="backup">导出备份</button><button class="line" data-act="import">导入备份</button><input hidden type="file" id="restore" accept="application/json,.json"></div>
- <h3>关于春至</h3><p class="fine">由纯稚粉丝整理。文章归原作者所有，喜欢记得去原帖告诉对方。问题和勘误可以通过 <a class="prompt" href="https://github.com/ppdbxdawj/chunzhi/issues">GitHub 反馈</a>。</p>`,
+ <p class="fine">备份包含收藏、已读、名场面补片进度、蹲的活动与补片，还有追更的作者和栏目。导入时合并当前清单。文件只在本机读取。</p><div class="chips reportsActions"><button class="line" data-act="backup">导出备份</button><button class="line" data-act="import">导入备份</button><input hidden type="file" id="restore" accept="application/json,.json"></div>
+ <h3>关于春至</h3><p class="fine">由纯稚粉丝整理。文章归原作者所有，喜欢记得去原帖告诉对方。问题和勘误可以通过 <a class="prompt" href="about.html#feedback">站内指引反馈</a>。</p>`,
   )
+}
+function exportSaved() {
+  const active = feed.items.filter((t) => saved.includes(t.id))
+  const scenes = discovery.progress().saved
+  if (!active.length && !scenes.length) {
+    tip('先收藏一个话题或名场面，再来导出吧。')
+    return
+  }
+  const entries = active.map(
+    (t) =>
+      '## [' +
+      t.title +
+      '](' +
+      linkFor(t) +
+      ')\n\n' +
+      t.note +
+      '\n\n' +
+      t.links.map((l) => '- [' + l.label + '](' + l.url + ') · ' + l.at.slice(0, 10)).join('\n'),
+  )
+  if (scenes.length)
+    entries.push('## 名场面\n\n' + scenes.map((id) => '- ' + home + '?moment=' + id).join('\n'))
+  const file = URL.createObjectURL(
+    new Blob(['# 春至 · 我的收藏\n\n' + entries.join('\n\n') + '\n'], { type: 'text/markdown;charset=utf-8' }),
+  )
+  const a = document.createElement('a')
+  a.download = '春至-收藏片单-' + day() + '.md'
+  a.href = file
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(file), 4000)
 }
 function saveFile() {
   const data = backup(saved, read)
+  const scenes = discovery.progress()
+  if (scenes.saved.length || scenes.steps.length) data.scenes = scenes
   const authors = getAuthors()
   if (Object.keys(authors).length) data.authors = authors
   const watch = studio.exportData()
@@ -283,6 +347,7 @@ function refreshSheet() {
   if (!modal.open) return
   const y = modal.scrollTop
   if (mode === 'daily') dailyReport()
+  if (['hot', 'issues', 'moments', 'scene'].includes(mode)) discovery.update()
   if (mode === 'coverage') coverage()
   if (mode === 'mine') myLibrary()
   if (mode === 'catch') catchUp()
@@ -291,11 +356,14 @@ function refreshSheet() {
   modal.scrollTop = y
 }
 
+let pendingQuery = params.get('q')?.slice(0, 150)
 let pendingBook = new URL(location.href).searchParams.get('book')
 function shelfBooks() {
   $('#shelves').innerHTML = collections
     .map((b, i) => {
       const n = bookItems(b).length
+      if (b.slug === 'scenes')
+        return `<button data-discover="moments"><svg aria-hidden="true"><use href="stickers.svg#${b.icon}"/></svg><span>名场面</span><small>按顺序补</small>${icon('arrow')}</button>`
       return n
         ? `<button data-act="shelf" data-book="${i}"><svg aria-hidden="true"><use href="stickers.svg#${b.icon}"/></svg><span>${b.name}</span><small>${n} 篇</small>${icon('arrow')}</button>`
         : ''
@@ -361,7 +429,7 @@ function detail(t) {
   openSheet(
     'detail',
     '原帖和相关话题',
-    `${rc ? '<button class="prompt back" data-act="return">‹ 返回' + esc(rc.title) + '</button>' : ''}<div class="matches">${card(t, 0, true)}</div><button class="prompt originLine" data-act="sources" data-row="${t.id}">查一查这 ${t.links.length} 条原帖的时间 ${icon('arrow')}</button>${studio.topics(t.id)}<section class="findmore"><h3>去小红书接着找</h3>
+    `${rc ? '<button class="prompt back" data-act="return">‹ 返回' + esc(rc.title) + '</button>' : ''}<div class="matches">${card(t, 0, true)}</div><button class="prompt originLine" data-act="sources" data-row="${t.id}">查一查这 ${t.links.length} 条原帖的时间 ${icon('arrow')}</button>${discovery.related(t.id)}${studio.topics(t.id)}<a class="sceneReport" href="about.html?topic=${t.id}&kind=story">链接失效、纠错或申请撤下 →</a><section class="findmore"><h3>去小红书接着找</h3>
   <p>${esc(k)}</p><div class="chips"><button class="line" data-act="words" data-row="${t.id}">${icon('copy')} 复制关键词</button><a class="line" target="_blank" rel="noreferrer" href="https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(k)}">搜相关笔记 ${icon('up')}</a></div></section>${more}`,
   )
 }
@@ -394,7 +462,14 @@ modal.addEventListener('close', () => {
   releasePoster()
   mode = ''
   const currentArgs = new URLSearchParams(location.search)
-  if (currentArgs.has('book') || currentArgs.has('report')) history.replaceState(null, '', location.pathname)
+  if (
+    currentArgs.has('book') ||
+    currentArgs.has('report') ||
+    currentArgs.has('discover') ||
+    currentArgs.has('moment') ||
+    currentArgs.has('q')
+  )
+    history.replaceState(null, '', location.pathname)
   if (deferred) refreshIfDue()
   resume = null
   toast.textContent = ''
@@ -431,6 +506,8 @@ function card(t, n, expanded = false) {
   <div class="attrs"><button data-act="read" aria-pressed="${done}">${icon('check')}${done ? '已看' : '看过了'}</button><button class="icon" data-act="share" aria-label="分享话题">${icon('share')}</button></div></div>${expanded || focusId === t.id ? `<div class="storyShare"><button class="prompt" data-act="poster">${icon('share')} 存图分享</button><button class="prompt" data-act="copyLink">${icon('copy')} 复制链接</button></div>` : ''}</article>`
 }
 function reset() {
+  unreadPinned.clear()
+  folded.clear()
   filter = { category: '', platform: '' }
   save('filter', filter)
   $('#unread').checked = false
@@ -453,6 +530,7 @@ function render() {
   $('.compact').setAttribute('aria-label', $('.compact').title)
   $('.compact span').textContent = $('.compact').title
   $('.compact').hidden = !!focusId
+  offerPlace()
   const filtered = !!filterLabel(filter)
   $('.quick').hidden = !!focusId
   const pairBtn = $('[data-act="pair"]'),
@@ -472,7 +550,7 @@ function render() {
     ? feed.items.filter((t) => t.id === focusId)
     : filteredStories()
         .filter((t) => (activeTab === '精选' ? t.pick : activeTab === '收藏' ? saved.includes(t.id) : true))
-        .filter((t) => !$('#unread').checked || !(read[t.id] >= t.rev))
+        .filter((t) => !$('#unread').checked || unreadPinned.has(t.id) || !(read[t.id] >= t.rev))
   for (const b of document.querySelectorAll('.tabbar button')) {
     const on = b.dataset.tab === activeTab && !focusId
     b.innerHTML = b.dataset.tab + (on ? ' <small>' + list.length + '</small>' : '')
@@ -507,8 +585,8 @@ function render() {
           const divider =
             focusId || i === 0 || latest(list[i - 1]).startsWith(d)
               ? ''
-              : `<div class="divider">${label}<span></span></div>`
-          return divider + card(t, i)
+              : `<div class="divider dayBreak"><button data-fold-date="${d}" aria-expanded="${!folded.has(d)}">${label}　${folded.has(d) ? '展开 ＋' : '收起 －'}</button><span></span><button data-issue-date="${d}" data-edition="day">看日报 →</button></div>`
+          return divider + (!focusId && folded.has(d) && !latest(list[0]).startsWith(d) ? '' : card(t, i))
         })
         .join('') +
       (!compact && size < list.length
@@ -537,8 +615,6 @@ const rows = (ts) =>
     .join('')
 function sidebar() {
   const { stamp, all, top } = today()
-  const edition = makeBrief(feed, {}, 'day', stamp)
-  $('#briefTease').textContent = edition.picks[0]?.title || (all.length ? '看看今天的选手动态' : '翻翻最近一期')
   const update = feed.checked,
     d = new Date(update)
   shelfBooks()
@@ -557,6 +633,19 @@ function sidebar() {
   countStatus()
   notice()
 }
+function recentSearch() {
+  const a = get('queries', [])
+  return Array.isArray(a)
+    ? a
+        .filter((q) => typeof q === 'string' && q.length > 0 && q.length < 55 && !/https?:|[?&#=]/i.test(q))
+        .slice(0, 6)
+    : []
+}
+function rememberSearch(q) {
+  if (!q || q.length >= 55 || /https?:|[?&#=]/i.test(q)) return
+  save('queries', [q, ...recentSearch().filter((s) => s !== q)].slice(0, 6))
+}
+let byRelevance = false
 function search(q) {
   searchSize = 8
   question = q || ''
@@ -565,6 +654,13 @@ function search(q) {
     '搜话题、赛程和补片',
     `<div class="fine">记得一个梗也行。试试「彩排站位」，或者直接贴抖音作品的长链接。</div>
     <form class="search"><input maxlength="400" aria-label="搜索话题" placeholder="试试「公主抱」或粘贴作品链接" type="search" value="${esc(question)}"><button class="primary" aria-label="查找">${icon('search')}</button></form>
+    <div class="recentSearch">${
+      recentSearch().length
+        ? `<div>最近搜过 <button data-act="forgetSearch">清空记录</button></div><div class="chips">${recentSearch()
+            .map((q) => `<button class="choice" data-q="${esc(q)}">${esc(q)}</button>`)
+            .join('')}</div>`
+        : ''
+    }</div>
     <div class="chips">${['今天有新糖吗', '本周双人剪辑', '一题多帖', '豆瓣补课', '彩排站位', '兔子和刺猬', '打分', '喊庆波'].map((x) => `<button class="choice" data-q="${x}">${x}</button>`).join('')}</div>
     <div class="matches" aria-live="polite"></div>`,
   )
@@ -578,11 +674,21 @@ function results() {
   } catch {
     a = { items: [], label: '这个日期在日历上找不到，换一天试试吧。' }
   }
+  const clean = question.replace(/\s/g, '').toLowerCase()
+  const rank = (t) =>
+    [t.title, t.note, ...t.links.map((l) => l.label)].reduce(
+      (n, v, i) => n + (v.toLowerCase().replace(/\s/g, '').includes(clean) ? [10, 4][i] || 1 : 0),
+      0,
+    )
+  if (byRelevance) a.items.sort((l, r) => rank(r) - rank(l))
+  const searchTools = `<div class="searchTools">${a.items.length > 1 ? `<button data-act="sortSearch">${byRelevance ? '按相关度 ↓' : '按时间 ↓'}</button>` : ''}${question && !/https?:|[?&#=]/i.test(question) && question.length <= 55 ? '<button data-act="shareSearch">复制搜索链接</button>' : ''}</div>`
   const hint = a.alternatives?.length ? `<h3>双人剪辑</h3>${rows(a.alternatives)}` : ''
   const limited = platforms.find(
     (p) => question.includes(p) && ['暂时受限', '未完成'].includes(feed.sources[p]),
   )
   $('.matches').innerHTML =
+    searchTools +
+    discovery.matches(question) +
     studio.search(question) +
     `<p class="subtitle">${esc(a.label)}</p>${limited ? `<p class="fine">这次没能查全${limited}，这里只列已经收录的原帖。</p>` : ''}${hint}${a.items
       .slice(0, searchSize)
@@ -592,6 +698,8 @@ function results() {
       )}${a.items.length > searchSize ? '<button class="line more" data-act="searchMore">再看 ' + Math.min(10, a.items.length - searchSize) + ' 条</button>' : ''}`
 }
 function applyFilter() {
+  unreadPinned.clear()
+  folded.clear()
   filter = { ...draft }
   save('filter', filteredStories().length ? filter : { category: '', platform: '' })
   if (modal.open) modal.close()
@@ -636,7 +744,7 @@ function agent(kind = 'now') {
   ${feed && !filteredStories().length ? '<p class="blurb">这个组合目前没有内容。想收到其他来源的更新，可以先清除列表筛选。</p>' : ''}
   <textarea readonly rows="5" aria-label="Agent 指令">${esc(instruction(kind))}</textarea>
   <div class="controls"><button class="primary" data-act="copyPrompt">${icon('copy')} 复制给助手</button><button class="line" data-act="copyRSS">复制全站 RSS</button></div>
-  <div class="controls"><a href="agent/" class="prompt">更多订阅方式 ${icon('up')}</a><a class="prompt" href="feed.json">打开 JSON ${icon('up')}</a></div>`,
+  <div class="controls"><a href="agent/#rss-list" class="prompt">日、周、月报 RSS ${icon('up')}</a><a href="agent/" class="prompt">更多订阅方式 ${icon('up')}</a><a class="prompt" href="feed.json">打开 JSON ${icon('up')}</a></div>`,
   )
 }
 async function copy(s) {
@@ -678,6 +786,12 @@ function show() {
   sidebar()
   render()
   studio.onFeed()
+  discovery.update()
+  if (pendingQuery && !modal.open && !focusId) {
+    const q = pendingQuery
+    pendingQuery = ''
+    search(q)
+  }
   const anchor = current && document.querySelector('#list article[data-id="' + current.dataset.id + '"]')
   if (anchor && scrollY > 400) scrollBy(0, anchor.getBoundingClientRect().top - y)
   if (pendingBook && !focusId && !modal.open) {
@@ -695,6 +809,7 @@ async function load(manual = false) {
   busy = true
   lastAttempt = Date.now()
   logChecks()
+  discovery.load()
   try {
     const r = await fetch('./feed.json', { cache: 'no-store', signal: AbortSignal.timeout?.(14000) })
     if (!r.ok) throw Error(r.status)
@@ -797,6 +912,7 @@ panel.addEventListener('change', async (e) => {
       syncReading()
       const data = mergeBackup(feed, raw, saved, read)
       const restored = JSON.parse(raw)
+      if (restored.scenes) discovery.restore(restored.scenes)
       const missed = mergeAuthors(restored.authors) + (studio.restore(restored.watch || {}) || 0)
       saved = data.saved
       read = data.read
@@ -812,6 +928,8 @@ panel.addEventListener('change', async (e) => {
 })
 
 $('#unread').addEventListener('change', () => {
+  unreadPinned.clear()
+  folded.clear()
   unfocus()
   render()
 })
@@ -819,12 +937,24 @@ panel.addEventListener('submit', (e) => {
   e.preventDefault()
   searchSize = 8
   question = $('.search input').value.trim()
+  rememberSearch(question)
   $('.search input').blur()
   results()
 })
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button,a[data-open]')
   if (!b || (b.closest('#studio') && !b.dataset.act)) return
+  if (discovery.actions(b.dataset, b)) return
+  if (b.dataset.foldDate) {
+    const d = b.dataset.foldDate
+    const y = b.getBoundingClientRect().top
+    if (folded.has(d)) folded.delete(d)
+    else folded.add(d)
+    render()
+    const repl = $('[data-fold-date="' + d + '"]')
+    if (repl) window.scrollBy(0, repl.getBoundingClientRect().top - y)
+    return
+  }
   const { tab, act, field, option, preset, q, row, open } = b.dataset
   if (open) {
     syncReading()
@@ -838,6 +968,8 @@ document.addEventListener('click', async (e) => {
     return
   }
   if (tab) {
+    unreadPinned.clear()
+    folded.clear()
     activeTab = tab
     unfocus()
     size = 12
@@ -855,6 +987,7 @@ document.addEventListener('click', async (e) => {
     return
   }
   if (q) {
+    rememberSearch(q)
     search(q)
     return
   }
@@ -930,6 +1063,28 @@ document.addEventListener('click', async (e) => {
         }
       }
       break
+    case 'noSpot':
+      readingSpot = null
+      save('readingSpot', null)
+      offerPlace()
+      break
+    case 'resumeSpot': {
+      const i = filteredStories().findIndex((t) => t.id === readingSpot?.id)
+      if (i < 0) {
+        tip('这条内容已不在当前列表。')
+        break
+      }
+      size = Math.max(size, i + 8)
+      folded.clear()
+      render()
+      const node = $('#list article[data-id="' + readingSpot.id + '"]')
+      node?.scrollIntoView({ block: 'center' })
+      node?.querySelector('.story')?.focus({ preventScroll: true })
+      break
+    }
+    case 'exportSaved':
+      exportSaved()
+      break
     case 'mine':
       myLibrary()
       break
@@ -975,6 +1130,7 @@ document.addEventListener('click', async (e) => {
       syncReading()
       for (const [key, rev] of confirmItems) read[key] = Math.max(read[key] || 0, rev)
       confirmItems = []
+      unreadPinned.clear()
       save('read', read)
       sidebar()
       render()
@@ -1015,6 +1171,18 @@ document.addEventListener('click', async (e) => {
     case 'showHistory':
       showHistory = !showHistory
       refreshSheet()
+      break
+    case 'sortSearch':
+      byRelevance = !byRelevance
+      results()
+      break
+    case 'shareSearch':
+      copy(home + '?q=' + encodeURIComponent(question))
+      break
+    case 'forgetSearch':
+      save('queries', [])
+      $('.recentSearch').replaceChildren()
+      tip('已清空最近搜索')
       break
     case 'searchMore': {
       const top = modal.scrollTop
@@ -1069,6 +1237,7 @@ document.addEventListener('click', async (e) => {
           $('.search input').value = question
           results()
         }
+        if (back.mode === 'hot') discovery.update()
         if (back.mode === 'book') book(collections.findIndex((c) => c.name === back.title))
         if (back.mode === 'today')
           panel.innerHTML =
@@ -1164,10 +1333,15 @@ document.addEventListener('click', async (e) => {
         save('saved', saved)
         tip(saved.includes(id) ? (local ? '已收藏在本机' : '仅本次收藏') : '已取消收藏')
       } else {
-        if (read[id] >= t.rev) delete read[id]
-        else read[id] = t.rev
+        if (read[id] >= t.rev) {
+          delete read[id]
+          unreadPinned.delete(id)
+        } else {
+          read[id] = t.rev
+          if ($('#unread').checked) unreadPinned.add(id)
+        }
         save('read', read)
-        tip(read[id] ? '已标为看过' : '已恢复未读')
+        tip(read[id] ? ($('#unread').checked ? '已读，留在这页方便回看' : '已标为看过') : '已恢复未读')
       }
       render()
       if (act === 'read') sidebar()
@@ -1211,6 +1385,8 @@ window.addEventListener(
 )
 const studio = startStudio({
   onChannels() {
+    discovery.update()
+    if (mode === 'ask' && question) results()
     if (mode === 'daily' && modal.open && feed && !panel.querySelector('input:focus')) {
       const open = [...panel.querySelectorAll('details')].map((d) => d.open)
       const y = modal.scrollTop
@@ -1228,6 +1404,29 @@ const studio = startStudio({
   resetHome: () => {
     focusId = null
     render()
+  },
+})
+const discovery = discover({
+  getFeed: () => feed,
+  docs: () => studio.documents(),
+  get,
+  save,
+  esc,
+  tip,
+  copy,
+  openSheet,
+  mode: () => mode,
+  reportDelay: () => studio.reportDelay(),
+  openDate: (p, d) => {
+    period = p
+    date = d
+    dailyReport()
+  },
+  search,
+  read: () => read,
+  localOK: () => local,
+  refreshSearch: () => {
+    if (mode === 'ask' && question) results()
   },
 })
 load()

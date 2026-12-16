@@ -1,0 +1,378 @@
+import { home, source, day } from './core.js'
+import {
+  assertScenes,
+  sceneIndex,
+  recentPicks,
+  periods,
+  findScenes,
+  orderSteps,
+  stepKey,
+  cleanProgress,
+} from './discovery.js'
+import { openedKey } from './reader.js'
+
+export function discover({
+  getFeed,
+  docs,
+  get,
+  save,
+  esc,
+  tip,
+  copy,
+  openSheet,
+  mode,
+  reportDelay,
+  openDate,
+  search,
+  read,
+  localOK,
+  refreshSearch,
+}) {
+  const $ = (s) => document.querySelector(s),
+    sheet = $('#sheet')
+  const start = new URL(location.href).searchParams
+  let pending = start.has('moment') ? 'scene' : start.get('discover')
+  let category = '',
+    favorite = false,
+    selected = '',
+    ordering = 'story',
+    hours = start.get('hours') === '168' ? 168 : 48
+  let catalog,
+    loading = false,
+    failed = false,
+    table = [],
+    backY = 0,
+    back = 'moments',
+    query = '',
+    lastTry = 0
+  const initial = cleanProgress(get('scenes', {}))
+  let progress = initial
+  const sync = () => {
+    if (localOK()) progress = cleanProgress(get('scenes', progress))
+  }
+  const placed = (k) => progress.saved.includes(k)
+  const readStep = (t) => progress.steps.includes(stepKey(t))
+  const keep = () => {
+    save('scenes', progress)
+    if (!localOK()) tip('浏览器没有开放存储，这次关闭后就会清空。')
+  }
+  function restore(x) {
+    sync()
+    const next = cleanProgress(x)
+    progress = cleanProgress({
+      saved: progress.saved.concat(next.saved),
+      steps: progress.steps.concat(next.steps),
+    })
+    keep()
+  }
+  const compact = (date) => (date?.length === 10 ? date.slice(5).replace('-', '.') : date || '')
+  const chosen = () => table.find((m) => m.id === selected)
+  const href = (url, title) =>
+    `<a class="sceneOut" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)} ↗</a>`
+  const link = (l) =>
+    `<a class="sceneOut" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" ${source(l.url) ? `data-open="link" data-key="${esc(openedKey(l))}"` : ''}>${esc(l.label)} ↗</a>`
+  const select = (yes) => `aria-pressed="${!!yes}"`
+  const hdr = (s) => `<h3 class="sceneH">${s}</h3>`
+  const scope = (k) =>
+    `<nav class="sceneTabs" aria-label="发现"><button data-discover="hot" ${select(k === 'hot')}>最近值得看</button><button data-discover="moments" ${select(k === 'moments')}>名场面</button><button data-discover="issues" ${select(k === 'issues')}>往期小报</button></nav>`
+  const view = (k, title, html) =>
+    openSheet(k, title, `<div class="discovery">${k === 'scene' ? '' : scope(k)}${html}</div>`)
+  const notice = () =>
+    failed
+      ? `<p class="sceneMsg">${catalog ? '专题暂时没能刷新，保留上次的目录。' : '这次没能打开专题目录。'} <button data-scenes-retry>重新加载</button></p>`
+      : !catalog
+        ? '<p class="sceneMsg" role="status">正在找原片和讨论…</p>'
+        : reportDelay()
+          ? `<p class="sceneMsg">${esc(reportDelay())}</p>`
+          : ''
+  const progressText = (m) => {
+    const n = m.steps.filter(readStep).length
+    return n ? (n === m.steps.length ? '都补完了' : `已看 ${n} / ${m.steps.length}`) : m.steps.length + ' 段'
+  }
+  const jump = (m) =>
+    `<button class="sceneJump" data-moment="${m.id}"><span>${esc(m.name)}</span><small>${progressText(m)} ›</small></button>`
+  function list() {
+    const groups = [...new Set(table.map((m) => m.group))]
+    const filtered = table.filter((m) => (favorite ? placed(m.id) : !category || m.group === category))
+    const nav = `<div class="sceneFilters"><button data-scene-group="" ${select(!category && !favorite)}>全部</button>${groups.map((x) => `<button data-scene-group="${esc(x)}" ${select(x === category && !favorite)}>${esc(x)}</button>`).join('')}<button data-scene-saved ${select(favorite)}>我收藏的</button></div>`
+    const cols = filtered
+      .map((m, i) => {
+        const first = m.steps[0],
+          count = m.steps.filter(readStep).length
+        return `<button data-moment="${m.id}" class="sceneCard"><small>${String(i + 1).padStart(2, '0')}　${esc(m.group)}${placed(m.id) ? '　★' : ''}</small><strong>${esc(m.name)}</strong><span>${esc(m.hook)}</span><em>从${esc(first.type)}看起 · ${progressText(m)} <b>↗</b></em>${count ? `<meter min="0" max="${m.steps.length}" value="${count}" aria-label="已补完">${count}</meter>` : ''}</button>`
+      })
+      .join('')
+    view(
+      'moments',
+      '名场面',
+      notice() +
+        nav +
+        (cols
+          ? `<div class="sceneGrid">${cols}</div><button class="sceneAll" data-act="shelf" data-book="2">只找一段？翻名场面单篇选集 →</button>`
+          : favorite
+            ? '<p class="sceneMsg">打开一个名场面，点「收藏这一组」，下次就能在这里接着看。</p>'
+            : !notice()
+              ? '<p class="sceneMsg">还没有这一类内容。</p>'
+              : ''),
+    )
+  }
+  function story() {
+    const m = chosen()
+    const n = `<button class="returnTo" data-scene-return>‹ ${back === 'hot' ? '最近值得看' : back === 'ask' ? '回到搜索' : '全部名场面'}</button>`
+    if (!m)
+      return view(
+        'scene',
+        '名场面',
+        n + (notice() || '<p class="sceneMsg">这组内容已撤下或链接有误。可以回目录看其他名场面。</p>'),
+      )
+    const sorted = orderSteps(m, ordering),
+      next = sorted.find((t) => !readStep(t))
+    let others = table.filter((t) => t !== m && t.group === m.group)
+    const nest = sorted
+      .map((s, i) => {
+        const done = readStep(s)
+        const dest = s.kind === 'story' ? '看话题' : s.kind === 'archive' ? '补片页' : '日历详情'
+        return `<li class="${done ? 'sceneDone' : ''}" data-node="${s.kind}-${s.id}"><div class="sceneNum">${String(i + 1).padStart(2, '0')}</div><div class="sceneStep"><div class="sceneType">${esc(s.type)} · ${esc(s.at || '日期待补')} <a href="${esc(s.locator)}" target="_blank" rel="noopener">${dest} ↗</a></div><h4>${esc(s.title)}</h4><p>${esc(s.why)}</p><div class="sceneRefs">${s.refs.map(link).join('')}</div><button class="sceneCheck" data-scene-step="${stepKey(s)}" ${select(done)}>${done ? '✓ 已看完' : '○ 记为看完'}</button></div></li>`
+      })
+      .join('')
+    view(
+      'scene',
+      m.name,
+      n +
+        notice() +
+        `<p class="sceneLede">${esc(m.description)}</p>
+ <div class="sceneTools"><button data-scene-save ${select(placed(m.id))}>${placed(m.id) ? '★ 已收藏' : '☆ 收藏这一组'}</button><button data-scene-copy>复制链接</button><button data-scene-text>复制片单</button></div>
+ <div class="sceneProgress">${progressText(m)} · ${next ? '<button data-scene-skip>从没看过的接着补 ↓</button>' : '<button data-scene-reset>再看一次</button>'}</div>
+ <div class="sceneFilters"><button data-flow="earliest" ${select(ordering === 'earliest')}>最早在前</button><button data-flow="latest" ${select(ordering === 'latest')}>最近在前</button><button data-flow="story" ${select(ordering === 'story')}>推荐顺序</button></div>
+ <p class="sceneFoot">日期取自对应帖子或资料，旧片重剪看的是发帖日期。点击原帖后回来，自己勾选看到哪儿了。</p><ol class="momentPath">${nest}</ol>${others.length ? hdr('接着补') + others.map(jump).join('') : ''}
+ <button class="returnTo" data-discover="moments">回到名场面目录 →</button>`,
+    )
+  }
+  function hot() {
+    const f = getFeed()
+    const picks = recentPicks(f, hours)
+    const newCount = picks.filter((t) => read()[t.id] === undefined || read()[t.id] < t.rev).length
+    const tabs = `<div class="sceneFilters"><button data-range="48" ${select(hours === 48)}>近 48 小时</button><button data-range="168" ${select(hours === 168)}>近 7 天</button><button data-hot-share>复制清单</button></div>`
+    const head = `<p class="sceneMsg">${picks.length ? '挑了 ' + picks.length + ' 个双人话题，' + (newCount ? '还有 ' + newCount + ' 个没标看过。' : '这几篇你都看过了。') : '这个时段还没收进双人话题。'} <button data-show-rule>怎么选的？</button></p>`
+    const rows = picks
+      .map((t, i) => {
+        const related = table.find((m) => m.steps.some((s) => s.kind === 'story' && s.id === t.id))
+        const kind = t.links.length > 1 ? t.links.length + ' 条原帖' : t.selected ? '编辑推荐' : t.platforms[0]
+        return `<li class="hotRow"><span class="sceneNum">${String(i + 1).padStart(2, '0')}</span><div class="sceneStep"><div class="sceneType">${esc(t.tag)} · ${esc(kind)}${read()[t.id] >= t.rev ? ' · 已看' : ''}<time>${compact(t.day)} ${t.at.slice(11, 16)}</time></div><button class="hotTitle" data-act="detail" data-row="${t.id}">${esc(t.text)} ›</button><div class="sceneRefs">${t.links.map(link).join('')}</div>${related ? `<button class="hotMore" data-moment="${related.id}">顺着看　${esc(related.name)} →</button>` : ''}</div></li>`
+      })
+      .join('')
+    const restricted = Object.keys(f.sources).filter((k) => ['暂时受限', '未完成'].includes(f.sources[k]))
+    view(
+      'hot',
+      '最近值得看',
+      tabs +
+        head +
+        `<div hidden id="hotRule" class="sceneMsg">只选站内收录的双人内容。按原帖时间排，越新越靠前，编辑精选和有多个视角的适当提前。每个话题只出现一次，最多十条。剪辑的发布时间和互动发生的日期可能不同，这里不统计全网播放量。</div>` +
+        (rows
+          ? `<ol class="momentPath">${rows}</ol>`
+          : `<button class="sceneJump" data-discover="moments">从名场面开始补 ›</button>${hours === 48 ? '<button class="sceneJump" data-range="168">把时间放宽到一周 ›</button>' : ''}`) +
+        `<p class="sceneFoot">北京时间，原帖核对到 ${esc(f.checked.slice(0, 16).replace('T', ' '))}。${restricted.length ? esc(restricted.join('、')) + '这轮没查全。' : ''}</p>`,
+    )
+  }
+  let month = ''
+  function issues() {
+    const days = periods(getFeed(), docs())
+    const months = [...new Set(days.map((x) => x.date.slice(0, 7)))]
+    if (!months.includes(month)) month = months[0]
+    const nav = months
+      .map(
+        (x) =>
+          `<button data-issue-month="${x}" ${select(x === month)}>${Number(x.slice(5))} 月${x.slice(0, 4) !== day().slice(0, 4) ? ' · ' + x.slice(0, 4) : ''}</button>`,
+      )
+      .join('')
+    const within = days.filter((x) => x.date.startsWith(month))
+    const weeks = new Set()
+    const rows = within
+      .map((d) => {
+        const date = new Date(d.date + 'T00:00:00Z'),
+          n = date.getUTCDay()
+        date.setUTCDate(date.getUTCDate() - ((n + 6) % 7))
+        const mon = date.toISOString().slice(0, 10)
+        const week = weeks.has(mon)
+          ? ''
+          : `<button class="sceneWeek" data-issue-date="${mon}" data-edition="week">${compact(mon)} 这周　看周报 →</button>`
+        weeks.add(mon)
+        return (
+          week +
+          `<button class="sceneIssue" data-issue-date="${d.date}" data-edition="day"><b>${compact(d.date)}　周${'日一二三四五六'[n]}</b><span>${d.pairs ? '双人话题 ' + d.pairs + ' 个' : d.topics ? '选手动态' : '图册和活动'}${d.extras && (d.pairs || d.topics) ? ' · 有补片或日程' : ''}　›</span></button>`
+        )
+      })
+      .join('')
+    view(
+      'issues',
+      '往期小报',
+      `<div class="sceneFilters">${nav}</div>${month ? `<button class="monthLead" data-issue-date="${month}-01" data-edition="month">${month.slice(0, 4)} 年 ${Number(month.slice(5))} 月　翻月报 →</button>` : ''}${rows || '<p>暂时还没有往期小报。</p>'}<p class="sceneFoot">只列出有原帖或公开资料的日子，按北京时间排。周报从周一开始。</p>`,
+    )
+  }
+  function draw(keepY = false) {
+    const y = sheet.scrollTop
+    if (!getFeed()) return
+    const active = mode()
+    if (active === 'hot') hot()
+    if (active === 'moments') list()
+    if (active === 'scene') story()
+    if (active === 'issues') issues()
+    if (keepY) sheet.scrollTop = y
+  }
+  function update() {
+    const f = getFeed()
+    if (!f) return
+    if (catalog) table = sceneIndex(catalog, f, docs())
+    const t = recentPicks(f)[0]
+    $('#hotTease').textContent = t?.title || '翻翻之前的名场面'
+    if (pending && !sheet.open) {
+      const page = pending
+      pending = null
+      if (page === 'scene') {
+        selected = start.get('moment')
+        story()
+      } else if (page === 'moments') list()
+      else if (page === 'hot') hot()
+      else if (page === 'issues') issues()
+    } else if (sheet.open) draw(true)
+  }
+  async function load(force = false) {
+    if (loading || (!force && Date.now() - lastTry < 300000)) return
+    lastTry = Date.now()
+    loading = true
+    failed = false
+    try {
+      const r = await fetch('./moments.json', { cache: 'no-store', signal: AbortSignal.timeout?.(12000) })
+      if (!r.ok) throw Error()
+      const doc = assertScenes(await r.json())
+      catalog = doc
+      save('sceneCatalog', doc)
+    } catch {
+      failed = true
+      if (!catalog)
+        try {
+          catalog = assertScenes(get('sceneCatalog', null))
+        } catch {}
+    } finally {
+      loading = false
+      update()
+      refreshSearch()
+    }
+  }
+  function actions(d, b) {
+    if (!getFeed()) return false
+    if ('discover' in d) {
+      if (d.discover === 'hot') hot()
+      if (d.discover === 'moments') {
+        favorite = false
+        category = ''
+        list()
+      }
+      if (d.discover === 'issues') issues()
+    } else if ('sceneGroup' in d) {
+      favorite = false
+      category = d.sceneGroup
+      list()
+    } else if ('sceneSaved' in d) {
+      favorite = !favorite
+      category = ''
+      list()
+    } else if ('range' in d) {
+      hours = +d.range === 168 ? 168 : 48
+      hot()
+    } else if ('issueMonth' in d) {
+      month = d.issueMonth
+      issues()
+    } else if ('issueDate' in d) {
+      openDate(d.edition, d.issueDate)
+    } else if ('showRule' in d) {
+      $('#hotRule').hidden = !$('#hotRule').hidden
+    } else if ('hotShare' in d) {
+      const picks = recentPicks(getFeed(), hours)
+      copy(
+        [
+          '春至 · ' + (hours === 48 ? '近两天' : '近七天') + '值得看的双人话题',
+          ...picks.map((t, i) => i + 1 + '. ' + t.text + '\n' + t.links[0].url),
+          home + '?discover=hot&hours=' + hours,
+        ].join('\n'),
+      )
+    } else if ('moment' in d) {
+      if (mode() !== 'scene') {
+        back = mode()
+        query = $('.search input')?.value || ''
+        backY = sheet.scrollTop
+      }
+      selected = d.moment
+      ordering = 'story'
+      story()
+    } else if ('sceneReturn' in d) {
+      if (back === 'hot') hot()
+      else if (back === 'ask') search(query)
+      else list()
+      sheet.scrollTop = backY
+    } else if ('scenesRetry' in d) {
+      load(true)
+      draw(true)
+    } else if ('flow' in d) {
+      ordering = d.flow
+      draw(true)
+    } else if (mode() === 'scene' && chosen()) {
+      const m = chosen()
+      sync()
+      if ('sceneSave' in d) {
+        progress.saved = placed(selected)
+          ? progress.saved.filter((x) => x !== selected)
+          : [selected, ...progress.saved]
+        keep()
+        draw(true)
+      } else if ('sceneStep' in d || 'sceneReset' in d) {
+        const key = d.sceneStep,
+          done = progress.steps.includes(key),
+          keys = m.steps.map(stepKey)
+        progress.steps = progress.steps.filter((k) => (key ? k !== key : !keys.includes(k)))
+        if (key && !done) progress.steps.push(key)
+        const top = b.getBoundingClientRect().top
+        keep()
+        draw(true)
+        const el = [...document.querySelectorAll('[data-scene-step]')].find((x) => x.dataset.sceneStep === key)
+        if (el) sheet.scrollTop += el.getBoundingClientRect().top - top
+      } else if ('sceneCopy' in d) copy(m.href)
+      else if ('sceneText' in d)
+        copy(
+          [
+            '春至 · ' + m.name,
+            m.hook,
+            ...orderSteps(m, ordering).map(
+              (s, i) => i + 1 + '. ' + s.why + '\n' + (s.refs[0]?.url || s.locator),
+            ),
+            m.href,
+          ].join('\n'),
+        )
+      else if ('sceneSkip' in d) $('.momentPath li:not(.sceneDone)')?.scrollIntoView({ block: 'center' })
+      else return false
+    } else return false
+    return true
+  }
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'cz1.scenes') {
+      sync()
+      draw(true)
+    }
+  })
+  return {
+    actions,
+    load,
+    update,
+    restore,
+    progress: () => {
+      sync()
+      return progress
+    },
+    matches: (q) => findScenes(table, q).slice(0, 4).map(jump).join(''),
+    related: (id) =>
+      table
+        .filter((m) => m.steps.some((s) => s.kind === 'story' && s.id === id))
+        .map(jump)
+        .join(''),
+  }
+}

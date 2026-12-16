@@ -137,4 +137,19 @@ DESCRIPTION:春至 · 青稚 · 商务\n杂志社已经定了封面时间
  ppdbxdawj.github.io/chunzhi/news/?event=wonder
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=wonder
 END:VEVENT
+BEGIN:VEVENT
+UID:show-cook@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261216T154000Z
+LAST-MODIFIED:20261216T154000Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:两个人一起下厨，预告里先说起了萝卜
+LOCATION:后会友期 · 一起下厨
+DESCRIPTION:春至 · 双人 · 活动\n芒果 TV 把「青稚白小纯共
+ 同下厨」排在 12 月 17 日。想先补萝卜那个梗，点下面的
+ 预告报道。播出时间和正片以节目页为准。\nhttps://ppdbxda
+ wj.github.io/chunzhi/news/?event=show-cook
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=show-cook
+END:VEVENT
 END:VCALENDAR

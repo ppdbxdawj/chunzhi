@@ -8,6 +8,11 @@
 
 ## 先选你想看的
 
+- 只有半分钟？打开[最近值得看](https://ppdbxdawj.github.io/chunzhi/news/?discover=hot)。只看近 48 小时的双人话题，最长可以放宽到一周。一条帖子会按发帖时间归档，旧片重剪不能说明当事人又碰了面。按时间新旧、编辑推荐、同题多帖来排序。这里没有统计平台播放量。
+- [名场面](https://ppdbxdawj.github.io/chunzhi/news/?discover=moments)把一个梗需要的节目原片、剪辑、采访和讨论串在一起。比如[小白为什么是兔子](https://ppdbxdawj.github.io/chunzhi/news/?moment=little-white)，可以先翻联赛发的两份档案，再去看绘本。点「记为看完」保存进度，复制片单也能发给同好。
+- [回看往期](https://ppdbxdawj.github.io/chunzhi/news/?discover=issues)按月份找日期。想把一天或一周攒起来看，可以在[订阅页](https://ppdbxdawj.github.io/chunzhi/news/agent/#rss-list)选日报、周报、月报。
+- [关于春至](https://ppdbxdawj.github.io/chunzhi/news/about.html)写明了收录范围、来源、隐私和反馈渠道。
+
 - [公开日历](https://ppdbxdawj.github.io/chunzhi/news/?page=cal) 可按人、比赛、活动和商务找日程。单场可以下载，全站日历可以用系统日历订阅。时刻默认北京时间，已确定时间的活动还会显示设备所在时区的时间。只有日期的安排按全天展示。赛果由读者手动展开。
 - [补片](https://ppdbxdawj.github.io/chunzhi/news/?page=archive) 里有节目、图册、两人的时间线、采访、粉丝联创和看赛指南。外部作品在原平台查看，站内壁纸另列。求出处可复制文字，也可去 GitHub 确认发布一个公开 Issue。
 - [我蹲的](https://ppdbxdawj.github.io/chunzhi/news/?page=mine) 按版本提示新进展。可只蹲某一场的首发、赛果、照片或花絮，也可以等双人商务或跨年官宣。浏览器清除数据前，建议在阅读设置里导出备份。仅在本地保存清单不会产生系统通知。
@@ -29,12 +34,27 @@
 
 首页点「双人选集」。想看同一件事的几条原帖，叠加「一题多帖」。两支单人剪辑放在一起不算双人选集。已整理的话题由编辑挑选，新话题根据分类和明确的双人描述初筛，可能漏选。看不同剪辑不等于有多个独立信源。
 
-- 首页「嗑糖速读」可打开[日报](https://ppdbxdawj.github.io/chunzhi/news/?report=day)、[周报](https://ppdbxdawj.github.io/chunzhi/news/?report=week)、[月报](https://ppdbxdawj.github.io/chunzhi/news/?report=month)。分别先讲最多 3、5、7 个双人话题。每条可以直接点原帖，点介绍能看完整上下文。复制摘要可分享给朋友，复制链接会保留刊期。
+- 首页小报栏可打开[日报](https://ppdbxdawj.github.io/chunzhi/news/?report=day)、[周报](https://ppdbxdawj.github.io/chunzhi/news/?report=week)、[月报](https://ppdbxdawj.github.io/chunzhi/news/?report=month)。分别先讲最多 3、5、7 个双人话题。每条可以直接点原帖，点介绍能看完整上下文。复制摘要可分享给朋友，复制链接会保留刊期。
 - 按各条原帖的北京时间归期，周一开始。先筛时间，再按话题合并多条原帖。旧帖补录后会出现在原日期。图册和活动按各自的日期另列，赛果折叠。「近 24 小时」随打开时间滚动，只计算带具体时间的帖子。
 - [早间日报](https://ppdbxdawj.github.io/chunzhi/news/agent/?mode=day)和[周一周报](https://ppdbxdawj.github.io/chunzhi/news/agent/?mode=week)可复制指令给自己的助手，默认北京时间早上九点回顾昨天或上周。需由助手确认定时成功。网站不会自动开启提醒。
 - 「接着看」从第一次加载或上次点「记到这里」算起，区分新增、补充、旧帖和撤回。已读按版本判断，收藏按话题保存。点开过的原帖单独做记号。浏览器之间可以导出和导入已读及收藏。
 - 「我的」可切换字号和夜间阅读。分享图片在浏览器里生成，扫码回到这条话题。二维码算法与许可见 [qr.js](qr.js)。
 - 面向助手的 [llms.txt](llms.txt) 和 [OpenAPI 描述](openapi.json) 都可直接读取。接口提供公开静态文件，筛选在客户端完成。RSS 保留最近 40 个话题，完整增量与撤回请读取 JSON。读者可在自己的助手中取消提醒，或从阅读器移除 RSS。
+
+## 如何订阅一整期
+
+| 入口 | 收录范围 |
+| --- | --- |
+| [原帖 RSS](https://ppdbxdawj.github.io/chunzhi/news/rss.xml) | 最近 40 个话题 |
+| [日报](https://ppdbxdawj.github.io/chunzhi/news/daily.xml) | 最多 30 个有原帖的完整自然日 |
+| [周报](https://ppdbxdawj.github.io/chunzhi/news/weekly.xml) | 最近 12 个有内容的完整周 |
+| [月报](https://ppdbxdawj.github.io/chunzhi/news/monthly.xml) | 最近 12 个有内容的完整月 |
+
+按北京时间计算，RSS 收录有原帖的刊期，活动和图册另在站内小报中列出。只需把地址交给阅读器。回补原帖会更新历史刊期，刊期的 GUID 不变。阅读器的拉取时机和提醒方式各自独立。
+
+- [自托管通知说明](NOTIFY.md)包括企业微信群机器人、飞书、Telegram 和自定义 Webhook。默认预览，连接器只运行在你自己的环境。公共站不会代管密钥。
+- [订阅页](https://ppdbxdawj.github.io/chunzhi/news/agent/)可下载自用阅读指南，有 13 个本机 MCP 工具，支持 CLI。静态站本身只提供 HTTPS 只读文件。
+- [收录与维护](EDITOR.md)列出刊物生成、原帖时间、来源与勘误规则。
 
 ## 运行与测试
 
@@ -42,6 +62,8 @@
 
 ~~~sh
 npm test
+node agent.mjs --recent --hours 48 --json
+node agent.mjs --moments --q 兔稚 --order earliest
 node agent.mjs --report week --pair
 node agent.mjs --report 24h --multi --json
 node agent.mjs --status
@@ -61,6 +83,8 @@ node agent.mjs --mcp
 
 | 工具 | 用途 |
 | --- | --- |
+| chunzhi_moments | 按 id 或 q 找名场面及其原帖。order 可选 story、earliest、latest，只返回可解析的步骤。 |
+| chunzhi_recent | 取站内双人选读，hours 可用 48、168，最多 10 条。 |
 | chunzhi_status | 最近核对、来源状态、原帖及修订时间。 |
 | chunzhi_item | 按 id 或站内分享链接找完整条目和撤回。 |
 | chunzhi_collections | 取四个专题的阅读顺序和链接。 |
@@ -75,7 +99,7 @@ node agent.mjs --mcp
 
 ### 先看赛程，晚点再补结果
 
-以下命令在 news 目录中运行。默认读取网站。离线时追加 `--file feed.json`，程序从同一目录读取需要的 events.json、archive.json，不会请求网络。日历和资料库的核对时间独立于小报。
+以下命令在 news 目录中运行。默认读取网站。离线时追加 `--file feed.json`，程序从同一目录读取需要的 events.json、archive.json、moments.json、sources.json，不会请求网络。日历和资料库的核对时间独立于小报。
 
 ~~~sh
 node agent.mjs --calendar --kind 比赛 --who bai --period week

@@ -199,6 +199,7 @@ async function copy(id) {
       node.focus()
       node.select()
     } else {
+      if (id.startsWith('r-')) node.hidden = false
       const range = document.createRange()
       range.selectNodeContents(node)
       const selection = getSelection()

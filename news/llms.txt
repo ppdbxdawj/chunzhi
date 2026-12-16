@@ -6,6 +6,13 @@
 
 调用 chunzhi_report 时用 period=day、week、month 或 24h。先读 highlights，双人话题至多 3、5、7 或 3 个。只给命中刊期的 links，不拿同一话题的其他日期当作本期新帖。日期按北京时间计算，周一开始。标明粉丝创作、回看和公开互动的区别。图册与活动另查 chunzhi_archive、chunzhi_calendar，默认隐藏赛果。分享链接用 https://ppdbxdawj.github.io/chunzhi/news/?report=week&date=2026-12-14 这样的格式，把 week 和日期换成本期类型与首日。
 
+## 名场面与订阅
+
+- [名场面](https://ppdbxdawj.github.io/chunzhi/news/moments.json) 或 chunzhi_moments 按 id、q 查询。steps 的 kind 对应 story（feed.json）、event（events.json）、archive（archive.json），按 id 关联仍存在的条目。默认按推荐顺序，order=earliest 或 latest 改为按资料或发帖日期。链接在 ?moment=编号 。
+- chunzhi_recent 查询近 48 或 168 小时双人选读。站内推荐不代表播放量。
+- [已完成刊期](https://ppdbxdawj.github.io/chunzhi/news/issues.json) 含 daily、weekly 和 monthly。RSS 取同目录 daily.xml、weekly.xml、monthly.xml，按 GUID 去重。当前刊期请实时读取 feed.json。
+- [阅读指南](https://ppdbxdawj.github.io/chunzhi/news/agent/reader.md) 适合无 MCP 时使用。
+
 ## 数据
 
 - [定点追更](https://ppdbxdawj.github.io/chunzhi/news/sources.json) 可用 chunzhi_sources 查询。以 id 和 rev 识别目录变化，读取受限沿用最近成功位置。先到原帖核对，豆列收藏、合集调整不代表新作品。
@@ -16,7 +23,7 @@
 - [公开日历](https://ppdbxdawj.github.io/chunzhi/news/events.json) 查询比赛、活动和商务。只想看日程时，请用 [日历订阅](https://ppdbxdawj.github.io/chunzhi/news/calendar.ics) 获取已确认场次。
 - [资料库](https://ppdbxdawj.github.io/chunzhi/news/archive.json) 补视频、图册、时间线、采访、联创和看赛指南。topics 对应小报话题编号。
 - [OpenAPI](https://ppdbxdawj.github.io/chunzhi/news/openapi.json) 公开只读文件的结构。所有条件筛选在客户端完成。
-- [使用说明](https://ppdbxdawj.github.io/chunzhi/news/agent/) 可复制查询，CLI 与本机 stdio MCP 的 11 个只读工具。
+- [使用说明](https://ppdbxdawj.github.io/chunzhi/news/agent/) 可复制查询，CLI 与本机 stdio MCP 的 13 个只读工具。
 - [源码](https://github.com/ppdbxdawj/chunzhi/tree/main/news) 编辑、校验、归档与自动化测试。
 
 ## 速读

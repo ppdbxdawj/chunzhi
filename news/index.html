@@ -9,20 +9,23 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self';img-src 'self' blob:;object-src 'none';base-uri 'none';form-action 'none';frame-src 'none'"
     />
+    <link rel="alternate" type="application/rss+xml" title="春至 · 日报" href="daily.xml" />
+    <link rel="alternate" type="application/rss+xml" title="春至 · 周报" href="weekly.xml" />
+    <link rel="alternate" type="application/rss+xml" title="春至 · 月报" href="monthly.xml" />
     <title>春至 · 纯稚新糖、赛程与补片</title>
     <meta
       name="description"
       content="白小纯和青稚，打比赛的、上节目的，还有那些看第二遍才发现的小细节。点进来一起补。"
     />
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="front.css?v=2.6" />
-    <link rel="modulepreload" href="front.js?v=2.6" />
+    <link rel="stylesheet" href="front.css?v=3.0" />
+    <link rel="modulepreload" href="front.js?v=3.0" />
     <link rel="preload" href="summer.webp?v=face-to-face" as="image" />
     <link rel="alternate" type="text/calendar" href="calendar.ics" title="春至 · 公开日历" />
     <script src="comfort.js"></script>
     <link rel="alternate" type="application/rss+xml" href="rss.xml" title="春至 · 纯稚新糖速递" />
     <link rel="alternate" type="application/json" href="feed.json" title="春至公开订阅" />
-    <script type="module" src="front.js?v=2.6"></script>
+    <script type="module" src="front.js?v=3.0"></script>
   </head>
   <body>
     <header>
@@ -74,21 +77,27 @@
           </div>
         </section>
         <div id="nextEvent"></div>
-        <section class="shelves" aria-label="按主题补课" id="shelves"></section>
-        <div class="briefRail" aria-label="纯稚小报">
-          <button data-act="daily" aria-label="打开今日嗑糖日报"><i data-i="mail"></i>嗑糖速读<span id="briefTease"></span></button>
-          <button data-act="issue" data-scope="day">日报</button>
-          <button data-act="issue" data-scope="week">周报</button>
-          <button data-act="issue" data-scope="month">月报</button>
-        </div>
+        <section id="discoverBar" aria-label="按主题和日期看">
+          <section class="shelves" aria-label="按主题补课" id="shelves"></section>
+          <div class="briefRail" aria-label="嗑糖速读">
+            <button data-discover="hot" aria-label="最近值得看，近两天的双人话题">
+              <i data-i="pulse"></i>双人速读<span id="hotTease">看看这两天有什么新帖</span>
+            </button>
+            <button data-act="daily" data-scope="day">日报</button>
+            <button data-act="issue" data-scope="week">周报</button>
+            <button data-act="issue" data-scope="month">月报</button>
+            <button data-discover="issues">往期</button>
+          </div>
+        </section>
+        <div id="resumeRow" hidden></div>
         <div id="notices" aria-live="polite"></div>
         <div id="status" role="status"></div>
         <div class="columns">
           <div class="left">
             <div class="tabs">
               <div class="tabbar" aria-label="内容分组">
-                <button data-tab="全部" aria-pressed="true">全部</button
-                ><button data-tab="精选">精选</button><button data-tab="收藏">收藏</button>
+                <button data-tab="全部" aria-pressed="true">全部</button><button data-tab="精选">精选</button
+                ><button data-tab="收藏">收藏</button>
               </div>
               <div class="actions">
                 <button
@@ -146,7 +155,7 @@
         >　<a href="rss.xml">RSS</a>　<a href="llms.txt">助手指南</a>　<a
           href="https://github.com/ppdbxdawj/chunzhi/tree/main/news"
           >源码</a
-        >　<a href="https://github.com/ppdbxdawj/chunzhi/issues">勘误与撤下</a>
+        >　<a href="about.html">关于春至</a>　<a href="about.html#feedback">勘误与撤下</a>
       </footer>
     </main>
     <button id="up" data-act="up" hidden aria-label="回到列表开头"><i data-i="arrow"></i></button>
