@@ -58,6 +58,12 @@
 </g>
 <use href="#eye" x="264" y="130"/><use href="#eye" x="314" y="126"/>
 <use href="#cheek" x="250" y="145"/><use href="#cheek" x="330" y="139"/>
+<g stroke="#4b5542" stroke-width="2.8" fill="#fff9e5" fill-opacity=".27" stroke-linecap="round">
+<ellipse cx="385" cy="124" rx="17.6" ry="15.7" transform="rotate(6 385 124)"/>
+<ellipse cx="434" cy="127" rx="17.6" ry="15.7" transform="rotate(6 434 127)"/>
+<path d="M403 124Q410 120 416 125M367 120L356 116M452 125L467 119" fill="none"/>
+<path d="M372 121l4 -5M421 124l4 -5" stroke="#fff" stroke-width="3.5"/>
+</g>
 <use href="#eye" x="386" y="124"/><use href="#eye" x="433" y="127"/>
 <use href="#cheek" x="371" y="137"/><use href="#cheek" x="446" y="141"/>
 <g fill="url(#leaf)"><path d="M65 270Q62 230 106 245Q93 182 141 232Q153 174 185 239Q209 215 213 241Q270 214 266 270M428 270Q426 229 496 239Q476 173 528 219Q538 147 563 190Q609 152 605 252L610 271"/></g>

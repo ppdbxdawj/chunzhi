@@ -13,6 +13,8 @@
 - [名场面回放](https://ppdbxdawj.github.io/chunzhi/news/?book=scenes)　打招呼、打分、豆皮、换位。
 - [一起看节目](https://ppdbxdawj.github.io/chunzhi/news/?book=watch)　投票、长评和陪看。
 
+网站画的是穿球衣的小刺猬和小兔子。关于这个梗，可以看看 PEL FRIENDS 的[纯仔](https://bbs.hupu.com/644434614.html)和[兔稚](https://sina.cn/news/detail/5372825662916593.html)，再对照[绘本里那盘咖喱饭](https://bedtimestory.tw/friends-despite-differences.html)。这几条是专题背景资料，未列入新帖统计。
+
 专题可以单独分享。想扫一眼全部标题就点列表图标。打开标题可以找到原帖、同一专题的下一条和去小红书搜索的关键词。点击去原平台搜索后，对方会收到对应的搜索词。
 
 站主可以查看[三平台采集工具和本机配置](connectors/)。读者不用安装这些工具。
