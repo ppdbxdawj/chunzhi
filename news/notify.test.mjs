@@ -1,7 +1,7 @@
 // All transport calls are injected. No bot or real webhook is used.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createHmac } from 'node:crypto'
@@ -300,4 +300,101 @@ test('正文按 UTF-8 字节数控制长度，保留整期链接，首条发不�
   assert.match(weekly.text, /[?]report=week/)
   await f.run({ ...send, mode: 'updates' })
   assert.ok(Buffer.byteLength(f.calls[0].json.text) <= 1840)
+})
+
+import {dispatch, routes} from './dispatch.mjs'
+import {editionText, platformText} from './bot-text.js'
+
+const botEnv = {
+  ...env, CHUNZHI_DOUYIN_TOKEN:'fake-douyin-token123456789',
+  CHUNZHI_DOUYIN_CONVERSATION_ID:'@fake-GroupId+/DEMO==',
+  CHUNZHI_PUSHPLUS_TOKEN:'fake-push-token', CHUNZHI_PUSHPLUS_TOPIC:'spring',
+  GITHUB_RUN_ATTEMPT:'1',GITHUB_REF:'refs/heads/main',GITHUB_EVENT_NAME:'schedule',
+}
+test('群聊小助手只发短文本，仅接受平台明确返回成功，拒绝超限与异常回执', async t=>{
+  const f=await setup(t)
+  const input={target:'douyin',send:true,published:true}
+  for(const error of [{},{code:0},{data:{error_code:'28001009'}},{data:{error_code:'0'},extra:{error_code:2}}])
+    await assert.rejects(f.run(input,()=>json(error),botEnv),/没有确认/)
+  const r=await f.run(input,()=>json({data:{error_code:'0'}}),botEnv)
+  assert.equal(r.status,'sent')
+  const call=f.calls.at(-1)
+  assert.equal(call.url,'https://im-open.douyin.com/im/send/msg')
+  assert.equal(call.headers['access-token'],botEnv.CHUNZHI_DOUYIN_TOKEN)
+  assert.equal(call.json.conversation_id,botEnv.CHUNZHI_DOUYIN_CONVERSATION_ID)
+  assert.equal(call.json.content.msg_type,1)
+  assert.doesNotMatch(call.json.content.text,/https?:|@|fake|www\./)
+  assert.ok(call.json.content.text.length<=500)
+  assert.equal((await f.run(input,undefined,botEnv)).status,'skipped')
+  const s=platformText('douyin','@所有人 https://test.invalid/234\n'+'🐇'.repeat(430))
+  assert.ok(s.length<=500 && !s.includes('@') && !s.includes('https:'))
+})
+test('微信推送需真实受理回执，个人与群组独立，错误配置不降级成私发', async t=>{
+  const f=await setup(t)
+  const input={target:'pushplus',send:true,published:true}
+  await assert.rejects(f.run(input,undefined,{...botEnv,CHUNZHI_PUSHPLUS_TOPIC:''}))
+  assert.equal(f.calls.length,0)
+  for(const data of [{code:905},{code:200},{code:200,data:''},{code:200,data:{}}])
+    await assert.rejects(f.run(input,()=>json(data),botEnv),/没有确认/)
+  const accepted=()=>json({code:200,data:'demo-code-12345678'})
+  assert.equal((await f.run(input,accepted,botEnv)).status,'queued')
+  const x=f.calls.at(-1)
+  assert.equal(x.url,'https://www.pushplus.plus/send')
+  assert.equal(x.json.channel,'wechat')
+  assert.equal(x.json.template,'txt')
+  assert.equal(x.json.topic,'spring')
+  assert.equal(x.json.token,botEnv.CHUNZHI_PUSHPLUS_TOKEN)
+  assert.doesNotMatch(x.json.content,/fake-/)
+  assert.equal((await f.run(input,accepted,botEnv)).status,'skipped')
+  assert.equal((await f.run(input,accepted,{...botEnv,CHUNZHI_PUSHPLUS_TOPIC:'self'})).status,'queued')
+  assert.ok(!('topic' in f.calls.at(-1).json))
+})
+test('定时开关默认关闭，预览、非主分支、重跑、非周一均不发送', async()=>{
+  const e={...botEnv,CHUNZHI_ROUTES:'douyin=weekly'}
+  const opts={now:now+86400000,request:()=>assert.fail('unexpected')}
+  for(const v of [botEnv,e,{...e,GITHUB_EVENT_NAME:'workflow_dispatch',TEST_CHANNEL:'preview'},
+      {...e,CHUNZHI_ROUTES:'feishu=daily',GITHUB_RUN_ATTEMPT:'2'},
+      {...e,CHUNZHI_ROUTES:'feishu=daily',GITHUB_REF:'refs/heads/else'}])
+    assert.deepEqual(await dispatch(v,opts),[])
+  for(const str of ['douyin=Hourly','wecom=daily,webhook=weekly','feishu=daily,feishu=weekly','wecom=daily=yes','*'])
+    assert.throws(()=>routes(str))
+})
+test('只有站主确认的渠道收到一条测试消息，无定时副作用',async()=>{
+  const e={...botEnv,GITHUB_EVENT_NAME:'workflow_dispatch',TEST_CHANNEL:'wecom'}
+  const calls=[]
+  const deps={now,request:async(u,v)=>{calls.push([u,v.body]);return json({errcode:0})}}
+  await assert.rejects(dispatch(e,deps))
+  assert.equal(calls.length,0)
+  assert.deepEqual(await dispatch({...e,TEST_CONFIRM:'试收一条'},deps),[{target:'wecom',status:'sent'}])
+  assert.equal(calls.length,1)
+  assert.match(calls[0][1],/试收一条/)
+  assert.doesNotMatch(calls[0][1],/fake-/)
+})
+test('周一同时投递多个目的地，单一渠道受限不挡住其余渠道，同一状态不重发',async(t)=>{
+  const f=await setup(t)
+  const file=join(f.directory,'../feed.json')
+  await mkdir(f.directory,{recursive:true})
+  const results=await dispatch({...botEnv,CHUNZHI_ROUTES:'wecom=daily,douyin=weekly,feishu=weekly,pushplus=daily'},{
+    now,file,stateDir:f.directory, request:async u=>{
+      if(u.includes('feishu'))return json({code:0})
+      if(u.includes('douyin'))return json({data:{error_code:0}})
+      if(u.includes('pushplus'))return json({code:200,data:'abcdefghij'})
+      return json({errcode:1})
+    }})
+  assert.deepEqual(results.map(x=>x.status),['failed','sent','sent','queued'])
+  assert.doesNotMatch(JSON.stringify(results),/fake|abcde|token/i)
+  assert.equal((await dispatch({...botEnv,CHUNZHI_ROUTES:'douyin=weekly'},{now,file,stateDir:f.directory,request:()=>assert.fail()}))[0].status,'skipped')
+})
+test('已归档的每期小报都能复制到四种渠道，正文没有超长或多余外链',async()=>{
+  const editions=JSON.parse(await readFile(new URL('./issues.json',import.meta.url),'utf8'))
+  for(const issue of [...editions.daily,...editions.weekly]){
+    for(const dest of ['douyin','wecom','feishu','pushplus']){
+      const text=editionText(issue,dest)
+      assert.ok(Buffer.byteLength(text)<=1840)
+      if(dest==='douyin') {
+        assert.ok(text.length<=500)
+        assert.doesNotMatch(text,/https?:|@/)
+      }else assert.ok(text.endsWith(issue.url))
+    }
+  }
 })

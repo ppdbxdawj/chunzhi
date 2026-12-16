@@ -7,6 +7,8 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { answer, readFeed } from './agent.mjs'
+import { makeIssues } from './issues.mjs'
+import { editionText, platformText } from './bot-text.js'
 import { day, home } from './core.js'
 import { periodWindow } from './period.js'
 
@@ -20,13 +22,13 @@ const help = [
   '  --pair          只选双人话题',
   '  --file 文件     从本机读取快照。未指定时读取春至公开数据。',
   '  --state-dir 目录   私有状态目录，默认 ~/.local/state/chunzhi-notify',
-  '  --target webhook|wecom|feishu|telegram   单个接收目标',
+  '  --target webhook|wecom|feishu|douyin|pushplus|telegram   单个接收目标',
   '  --send          明确要求发送。凭据只从环境变量读取，详见 NOTIFY.md。',
   '  --json          用 JSON 输出本次结果',
 ].join('\n')
 
 const modes = ['daily', 'weekly', 'updates']
-const targets = ['webhook', 'wecom', 'feishu', 'telegram']
+const targets = ['webhook', 'wecom', 'feishu', 'telegram', 'douyin', 'pushplus']
 const hash = (s) => createHash('sha256').update(s).digest('hex')
 const digest = (...values) => hash(JSON.stringify(values))
 const bytes = (s) => Buffer.byteLength(s, 'utf8')
@@ -101,6 +103,18 @@ function destination(target, env) {
     insist(typeof v === 'string' && v.length > 0 && v.length <= 4096 && !/[\s\x00-\x1f]/.test(v), bad)
     return v
   }
+  if (target === 'douyin') {
+    const token = value('DOUYIN_TOKEN')
+    const chat = value('DOUYIN_CONVERSATION_ID')
+    insist(/^[A-Za-z0-9._+/=-]{12,1024}$/.test(token) && /^@?[A-Za-z0-9+/_=-]{6,512}$/.test(chat), bad)
+    return { url: 'https://im-open.douyin.com/im/send/msg', token, chat, identity: digest(target, chat) }
+  }
+  if (target === 'pushplus') {
+    const token = value('PUSHPLUS_TOKEN')
+    const topic = value('PUSHPLUS_TOPIC')
+    insist(/^[A-Za-z0-9_-]{12,128}$/.test(token) && /^[a-zA-Z0-9_-]{1,64}$/.test(topic), bad)
+    return { url: 'https://www.pushplus.plus/send', token, topic, identity: digest(target, token, topic) }
+  }
   if (target === 'telegram') {
     const token = value('TELEGRAM_TOKEN')
     const chat = value('TELEGRAM_CHAT_ID')
@@ -143,7 +157,13 @@ function destination(target, env) {
 function envelope(target, dest, text, id, now) {
   const headers = { 'Content-Type': 'application/json; charset=utf-8' }
   let body
-  if (target === 'webhook') {
+  if (target === 'douyin') {
+    headers['access-token'] = dest.token
+    body = { conversation_id: dest.chat, content: { msg_type: 1, text } }
+  } else if (target === 'pushplus') {
+    body = { token: dest.token, channel: 'wechat', template: 'txt', title: text.split('\n')[0].slice(0,80),
+      content: text, ...(dest.topic === 'self' ? {} : { topic: dest.topic }) }
+  } else if (target === 'webhook') {
     headers['Idempotency-Key'] = id
     if (dest.token) headers.Authorization = 'Bearer ' + dest.token
     body = { id, text }
@@ -175,6 +195,12 @@ async function accepted(target, res) {
   const reply = JSON.parse(Buffer.concat(chunks).toString('utf8'))
   if (!reply || typeof reply !== 'object' || Array.isArray(reply)) return false
   switch (target) {
+    case 'douyin':
+      return [0, '0'].includes(reply.data?.error_code) &&
+        [reply.error_code, reply.extra?.error_code, reply.code].every(c => c === undefined || c === 0 || c === '0')
+    case 'pushplus':
+      // HTTP 200 alone is not sufficient. The short code confirms queuing only.
+      return reply.code === 200 && typeof reply.data === 'string' && /^[a-zA-Z0-9_-]{8,128}$/.test(reply.data)
     case 'wecom':
       return reply.errcode === 0
     case 'feishu': {
@@ -382,8 +408,21 @@ export async function notify(input = {}, { env = process.env, request = fetch, n
     } catch {
       throw new NoticeError('无法读取或校验春至数据，未发送。请核对来源和快照格式。')
     }
-    const plan = render(feed, opts, state, +new Date(now))
+    let plan = render(feed, opts, state, +new Date(now))
     if (plan.skipped) return { status: 'skipped', reason: plan.skipped, checked: feed.checked }
+    if (input.published) {
+      insist(opts.mode !== 'updates' && !opts.pair, '刊期推送只支持完整日报或周报。')
+      const issue = makeIssues(feed, +new Date(now))[opts.mode].find(x => x.start === opts.date)
+      insist(issue, '本期还没有出刊。')
+      plan.text = editionText(issue, opts.target)
+    }
+    if (opts.target === 'douyin') {
+      const plain = platformText('douyin', plan.text)
+      insist(plain.length > 0 && plain.length <= 500, '消息长度不符合要求。')
+      // Never acknowledge a truncated incremental batch.
+      insist(opts.mode !== 'updates' || !plain.endsWith('…'), '这批更新太长，改用日报或缩小日期范围。')
+      plan.text = plain
+    }
     insist(
       bytes(plan.text) <= maxBytes && !/[\x00-\x09\x0b-\x1f\u202a-\u202e]/.test(plan.text),
       '消息超出限制或包含异常字符，未发送。',
@@ -394,7 +433,7 @@ export async function notify(input = {}, { env = process.env, request = fetch, n
     await commitOnSuccess(path, plan.next, () =>
       post(request, opts.target, dest, plan.text, id, +new Date(now)),
     )
-    return { status: 'sent', ...summary }
+    return { status: opts.target === 'pushplus' ? 'queued' : 'sent', ...summary }
   }
   return opts.send ? withLock(opts.directory, path, run) : run()
 }
@@ -405,6 +444,7 @@ async function main() {
   const result = await notify(args)
   if (args.json) return console.log(JSON.stringify(result))
   if (result.status === 'preview') console.log('仅预览，未发送。\n\n' + result.text)
+  if (result.status === 'queued') console.log('推送加已受理，实际送达情况请查看发送记录。')
   if (result.status === 'sent') console.log('接收端已确认，本机已保存投递记录。')
   if (result.status === 'skipped') console.log(result.reason)
   if (result.remaining) console.log('还有 ' + result.remaining + ' 条，确认本批后再运行同一命令。')
@@ -414,4 +454,13 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     console.error(e instanceof NoticeError ? e.message : '投递未完成，请检查私有目录和本地配置。')
     process.exitCode = 1
   })
+}
+
+// Account owner must request this separately. Never invoked by a scheduled run.
+export async function testBinding(target, { env=process.env, request=fetch, now=Date.now() } = {}) {
+  insist(['feishu','wecom','douyin','pushplus'].includes(target), '请选择一个已支持的平台。')
+  const dest = destination(target, env)
+  const text = '春至 · 试收一条\n能看到这句话，说明消息已经到这里了。还没开启定时推送的话，不会继续发。'
+  await post(request, target, dest, text, digest('probe', target, now), now)
+  return { status: target === 'pushplus' ? 'queued' : 'sent' }
 }
