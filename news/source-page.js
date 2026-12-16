@@ -1,6 +1,6 @@
-import { register, sourceReport } from './sources.js'
+import { sourceReport } from './sources.js'
+import { sourceKey as key, cleanFollows } from './source-follow.js'
 const $ = (s) => document.querySelector(s)
-const key = 'chunzhi-source-follow-v1'
 let rows = [],
   saved = {},
   offline = false
@@ -10,11 +10,7 @@ const groups = ['全部', '本人', '陪看', '豆列', '节目', '赛事', '已
 function read() {
   try {
     const stored = JSON.parse(localStorage.getItem(key) || '{}')
-    saved = Object.fromEntries(
-      register
-        .filter((s) => Number.isSafeInteger(stored?.[s.id]) && stored[s.id] > 0)
-        .map((s) => [s.id, stored[s.id]]),
-    )
+    saved = cleanFollows(stored)
   } catch {
     offline = true
   }
@@ -122,6 +118,10 @@ async function load() {
     if (rows.length && doc.items.some((s) => rows.find((o) => o.id === s.id)?.checked > s.checked))
       throw Error()
     rows = doc.items
+    if (rows.some((s) => saved[s.id] > s.rev)) {
+      for (const s of rows) if (saved[s.id] > s.rev) saved[s.id] = s.rev
+      write()
+    }
     draw()
   } catch {
     $('#hint').textContent = rows.length ? '没能刷新，下面还是上次读到的内容。' : '暂时读不到目录。'

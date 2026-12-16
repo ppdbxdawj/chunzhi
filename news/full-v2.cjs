@@ -97,10 +97,7 @@ async function inspectLinks(scope) {
   )
   const external = new Set()
   for (const link of links) {
-    assert.ok(
-      link.raw && !/undefined|null|xsec_token=|access_token=/i.test(link.raw),
-      '无效链接 ' + link.text,
-    )
+    assert.ok(link.raw && !/undefined|null|xsec_token=|access_token=/i.test(link.raw), '无效链接 ' + link.text)
     const u = new URL(link.url)
     if (u.protocol === 'webcal:') {
       assert.match(u.pathname, /\/calendar\.ics$/)
@@ -183,8 +180,7 @@ async function routeRequest(route) {
   if (
     res.ok &&
     (/\.(?:js|css|svg|webp|png)$/.test(u.pathname) ||
-      (process.env.CZ_QA_PIN_EDITION === '1' &&
-        (u.pathname === base.pathname || u.pathname.endsWith('.json'))))
+      (process.env.CZ_QA_PIN_EDITION === '1' && (u.pathname === base.pathname || u.pathname.endsWith('.json'))))
   )
     cache.set(u.href, asset)
   await route.fulfill(asset)
@@ -401,9 +397,7 @@ async function main() {
       for (const kind of archiveKinds) {
         await action(root, 'kind', kind).click()
         const list = rows.filter((r) => r.kind === kind)
-        const ids = await root
-          .locator('[data-entry]')
-          .evaluateAll((cards) => cards.map((c) => c.dataset.entry))
+        const ids = await root.locator('[data-entry]').evaluateAll((cards) => cards.map((c) => c.dataset.entry))
         assert.deepEqual(ids.sort(), list.map((t) => t.id).sort(), kind + ' 漏项或多项')
         const text = await root.innerText()
         if (list.length)
@@ -745,11 +739,7 @@ async function main() {
           await img.decode()
         })
       const total = [...downloads.values()].reduce((a, b) => a + b, 0)
-      assert.equal(
-        await prints.locator('img[src$=".webp"]').count(),
-        9,
-        '缩略图应使用小图，点开后再加载原尺寸',
-      )
+      assert.equal(await prints.locator('img[src$=".webp"]').count(), 9, '缩略图应使用小图，点开后再加载原尺寸')
       assert.ok(
         !Array.from(downloads.keys()).some((u) => u.includes('/skins/assets/')),
         '用户尚未点开大图就下载了原图',
@@ -788,12 +778,8 @@ async function main() {
       const root = studio(p),
         rows = await channel(p, 'events')
       await action(root, 'when', 'next').click()
-      const live = await root
-        .locator('[data-entry]')
-        .evaluateAll((cards) => cards.map((c) => c.dataset.entry))
-      const dates = await root
-        .locator('[data-daypick]')
-        .evaluateAll((ns) => ns.map((n) => n.dataset.daypick))
+      const live = await root.locator('[data-entry]').evaluateAll((cards) => cards.map((c) => c.dataset.entry))
+      const dates = await root.locator('[data-daypick]').evaluateAll((ns) => ns.map((n) => n.dataset.daypick))
       assert.ok(dates.length > 1)
       for (const d of dates)
         assert.ok(
@@ -810,6 +796,10 @@ async function main() {
     await test('X08', '关注、收藏和已读实际导出，清空后与已有清单合并恢复', async (p) => {
       const first = p.locator('#list article').first()
       const story = await first.getAttribute('data-id')
+      await p.locator('.quick .srcJump').click()
+      await p.locator('[data-follow="qing"]').click()
+      await p.locator('header a').first().click()
+      await first.waitFor()
       await action(first, 'act', 'save').click()
       await action(first, 'act', 'read').click()
       const root = studio(p),
@@ -819,13 +809,12 @@ async function main() {
       await entry(p, 'next').locator('summary').first().click()
       for (const key of keys.slice(0, 2)) await action(root, 'follow', key).click()
       await go(p, 'archive')
+      // 封面只预览最近补收的两条。先进入视频列表，旧片仍应能单独关注。
+      await action(root, 'kind', '视频').click()
       await action(root, 'follow', keys[2]).click()
       await go(p, 'mine')
       await action(root, 'act', 'mine').click()
-      const [download] = await Promise.all([
-        p.waitForEvent('download'),
-        action(sheet, 'act', 'backup').click(),
-      ])
+      const [download] = await Promise.all([p.waitForEvent('download'), action(sheet, 'act', 'backup').click()])
       const name = download.suggestedFilename()
       assert.match(name, /\.json$/)
       const stream = await download.createReadStream(),
@@ -838,7 +827,8 @@ async function main() {
       assert.deepEqual(content.saved, [story])
       assert.ok(content.read[story] >= 1)
       assert.deepEqual(content.watch, Object.fromEntries(keys.map((k) => [k, true])))
-      assert.deepEqual(Object.keys(content).sort(), ['format', 'read', 'saved', 'watch'])
+      assert.ok(content.authors.qing >= 1)
+      assert.deepEqual(Object.keys(content).sort(), ['authors', 'format', 'read', 'saved', 'watch'])
       // 清空的只有本条用例独享的无痕浏览器上下文。
       await p.evaluate(() => localStorage.clear())
       await open(p)
@@ -865,7 +855,10 @@ async function main() {
       assert.equal(await root.locator('[data-ack]').count(), 0)
       await action(root, 'code-copy').click()
       assert.deepEqual((await p.evaluate(() => window.__copied)).split(',').sort(), keys.sort())
-      return '原备份 3 项与新设备 1 项合并，已读及收藏保留'
+      await root.locator('.srcJump').click()
+      await p.locator('[data-follow="qing"][aria-pressed=true]').waitFor()
+      assert.equal(await p.locator('#list article').count(), 1)
+      return '原备份 3 项和新设备 1 项合并，作者追更、已读及收藏保留'
     })
     if (!report.length) throw Error('找不到指定用例')
   } finally {

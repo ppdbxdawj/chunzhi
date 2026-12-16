@@ -137,7 +137,7 @@ node collector.mjs check /tmp/chunzhi-edition/feed.json > /dev/null
 
 ## 追更
 
-[追更](https://ppdbxdawj.github.io/chunzhi/news/sources.html)里可以直接看作者、节目和豆列，选一两家长期跟。清单存于当前浏览器，跟站内话题、活动的关注分开保存。要在其他设备上用，可以从「已追」复制清单给自己的助手。站内阅读备份暂不包含作者列表。
+[追更](https://ppdbxdawj.github.io/chunzhi/news/sources.html)里可以直接看作者、节目和豆列，选一两家长期跟。清单存于当前浏览器，跟站内话题、活动的关注分开保存。要在其他设备上用，可以从「已追」复制清单给自己的助手。阅读备份包括已追的作者和栏目。导入时按编号合并，保留较新的已读版本。
 
 - 用 `node agent.mjs --sources --q 陪看 --json` 查看三份陪看合集和可读稿件。用 `--q 本人` 查两位选手。MCP 工具名为 `chunzhi_sources`。
 - 读 [sources.json](sources.json) 时，先按 `id` 记住 `rev`。以后只有目录变化才涨版本。时间 `attempt` 记录检查，`success` 是最后成功，`mark.key` 的含义由平台决定。看到 `misses` 非零，先提示用户页面受限，再给最后一次成功的结果。

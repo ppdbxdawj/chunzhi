@@ -1,4 +1,5 @@
-import { startStudio } from './studio.js?v=2.3'
+import { startStudio } from './studio.js?v=2.4'
+import { getAuthors, mergeAuthors } from './source-follow.js'
 import { selectStories, askWithin, isPair } from './period.js'
 import {
   report,
@@ -242,12 +243,14 @@ function myLibrary() {
  <h3>阅读偏好</h3><div class="chips"><button class="choice" data-act="theme" aria-pressed="${document.documentElement.dataset.theme === 'night'}">夜间阅读</button><button class="choice" data-act="size" aria-pressed="${document.documentElement.dataset.size === 'large'}">大号字体</button></div>
  ${recents.length ? '<h3>最近点开的原帖</h3>' + rows(recents) : ''}
  <h3>换设备时带走收藏、关注和已读</h3>
- <p class="fine">备份包含话题编号、已读版本和关注清单。导入时合并已有收藏，新增关注从导入当天开始。文件只在本机读取。</p><div class="chips reportsActions"><button class="line" data-act="backup">导出备份</button><button class="line" data-act="import">导入备份</button><input hidden type="file" id="restore" accept="application/json,.json"></div>
+ <p class="fine">备份包含收藏、已读、蹲的活动与补片，还有追更的作者和栏目。导入时合并当前清单。文件只在本机读取。</p><div class="chips reportsActions"><button class="line" data-act="backup">导出备份</button><button class="line" data-act="import">导入备份</button><input hidden type="file" id="restore" accept="application/json,.json"></div>
  <h3>关于春至</h3><p class="fine">由纯稚粉丝整理。文章归原作者所有，喜欢记得去原帖告诉对方。问题和勘误可以通过 <a class="prompt" href="https://github.com/ppdbxdawj/chunzhi/issues">GitHub 反馈</a>。</p>`,
   )
 }
 function saveFile() {
   const data = backup(saved, read)
+  const authors = getAuthors()
+  if (Object.keys(authors).length) data.authors = authors
   const watch = studio.exportData()
   if (Object.keys(watch).length) data.watch = Object.fromEntries(Object.keys(watch).map((k) => [k, true]))
   const json = JSON.stringify(data)
@@ -786,7 +789,8 @@ panel.addEventListener('change', async (e) => {
       const raw = await file.text()
       syncReading()
       const data = mergeBackup(feed, raw, saved, read)
-      const missed = studio.restore(JSON.parse(raw).watch)
+      const restored = JSON.parse(raw)
+      const missed = mergeAuthors(restored.authors) + (studio.restore(restored.watch || {}) || 0)
       saved = data.saved
       read = data.read
       save('saved', saved)
