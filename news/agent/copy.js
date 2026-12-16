@@ -239,3 +239,18 @@ load()
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) load()
 })
+
+// Pages renders Markdown with front matter as HTML. Keep the GitHub link if
+// the plain text mirror is unavailable or the browser doesn't support blobs.
+async function prepareDownload() {
+  const link = $('#readerDownload')
+  if (!link) return
+  const response = await fetch('./reader.txt')
+  if (!response.ok) return
+  const text = await response.text()
+  const start = text.indexOf('---\nname: chunzhi-reader\n')
+  if (start < 0) return
+  const file = new Blob([text.slice(start)], { type: 'text/markdown;charset=utf-8' })
+  link.href = URL.createObjectURL(file)
+}
+prepareDownload().catch(() => {})

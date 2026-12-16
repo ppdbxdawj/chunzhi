@@ -100,6 +100,18 @@ const { chromium } = require('playwright'),
     assert.match(require('fs').readFileSync(await file.path(), 'utf-8'), /moment=kitchen/)
     await close()
     await p.goto(base + 'agent/')
+    await p.locator('#readerDownload[href^="blob:"]').waitFor()
+    const downloading = p.waitForEvent('download')
+    await click('#readerDownload')
+    const guide = await downloading
+    assert.equal(guide.suggestedFilename(), 'SKILL.md')
+    assert.deepEqual(
+      require('node:fs').readFileSync(await guide.path()),
+      require('node:fs').readFileSync(require('node:path').join(__dirname, 'agent/reader.md')),
+    )
+    await click('[data-copy="reader"]')
+    assert.match(await p.evaluate(() => navigator.clipboard.readText()), /agent\/reader\.txt/)
+    console.log('PASS 阅读指南原样下载，复制的助手指令指向公开文本')
     for (const key of ['daily', 'weekly', 'monthly']) {
       await click('[data-copy="r-' + key + '"]')
       assert.ok((await p.evaluate(() => navigator.clipboard.readText())).endsWith(key + '.xml'))

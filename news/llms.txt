@@ -11,7 +11,7 @@
 - [名场面](https://ppdbxdawj.github.io/chunzhi/news/moments.json) 或 chunzhi_moments 按 id、q 查询。steps 的 kind 对应 story（feed.json）、event（events.json）、archive（archive.json），按 id 关联仍存在的条目。默认按推荐顺序，order=earliest 或 latest 改为按资料或发帖日期。链接在 ?moment=编号 。
 - chunzhi_recent 查询近 48 或 168 小时双人选读。站内推荐不代表播放量。
 - [已完成刊期](https://ppdbxdawj.github.io/chunzhi/news/issues.json) 含 daily、weekly 和 monthly。RSS 取同目录 daily.xml、weekly.xml、monthly.xml，按 GUID 去重。当前刊期请实时读取 feed.json。
-- [阅读指南](https://ppdbxdawj.github.io/chunzhi/news/agent/reader.md) 适合无 MCP 时使用。
+- [阅读指南](https://ppdbxdawj.github.io/chunzhi/news/agent/reader.txt) 适合无 MCP 时使用。
 
 ## 数据
 
