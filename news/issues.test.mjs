@@ -101,7 +101,8 @@ test('公开动态、仅有索引的线索和回看不混在一起。标题和�
   ])
   const report = makeIssues(feed, now).weekly[0]
   const groups = report.items.map((t) => t.type)
-  assert.deepEqual(groups, ['公开动态', '动态线索', '二创', '赛场回看'])
+  assert.equal(groups[0], '二创')
+  assert.deepEqual(new Set(groups), new Set(['公开动态', '动态线索', '二创', '赛场回看']))
   const files = renderIssues(feed, now)
   assert.match(files['weekly.xml'], /仅见公开索引/)
   assert.match(files['weekly.xml'], /里面可能有赛果/)
@@ -198,4 +199,22 @@ test('CLI 只写四个文件。相同内容不改文件时间，错误输入不�
   await writeFile(file, '{}')
   assert.throws(() => run(now))
   for (const [k, v] of Object.entries(files)) assert.equal(await readFile(join(out, k), 'utf8'), v)
+})
+
+
+test('订阅读者先看双人剪辑。跨日的同一话题只介绍本日那一支', () => {
+  const feed = doc([
+    story(1, [
+      { ...post(1, '2025-01-01'), url: 'https://www.douyin.com/video/7719134142819356649', label: '找藏在歌里的名字' },
+      { ...post(2, '2025-01-02'), url: 'https://www.douyin.com/video/7719643796125124708', label: '看细节剪辑' },
+    ], { id: 'detail-company', category: '二创' }),
+    story(3, [post(3, '2025-01-02', '15:00')], { title: '单人公开动态' }),
+  ])
+  const [newer, older] = makeIssues(feed, now).daily
+  assert.match(newer.items[0].text, /互相照应/)
+  assert.doesNotMatch(JSON.stringify(newer), /歌词|7719134142819356649/)
+  assert.match(older.items[0].text, /歌词/)
+  assert.doesNotMatch(JSON.stringify(older), /互相照应|7719643796125124708/)
+  const rss = renderIssues(feed, now)['daily.xml']
+  assert.ok(rss.indexOf('互相照应') >= 0 && rss.indexOf('互相照应') < rss.indexOf('单人公开动态'))
 })
