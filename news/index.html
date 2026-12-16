@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#f7faf7" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self';object-src 'none';base-uri 'none';form-action 'none';frame-src 'none'"
+    />
+    <title>春至 · 纯稚新糖速递</title>
+    <meta
+      name="description"
+      content="白小纯与青稚的公开动态、剪辑、粉丝讨论和考古指路。合并同一话题，一起去原帖。"
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="alternate" type="application/json" href="feed.json" title="春至公开订阅" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="container bar">
+        <a class="brand" href="./"><img src="mark.svg" alt="" width="34" height="34" />春至</a>
+        <nav>
+          <a aria-current="page" href="./">新糖速递</a><a href="../">听歌手记</a
+          ><a href="../pets/">桌宠</a><a href="../skins/">壁纸</a>
+        </nav>
+        <div class="right">
+          <a
+            class="github"
+            href="https://github.com/ppdbxdawj/chunzhi/tree/main/news"
+            target="_blank"
+            rel="noopener"
+            >GitHub <i data-i="up"></i
+          ></a>
+          <button class="dark" data-act="agent"><i data-i="agent"></i>接入 Agent</button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <section class="hero">
+        <img src="spring.svg" class="art" alt="戴耳机的白团和系蝴蝶结的青团兔，捧着同一颗爱心" />
+        <div class="lead">
+          <div class="kicker" id="stamp">CHUNZHI &nbsp; / &nbsp; 纯稚情报站</div>
+          <h1>纯稚<span>新糖</span>速递</h1>
+          <p>白小纯 × 青稚<span class="dot"> · </span>把错过的糖补回来</p>
+          <button class="heroBtn" data-act="ask">
+            <i data-i="search"></i>问问春至<i data-i="arrow"></i>
+          </button>
+        </div>
+      </section>
+      <div id="status" role="status"></div>
+      <div class="columns">
+        <div class="left">
+          <div class="tabs">
+            <div class="tabbar" aria-label="内容分组">
+              <button data-tab="精选" aria-pressed="true">精选</button
+              ><button data-tab="全部">全部</button><button data-tab="收藏">收藏</button>
+            </div>
+            <div class="actions">
+              <label class="switch"><input type="checkbox" id="unread" /><span></span>未读</label
+              ><button class="filter" data-act="filter"><i data-i="filter"></i>筛选</button>
+            </div>
+          </div>
+          <div id="filters"></div>
+          <div class="mobileInfo">
+            <button data-act="daily"><i data-i="mail"></i>今日速读</button
+            ><button data-act="coverage" id="mobStatus">来源与时间</button>
+          </div>
+          <section id="list" aria-label="话题列表" aria-live="polite">
+            <p class="empty">正在翻找最新的糖…</p>
+          </section>
+          <noscript>请打开 JavaScript，或直接查看 <a href="feed.json">结构化内容</a>。</noscript>
+        </div>
+        <aside>
+          <section class="panel" id="daily"></section>
+          <section class="panel" id="coverage"></section>
+          <div class="footlinks">
+            <a href="../">听歌手记</a> · <a href="../pets/">互动桌宠</a> · <a href="../skins/">壁纸</a>
+          </div>
+        </aside>
+      </div>
+      <footer>
+        <b>春至</b>　纯稚粉丝独立整理，与选手、俱乐部及节目组无关。<br />AI
+        辅助整理公开资料，原作权利归各自作者。请去原帖支持创作者。<br /><a href="agent/">Agent 使用说明</a
+        >　<a href="feed.json">JSON</a>　<a href="https://github.com/ppdbxdawj/chunzhi/tree/main/news"
+          >源码</a
+        >　<a href="https://github.com/ppdbxdawj/chunzhi/issues">勘误与撤下</a>
+      </footer>
+    </main>
+    <dialog id="sheet" aria-labelledby="topic">
+      <div class="top">
+        <h2 id="topic"></h2>
+        <button class="icon" data-act="close" aria-label="关闭"><i data-i="close"></i></button>
+      </div>
+      <div id="inside"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

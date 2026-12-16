@@ -1,0 +1,199 @@
+// Shared by the reader, the publisher and the local agent. No network calls.
+export const home = 'https://ppdbxdawj.github.io/chunzhi/news/'
+export const platforms = ['抖音', '豆瓣', '小红书']
+export const categories = ['新糖', '动态', '二创', '补课']
+export const status = ['原帖可读', '公开索引', '暂时受限', '未检出', '未完成']
+export const bj = (date = Date.now()) => new Date(+new Date(date) + 28800000).toISOString().slice(0, 16)
+export const stamp = (date = Date.now()) => bj(date) + '+08:00'
+export const day = (date = Date.now()) => bj(date).slice(0, 10)
+export function source(url) {
+  const matches = [
+    /^https:\/\/www\.douyin\.com\/video\/\d{15,22}$/,
+    /^https:\/\/www\.douban\.com\/group\/topic\/\d{5,14}\/$/,
+    /^https:\/\/(?:www\.xiaohongshu\.com\/explore|www\.rednote\.com\/zh\/discovery\/item)\/[a-f0-9]{24}$/,
+  ]
+  return platforms[matches.findIndex((x) => x.test(url))]
+}
+const ok = (cond, reason) => {
+  if (!cond) throw new Error('订阅数据校验失败 · ' + reason)
+}
+function keys(obj, str) {
+  ok(
+    obj &&
+      typeof obj === 'object' &&
+      !Array.isArray(obj) &&
+      Object.keys(obj).sort().join(' ') === str.split(' ').sort().join(' '),
+    '字段 ' + str,
+  )
+}
+function line(s, n) {
+  ok(
+    typeof s === 'string' &&
+      s.trim() === s &&
+      s.length &&
+      s.length <= n &&
+      !/[\x00-\x1f<>]|https?:|xsec_token|[\u202a-\u202e]/i.test(s),
+    '文字格式',
+  )
+}
+function time(s, max) {
+  ok(
+    typeof s === 'string' && Number.isFinite(Date.parse(s)) && stamp(s) === s && s <= max,
+    '北京时间 ' + String(s).slice(0, 22),
+  )
+}
+export function latest(item) {
+  return item.links
+    .map((x) => x.at)
+    .sort()
+    .at(-1)
+}
+export function ordered(items) {
+  return [...items].sort((a, b) => latest(b).localeCompare(latest(a)) || a.id.localeCompare(b.id))
+}
+export function validate(f) {
+  keys(f, 'schema checked sources items removed')
+  ok(
+    f.schema === 1 && Array.isArray(f.items) && f.items.length <= 500 && Array.isArray(f.removed),
+    '版本或容量',
+  )
+  time(f.checked, '2100')
+  keys(f.sources, platforms.join(' '))
+  for (const p of platforms) ok(status.includes(f.sources[p]), '覆盖情况')
+  const ids = new Set(),
+    urls = new Set()
+  for (const t of [...f.items, ...f.removed]) {
+    ok(
+      typeof t.id === 'string' && /^[a-z][a-z0-9-]{1,49}$/.test(t.id) && !ids.has(t.id),
+      '重复或非法编号',
+    )
+    ids.add(t.id)
+    ok(Number.isSafeInteger(t.rev) && t.rev >= 1, '修订号')
+    time(t.updated, f.checked)
+    if (f.removed.includes(t)) {
+      keys(t, 'id rev updated')
+      continue
+    }
+    keys(t, 'id rev updated category title note pick links')
+    ok(categories.includes(t.category) && typeof t.pick === 'boolean', '频道')
+    line(t.title, 46)
+    line(t.note, 140)
+    ok(Array.isArray(t.links) && t.links.length && t.links.length <= 6, '来源数')
+    for (const l of t.links) {
+      keys(l, 'url at label basis')
+      ok(typeof l.url === 'string' && source(l.url) && !urls.has(l.url), '重复或非原帖链接')
+      urls.add(l.url)
+      time(l.at, f.checked)
+      line(l.label, 32)
+      ok(['索引', '原帖', '编辑'].includes(l.basis), '证据')
+    }
+  }
+  return f
+}
+export function changed(f, seen = {}) {
+  return {
+    items: ordered(f.items.filter((t) => t.rev > (seen[t.id] || 0))),
+    removed: f.removed.filter((t) => seen[t.id] && t.rev > seen[t.id]),
+  }
+}
+export const linkFor = (t) => home + '?id=' + encodeURIComponent(t.id)
+export const haystack = (t) =>
+  [t.title, t.note, t.category, t.id, ...t.links.flatMap((s) => [s.label, s.url, source(s.url)])]
+    .join(' ')
+    .toLowerCase()
+export function find(
+  f,
+  { q = '', category = '', platform = '', date = '', pick = false, after = '', ids = null } = {},
+) {
+  const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  return ordered(
+    f.items.filter(
+      (t) =>
+        (!ids || ids.includes(t.id)) &&
+        (!category || t.category === category) &&
+        (!pick || t.pick) &&
+        (!after || Date.parse(t.updated) > Date.parse(after)) &&
+        t.links.some(
+          (l) => (!platform || source(l.url) === platform) && (!date || l.at.startsWith(date)),
+        ) &&
+        terms.every((term) => haystack(t).includes(term)),
+    ),
+  )
+}
+export function ask(f, input, now = Date.now()) {
+  const s = input.trim().toLowerCase()
+  const src = platforms.find((p) => s.includes(p))
+  const date =
+    s.includes('今天') || s.includes('今日')
+      ? day(now)
+      : s.includes('昨天')
+        ? day(+new Date(now) - 86400000)
+        : s.match(/\d{4}-\d\d-\d\d/)?.[0]
+  const category =
+    categories.find((c) => s.includes(c)) || (/值得补|入坑|考古/.test(s) ? '补课' : undefined)
+  const many = /多个来源|多个视角|多视角|不同视角|另一.{0,2}视角|对照/.test(s)
+  const id = s.match(/\/(?:video|item|topic|explore)\/([a-f0-9]{5,24})/)?.[1]
+  const rest = s
+    .replace(
+      /\d{4}-\d\d-\d\d|下班|上班|错过|值得补|考古|新帖子|新帖|新内容|有啥糖|有啥|新(?=动态)|不同视角|多个来源|多个视角|另一.{0,2}视角|多视角|对照|今天|今日|昨天|最新|最近|现在|有没有|哪些|有什么|有什么糖|什么|些糖|糖点|给我|帮我|我想|找找|看看|想看|只看|推荐|看点|内容|话题|纯稚|补课|精选|更新|新糖|动态|二创|抖音|豆瓣|小红书|一下|关于|两人|了吗|吗|的|啦|呀|吧|了|有|看|那条|哪里|在哪|出处|原片|原帖|有啥|糖|帖子|求|想|帮忙|和|跟|还|从|开始|入坑|[？?。，！!]/g,
+      ' ',
+    )
+    .trim()
+  let q = id || rest
+  const rawLink = /https?:/.test(s)
+  if (rawLink && !id) return { label: '暂时只认作品长链接。可以换成作品标题里的关键词。', items: [] }
+  const options = { category, platform: src, date, pick: s.includes('精选') }
+  let list = find(f, options).filter((t) => !many || t.links.length > 1)
+  if (!id && q) {
+    const exact = find({ ...f, items: list }, { q })
+    if (exact.length) list = exact
+    else {
+      const terms = q.match(
+        /白小纯|青稚|suk|pel|天霸|刺激杯|礼花|生日|彩排|站位|公主抱|小刺|绘本|红线|赛车|同框|直播|比赛|队内语音|采访|菜单|豆皮|花絮|预告|切片|出场|出镜/g,
+      )
+      list = terms ? list.filter((t) => terms.every((k) => haystack(t).includes(k))) : []
+    }
+  } else if (id) list = list.filter((t) => t.links.some((l) => l.url.split('/').includes(id)))
+  const label = list.length
+    ? (date ? date + ' 发布或编辑 · ' : '') +
+      '找到 ' +
+      list.length +
+      ' 条' +
+      (list.length > 5 ? '，先看最近 5 条' : '')
+    : (date ? date + ' 这期还没有匹配的原帖。' : '这期还没收录匹配的内容。') +
+      '可以换个关键词，或查看全部。'
+  return { label, items: list.slice(0, 5) }
+}
+export function describe(f, items = f.items) {
+  return [
+    '春至 · ' + f.checked.slice(0, 16).replace('T', ' ') + ' 北京时间核对',
+    platforms.map((k) => k + ' ' + f.sources[k]).join(' / '),
+    '下列日期指来源发布或编辑时间。索引未核实画面，粉丝观点仅供交流。',
+    ...items.map(
+      (t) =>
+        '【' +
+        t.category +
+        '】' +
+        t.title +
+        '\n' +
+        t.note +
+        '\n' +
+        t.links
+          .map(
+            (l) =>
+              source(l.url) +
+              ' · ' +
+              l.label +
+              ' · ' +
+              l.at.slice(0, 16).replace('T', ' ') +
+              ' (' +
+              l.basis +
+              ') ' +
+              l.url,
+          )
+          .join('\n') +
+        '\n' +
+        linkFor(t),
+    ),
+  ].join('\n\n')
+}

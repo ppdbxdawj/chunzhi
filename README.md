@@ -1,5 +1,13 @@
 # 春至
 
+## [纯稚新糖速递](https://ppdbxdawj.github.io/chunzhi/news/)
+
+看白小纯和青稚的公开动态、同题剪辑与补课索引。可以按来源筛选、查作品、保存未读进度，无需站内账号。
+
+[接入 Agent](https://ppdbxdawj.github.io/chunzhi/news/agent/)　·　[订阅 JSON](https://ppdbxdawj.github.io/chunzhi/news/feed.json)　·　[源码、运行与校验](news/)
+
+## 听歌和桌面
+
 [听歌手记](https://ppdbxdawj.github.io/chunzhi/)　·　[九款静态皮肤](https://ppdbxdawj.github.io/chunzhi/skins/)　·　[互动桌宠](https://ppdbxdawj.github.io/chunzhi/pets/)
 
 ## 分你一只耳机
