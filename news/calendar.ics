@@ -21,18 +21,18 @@ URL:https://ppdbxdawj.github.io/chunzhi/news/?event=meet
 END:VEVENT
 BEGIN:VEVENT
 UID:next@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261217T023600Z
-LAST-MODIFIED:20261217T023600Z
-SEQUENCE:1
+DTSTAMP:20261217T133900Z
+LAST-MODIFIED:20261217T133900Z
+SEQUENCE:2
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261219
-SUMMARY:17 日先看单挑，傍晚六点再看四人赛
+SUMMARY:刺激杯次轮，第四场回顾和积分榜已发布
 LOCATION:成都 · 刺激杯
-DESCRIPTION:春至 · 赛事 · 比赛\n12 月 17 日，16:25 开始赛前
- 分析，17:15 看小纯对凌杀。18:00 接着看四人赛，次轮两
- 天要决出最后六个总决赛名额。天霸和 TEC 是否出战，见
-  16 日的首轮赛果。\nhttps://ppdbxdawj.github.io/chunzhi/news/?event
- =next
+DESCRIPTION:春至 · 赛事 · 比赛\n12 月 17 日的四人赛从 18:00 
+ 开打。想补第四场，联赛把局内回顾和打完这场的总积
+ 分榜分成了两条，点开都会看到赛果。小纯对凌杀的单
+ 挑另列，四人赛次轮还有 18 日的比赛。\nhttps://ppdbxdawj.gi
+ thub.io/chunzhi/news/?event=next
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=next
 END:VEVENT
 BEGIN:VEVENT
