@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checked": "2026-12-17T16:33+08:00",
+  "checked": "2026-12-17T18:39+08:00",
   "items": [
     {
       "id": "meet",
@@ -372,13 +372,25 @@
       "time": "17:15",
       "kind": "比赛",
       "who": "bai",
-      "stage": "lineup",
-      "tag": "对阵已定",
+      "stage": "result",
+      "tag": "赛后战报",
       "place": "成都 · 单挑王 32 进 16",
-      "title": "白小纯对凌杀，下午五点一刻开打",
-      "body": "12 月 17 日的线下单挑从 16:50 开始。想看小纯，认准第二场，湖南 TEC 的白小纯对杭州 LGD 的凌杀。联赛和战队给出的时间都是 17:15。",
-      "hint": "蹲这场战报",
+      "title": "白小纯对凌杀，单挑王赛后战报出炉",
+      "body": "12 月 17 日成都站的第二场单挑，湖南 TEC 白小纯对杭州 LGD 凌杀。联赛和湖南 TEC 都发了战报。这场单独计分，和晚上的四人赛分开看。",
+      "hint": "等这场的完整回放",
       "refs": [
+        [
+          "PEL · 白小纯对凌杀战报",
+          "https://www.sina.cn/news/detail/5377172120274746.html"
+        ],
+        [
+          "湖南 TEC · 赛后战报",
+          "https://www.sina.cn/news/detail/5377173418675088.html"
+        ],
+        [
+          "PEL · 当日两场单挑汇总",
+          "https://www.sina.cn/news/detail/5377173160722968.html"
+        ],
         [
           "PEL · 当日单挑赛程",
           "https://www.sina.cn/news/detail/5377143757343020.html"
@@ -404,10 +416,18 @@
           "https://www.douyu.com/999"
         ]
       ],
-      "export": true,
+      "export": false,
       "end": "2026-12-17",
-      "rev": 2,
-      "updated": "2026-12-17T16:33+08:00"
+      "score": [
+        [
+          "白小纯",
+          "6 比 5",
+          "凌杀"
+        ]
+      ],
+      "expl": "白小纯以 6 比 5 战胜凌杀，晋级单挑王十六强。",
+      "rev": 3,
+      "updated": "2026-12-17T18:39+08:00"
     },
     {
       "id": "duel-online",
