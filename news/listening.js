@@ -30,14 +30,32 @@ function latestRecord({ edition, stories }) {
   return summary
 }
 
+// Qingzhi's dated entries live in the listening page, separate from the Bai export.
+const qingzhiRecord = {
+  at: '2026-12-18T01:11:38+08:00',
+  player: '青稚',
+  badge: '位置变化',
+  title: '《天亮以前说再见》本期未显示',
+  detail: '《命运》#3 → #2，原 3–86 项前移至 2–85',
+  playlist: '../#playlist/qingzhi',
+  path: '../#journal/qz-1218-2',
+  compare: true,
+}
+
 async function showRecord(panel) {
   const response = await fetch('../edition.json', { cache: 'no-cache', credentials: 'omit', redirect: 'error' })
   if (!response.ok) return
-  const record = latestRecord(await response.json())
-  if (!record) return
+  const data = await response.json()
+  if (data.edition !== 1 || !Array.isArray(data.stories)) return
+  const bai = latestRecord(data)
+  const record = !bai || bai.at < qingzhiRecord.at ? qingzhiRecord : bai
+  if (record.playlist) {
+    panel.querySelector('h2 a').href = record.playlist
+    panel.querySelector('.recordLinks a').href = record.playlist
+  }
   const time = panel.querySelector('time')
   time.dateTime = record.at
-  time.textContent = `白小纯 · ${record.at.slice(5, 10).replace('-', '.')} ${record.at.slice(11, 16)}`
+  time.textContent = `${record.player || '白小纯'} · ${record.at.slice(5, 10).replace('-', '.')} ${record.at.slice(11, 16)}`
   time.hidden = false
   if (record.badge) {
     let badge = panel.querySelector('.recordBadge')
