@@ -37,7 +37,7 @@ jobs:
   radar:
     if: >-
       github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
-      (github.event_name == 'workflow_dispatch' || vars.CHUNZHI_RADAR_ROUTES != '' || secrets.CHUNZHI_PUBLISH_TOKEN != '')
+      (github.event_name == 'workflow_dispatch' || vars.CHUNZHI_RADAR_ROUTES != '' || vars.CHUNZHI_EDGE_URL != '')
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -83,9 +83,12 @@ jobs:
             echo "微博热搜上游暂未响应近6小时整点榜，保留当前最近一份有效快照。"
           fi
       - name: 零构建同步微博热搜至边缘数据层（若已配置 R2）
-        if: vars.CHUNZHI_EDGE_URL != '' && secrets.CHUNZHI_PUBLISH_TOKEN != ''
+        if: vars.CHUNZHI_EDGE_URL != ''
         working-directory: news
-        run: node publish-edge.mjs weibo-sample.json
+        run: |
+          if [ -n "$CHUNZHI_PUBLISH_TOKEN" ]; then
+            node publish-edge.mjs weibo-sample.json
+          fi
         env:
           CHUNZHI_EDGE_URL: ${{ vars.CHUNZHI_EDGE_URL }}
           CHUNZHI_PUBLISH_TOKEN: ${{ secrets.CHUNZHI_PUBLISH_TOKEN }}
