@@ -81,6 +81,10 @@ node channels.mjs ical events.json > /tmp/calendar.ics
 
 每小时看芒果 TV 的公开目录时，同时对照[正片和预告](https://www.mgtv.com/h/914227.html)、[沉浸版](https://www.mgtv.com/h/916176.html)。标题、预告日期和嘉宾比总页的“更新至”更具体。能确认正片时，在原预告上增加直达链接并更新状态，不发一件事的两条通知。需要会员的内容只留公开片名、目录、提示和原站链接。
 
+## 改样式前必须参考
+
+涉及网页、插画或分享图时，先打开 [Soft Altitude 原图](documents/designs/soft-altitude.jpg)，按 [青白云景视觉规范](documents/designs/soft-altitude_design_system.md) 设计并对照截图验收。以原图的构图和材质为准，整体保持青白。只更新内容数据时不改样式。
+
 ## 生成刊期与上线
 
 在 news 目录运行下面的命令。无运行依赖。前三行可独立离线操作，机器人只预览。

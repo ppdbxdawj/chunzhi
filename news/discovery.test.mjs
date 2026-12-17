@@ -8,6 +8,7 @@ import {
   cleanProgress,
   orderSteps,
   findScenes,
+  footageAnswer,
   recentPicks,
   periods,
   stepKey,
@@ -183,4 +184,92 @@ test('标题随内容走，换封面后不会把厨房选片说成绘本', () =>
   const kitchen = index.find((m) => m.id === 'kitchen')
   assert.equal(cardTitle(readCard(cardKey(2, [kitchen]), index).entries), kitchen.name)
   assert.notEqual(cardTitle([kitchen, ...list]), covers[2].line)
+})
+test('口语找原片问法可命中对应名场面，且不破坏短词精确匹配', () => {
+  assert.equal(findScenes(index, '蒜苗原片')[0]?.id, 'kitchen')
+  assert.equal(findScenes(index, '买菜清单出处')[0]?.id, 'kitchen')
+  assert.equal(findScenes(index, '泪海哪一期')[0]?.id, 'tears-to-snow')
+  assert.ok(findScenes(index, '雪山正片').some((m) => m.id === 'snow-talk' || m.id === 'tears-to-snow'))
+  assert.equal(findScenes(index, '8.5')[0]?.id, 'one-point-five')
+  assert.equal(findScenes(index, 'cczz出场')[0]?.id, 'find-suk')
+  assert.ok(findScenes(index, '想看正片').length >= 1)
+})
+const video = (id) => archive.items.find((t) => t.id === id)
+test('蒜苗和买菜清单先给加更原片，再给各自的饭剪，不依赖资料顺序', () => {
+  const shopping = video('v-shopping-list')
+  const [list, garlic, episode] = shopping.refs
+  const data = { items: [{ ...shopping, refs: [garlic, list, episode] }] }
+  for (const q of ['蒜苗原片', '蒜苗', '请问「认蒜苗」在哪一期？', '请问，蒜苗原片在哪看？', '买菜清单出处']) {
+    const result = footageAnswer(q, data, moments)
+    const clip = q.includes('清单') ? list : garlic
+    assert.ok(result, q)
+    assert.equal(result.momentId, 'kitchen', q)
+    assert.match(result.title + result.note, /加更版第五期/)
+    assert.deepEqual(result.links.map((l) => l.url), [episode[1], clip[1]], q)
+    assert.match(result.links[0].label, /原片.*采购食材/)
+    assert.match(result.links[1].label, /饭剪|同担剪辑/)
+    assert.ok(result.links[1].label.includes(clip[0].split(' · ')[1]))
+  }
+  assert.deepEqual(data.items[0].refs, [garlic, list, episode])
+})
+test('还好有你在是同担剪辑标题，指路沉浸版第六期上并保留会员提示', () => {
+  const [episode, directory] = video('v-immersive-six').refs
+  for (const q of ['还好有你在哪一期', '还好有你在原片', '成长经历是哪一期']) {
+    const result = footageAnswer(q, archive, moments)
+    assert.ok(result, q)
+    assert.equal(result.momentId, 'glad-you-were-there')
+    assert.match(result.title + result.note, /沉浸版第六期上/)
+    assert.match(result.note, /同担剪辑.*标题/)
+    assert.match(result.note + result.links[0].label, /会员/)
+    assert.equal(result.links[0].url, episode[1])
+    assert.doesNotMatch(result.links[0].label, /还好有你在/)
+    assert.notEqual(result.links[0].url, directory[1])
+  }
+})
+test('其他明确线索区分节目正片、短片和沉浸版选集', () => {
+  for (const [q, id, ref, moment, hint] of [
+    ['泪海哪一期', 'v-blanket', 0, 'tears-to-snow', /第五期上/],
+    ['雪山告白', 'v-snow', 0, 'snow-talk', /第七期下/],
+    ['cczz出场原片', 'v-return', 0, 'find-suk', /第八期下/],
+    ['出场是哪一期', 'v-return', 0, 'find-suk', /33:17/],
+    ['四选一先救根嘛', 'v-rescue', 0, 'rescue-choice', /节目短片/],
+    ['干豆皮正片', 'v-beancurd', 2, 'beancurd-and-menu', /采购食材/],
+    ['分享音乐在哪里看', 'v-immersive-music', 0, 'immersive', /会员/],
+    ['零帧起吵原片', 'v-immersive-four', 0, '', /会员/],
+    ['８.５ 分原片', 'v-immersive-six', 1, 'one-point-five', /沉浸版第六期下/],
+  ]) {
+    const result = footageAnswer(q, archive, moments)
+    assert.ok(result, q)
+    assert.equal(result.momentId, moment, q)
+    assert.equal(result.links[0].url, video(id).refs[ref][1], q)
+    assert.match(result.title + result.note + result.links[0].label, hint, q)
+    assert.ok(result.links.length >= 1 && result.links.length <= 3)
+    assert.equal(new Set(result.links.map((l) => l.url)).size, result.links.length)
+  }
+})
+test('打分指路到共用选集和切片，不把第六期上当下集，也不在缺少期数依据时猜', () => {
+  const result = footageAnswer('打分第几期', archive, moments)
+  assert.ok(result)
+  assert.match(result.links[0].label, /选集/)
+  assert.doesNotMatch(result.links[0].label, /原片|正片/)
+  assert.equal(result.links[1].url, video('v-marks').refs[0][1])
+  assert.equal(footageAnswer('8.5', archive, null), null)
+})
+test('缺资料不猜，撤下节目链接后不拿饭剪顶替，目录未载入不返回失效的名场面', () => {
+  const shopping = video('v-shopping-list')
+  const [list, garlic, episode] = shopping.refs
+  for (const data of [null, {}, { items: [] }, { items: [{ ...shopping, refs: [list, garlic] }] }])
+    assert.equal(footageAnswer('蒜苗', data, moments), null)
+  const updated = [episode[0], episode[1] + '&updated=1']
+  const result = footageAnswer('蒜苗', { items: [{ ...shopping, refs: [updated] }] }, null)
+  assert.equal(result.momentId, '')
+  assert.deepEqual(result.links.map((l) => l.url), [updated[1]])
+})
+test('宽泛问句、粘贴链接、局部撞词、仅有预告或二创的内容不直达', () => {
+  for (const q of [
+    '', '想看正片', '在哪一期', '后会友期', '第6期下', '白小纯', '今天有新糖吗',
+    'https://example.org/?q=蒜苗原片', '蒜苗怎么种', '18.5', '8.50', '买菜清单 雪山',
+    '公主抱原片', '削萝卜原片', '黄山一日游原片', '比赛结果', '蒜苗原帖', '打分', '出场',
+  ])
+    assert.equal(footageAnswer(q, archive, moments), null, q)
 })

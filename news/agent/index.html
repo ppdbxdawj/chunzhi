@@ -4,18 +4,29 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#fff" />
+    <meta name="theme-color" content="#d8f5f5" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"
     />
-    <title>春至 · 订阅小报与 Agent 接入</title>
+    <title>春至 · 订阅纯稚小报、RSS、日历与 Agent / MCP 接入</title>
     <meta
       name="description"
-      content="把白小纯和青稚的更新交给自己的助手。可复制订阅指令、订阅 RSS，或用本机 MCP 和命令行查看公开来源。"
+      content="订阅白小纯与青稚的日报、周报、月报 RSS 与 iCal 公开赛历，或通过 llms.txt、CLI 与 13 个本机只读 MCP 工具接入自己的 AI 助手。"
     />
-    <link rel="stylesheet" href="../style.css" />
-    <link rel="stylesheet" href="agent.css?v=3.0" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+    <link rel="canonical" href="https://ppdbxdawj.github.io/chunzhi/news/agent/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="春至" />
+    <meta property="og:url" content="https://ppdbxdawj.github.io/chunzhi/news/agent/" />
+    <meta property="og:title" content="春至 · 订阅纯稚小报、RSS 与 Agent / MCP 接入" />
+    <meta property="og:description" content="支持日/周/月报 RSS、iCal 赛历订阅，以及 CLI 与 13 个本机只读 MCP 工具。" />
+    <meta property="og:image" content="https://ppdbxdawj.github.io/chunzhi/news/og-cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ppdbxdawj.github.io/chunzhi/news/og-cover.jpg" />
+    <link rel="stylesheet" href="agent.css?v=5.1" />
+    <script src="../comfort.js"></script>
     <link rel="icon" href="../mark.svg" />
     <link rel="alternate" type="application/rss+xml" title="春至 · 纯稚新糖速递" href="../rss.xml" />
     <script type="module" src="copy.js?v=3.1"></script>
@@ -23,16 +34,23 @@
   <body>
     <header>
       <div class="bar container">
-        <a class="brand" href="../"><img src="../mark.svg" width="32" height="32" alt="" />春至</a>
-        <div class="right"><a href="../">回春至 →</a></div>
+        <a class="brand" href="../">
+          <img src="../mark.svg" width="32" height="32" alt="" />
+          <svg class="brandName" role="img"><title>春至</title><use href="../icons.svg?v=5.1#chunzhi" /></svg>
+        </a>
+        <div class="right"><a href="../">回春至<svg class="linkIcon" aria-hidden="true"><use href="../icons.svg?v=5.1#go" /></svg></a></div>
       </div>
     </header>
     <main class="container guide">
       <section class="cover">
-        <span class="eyebrow">白小纯 × 青稚</span>
-        <h1>新糖订阅</h1>
+        <div>
+          <span class="eyebrow">白小纯 × 青稚</span>
+          <h1>新糖订阅</h1>
+        </div>
         <img
           src="../summer.webp?v=face-to-face"
+          width="2061"
+          height="763"
           alt="戴眼镜的 8 号和高一点的 1 号相视而笑，手里的小兔子和小刺猬由一根红线牵着。"
         />
       </section>
@@ -78,7 +96,7 @@
         </div>
         <div class="preview" id="preview" aria-live="polite"></div>
         <button type="button" class="primary big" data-copy="prompt">
-          <svg aria-hidden="true"><use href="../icons.svg#copy" /></svg>复制给我的助手
+          <svg aria-hidden="true"><use href="../icons.svg?v=5.1#copy" /></svg>复制给我的助手
         </button>
         <p id="note" class="fine">复制后记得发给助手。随时都能换个问法再读一次。</p>
         <details id="promptView" class="raw">

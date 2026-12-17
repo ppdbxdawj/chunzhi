@@ -7,13 +7,13 @@ import { report, reportTypes } from './reader.js'
 const lines = {
   'detail-company': '《后会友期》的「还好有你在」剪辑，把两个人互相照应的小动作串在了一起。',
   'entry-cczz': '这支双人出场，标题里连他俩的名字都没有。下次找不到，试试搜「cczz」。',
-  'teammate-ob': '按切片作者的说法，星 y 借小纯的会员看节目，还给「纯纯稚稚请和好」点了赞。这个赞该算谁的？',
+  'teammate-ob': '按切片作者的说法，星 y 借小纯的会员看节目，顺手给「纯纯稚稚请和好」点了赞。',
   picturebook: '小纯是刺猬，青稚是兔子。到了绘本里，兔子偏偏叫小白，刺猬偏偏叫小刺。',
-  hug: '光顾着看抱起来那一下了？有人把他俩对视的几秒单独剪出来了。',
+  hug: '除了公主抱那一下，这支把两个人对视的那几秒单独剪出来了。',
   racing: '赛车剪辑里，小纯挑来挑去，最后挑的对手还是青稚。',
-  strangers: '看完这支再想想，谁家陌生人是这样的？',
+  strangers: '嘴上说着不熟，日常相处的小细节全被收进了这支剪辑里。',
   calling: '听惯了解说喊「青稚」，再听小纯叫一声「庆波」。',
-  positions: '先找站在中间的 Suk，再对照两次彩排和一次直播。两个人的站位是怎么变的？',
+  positions: '先找站在中间的 Suk，再对照两次彩排和正式直播里两个人的站位变化。',
   newcoat: '礼根说的是「我们」都穿了新衣服，连庆波身上那件也惦记着。',
   voicepack: '语音包挨在一起，片尾也挨在一起。青稚的背影过去，接着就是小纯的正脸。',
   'team-mic': '想补青稚哄小纯的那段，直接翻《天霸麦霸》第十二期。',
@@ -151,7 +151,7 @@ export function makeBrief(feed, docs = {}, period = 'day', date = day(), now = D
     included.has('picturebook') &&
     picks.some((t) => t.id === 'hug' && t.links.some((l) => l.label.includes('视线')))
   )
-    lead = '公主抱那几秒，第二遍记得看眼神。还有，绘本里的兔子怎么叫小白呀？'
+    lead = '公主抱那几秒记得留意眼神；绘本里的兔子和刺猬，名字刚好和他俩反过来。'
   else if (picks[0]?.id === 'detail-company' && picks[1]?.id === 'entry-cczz')
     lead = '先看《后会友期》里他俩怎么照顾对方，再看双人出场。'
   else if (included.has('positions') && included.has('calling'))

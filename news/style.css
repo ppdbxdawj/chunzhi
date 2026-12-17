@@ -10,16 +10,10 @@
   --pale: #edf6ef;
   --teal: #126b5c;
   --paper: #fcfaf5;
-  font:
-    15px/1.65 system-ui,
-    -apple-system,
-    'PingFang SC',
-    'Microsoft Yahei',
-    sans-serif;
+  font: 15px/1.65 var(--cloud-face);
   color: var(--ink);
   background: var(--paper);
   text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
 }
 body,
 h1,
@@ -163,35 +157,6 @@ nav a[aria-current] {
 .dark svg {
   color: #efefae;
 }
-.hero {
-  position: relative;
-  isolation: isolate;
-  border-radius: 18px;
-  background: linear-gradient(110deg, #fff1d9, #fff6de 44%, #ffedcf);
-  margin: 20px 0 12px;
-  overflow: hidden;
-}
-.hero:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image:
-    linear-gradient(#bc8f5522 1px, transparent 1px),
-    linear-gradient(90deg, #bc8f5522 1px, transparent 1px);
-  background-size: 14px 14px;
-  mask-image: linear-gradient(90deg, black, transparent 58%);
-}
-.art {
-  position: absolute;
-  bottom: -1px;
-  right: -1px;
-  width: 56%;
-  z-index: -1;
-}
-.lead {
-  padding: 34px 0 33px 4%;
-}
 .kicker {
   color: var(--green);
   font-weight: 650;
@@ -207,46 +172,6 @@ nav a[aria-current] {
   border-radius: 50%;
   background: #d67747;
   box-shadow: 0 0 0 4px #ffe5b6;
-}
-.lead h1 {
-  font-size: clamp(36px, 3.9vw, 51px);
-  line-height: 1.3;
-  margin: 8px 0 5px;
-  letter-spacing: 0.025em;
-  color: #123d33;
-  font-weight: 850;
-}
-.lead h1 span {
-  position: relative;
-  color: #ce5439;
-}
-.lead h1 span:after {
-  content: '';
-  position: absolute;
-  bottom: 1px;
-  left: 0;
-  width: 100%;
-  height: 0.24em;
-  transform: rotate(-3deg);
-  border-radius: 45%;
-  background: #ffd592;
-  z-index: -1;
-}
-.lead p {
-  font-size: 15px;
-  letter-spacing: 0.045em;
-  color: #3b6558;
-}
-.heroBtn {
-  margin-top: 20px;
-  color: var(--green);
-  background: #ffffffec;
-  box-shadow: 0 2px 7px #1067500c;
-  padding: 9px 15px;
-  border-radius: 100px;
-}
-.heroBtn:hover {
-  box-shadow: 0 3px 12px #10675020;
 }
 .columns {
   display: grid;
@@ -404,27 +329,29 @@ article,
   border-radius: 50%;
 }
 .icon {
-  width: 36px;
-  color: #667970;
+  width: 44px;
+  min-height: 44px;
+  color: var(--sub);
   border-radius: 10px;
   flex: none;
 }
 .icon svg {
-  width: 19px;
-  height: 19px;
+  width: 21px;
+  height: 21px;
 }
 .icon:hover,
 .line:hover,
 .source:hover {
-  background: #ecf5ef;
+  background: var(--tint);
   color: var(--green);
 }
 .meta .icon {
   margin: -5px -7px -5px auto;
 }
-.icon[aria-pressed='true'] svg {
-  fill: #f9be54;
-  stroke: #91621f;
+:is([data-act='save'], [data-scene-save])[aria-pressed='true'] svg {
+  fill: var(--green);
+  stroke: var(--green);
+  --ribbon-slot: var(--paper);
 }
 .saved {
   color: #987020;
@@ -462,16 +389,16 @@ article.read h2 {
   font-size: 13px;
   gap: 6px;
   padding: 6px 10px;
-  font-weight: 550;
+  font-weight: 500;
   min-height: 34px;
   max-width: 100%;
   text-align: left;
   overflow-wrap: anywhere;
 }
 .source svg {
-  height: 14px;
-  width: 14px;
-  color: #61766d;
+  height: 15px;
+  width: 15px;
+  stroke-width: 2;
 }
 .source b,
 .platform {
@@ -510,21 +437,27 @@ article.read h2 {
   font-size: 13px;
   flex: none;
 }
-.attrs .icon svg {
-  height: 17px;
-}
 .attrs button[aria-pressed='true'] {
-  color: #06765e;
-  font-weight: 600;
+  color: var(--green);
+  font-weight: 500;
 }
 .attrs button {
-  min-height: 34px;
+  min-height: 44px;
 }
 .attrs .icon {
   margin-right: -7px;
 }
-.attrs svg {
-  width: 16px;
+.attrs [data-act='read'] svg {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.4px solid currentColor;
+  stroke-width: 2.2;
+  padding: 1px;
+}
+.attrs [data-act='read'][aria-pressed='true'] svg {
+  background: var(--green);
+  stroke: var(--paper);
 }
 .controls .attrs {
   margin-left: auto;
@@ -829,13 +762,6 @@ textarea {
   .controls {
     flex-wrap: wrap;
   }
-  .art {
-    width: 61%;
-    right: -4%;
-  }
-  .lead {
-    padding: 24px 0 24px 4%;
-  }
 }
 @media (max-width: 800px) {
   .columns {
@@ -865,20 +791,7 @@ textarea {
   .bar {
     height: 60px;
   }
-  .art {
-    width: 63%;
-  }
-  .lead h1 {
-    font-size: 33px;
-  }
-  .lead {
-    padding: 22px 0 21px 4%;
-  }
-  .hero {
-    margin: 15px 0 18px;
-  }
-  .github,
-  nav a:first-child {
+  .github {
     display: none;
   }
   nav {
@@ -890,20 +803,8 @@ textarea {
   .tabs {
     height: 42px;
   }
-  .lead p {
-    font-size: 14px;
-  }
-  .heroBtn {
-    margin-top: 15px;
-    padding: 7px 12px;
-    min-height: 34px;
-    font-size: 13px;
-  }
   .container {
     width: 94%;
-  }
-  .heroBtn svg {
-    width: 15px;
   }
   article h2 {
     font-size: 19px;
@@ -923,9 +824,6 @@ textarea {
   .bar {
     gap: 16px;
     height: 57px;
-  }
-  nav a:nth-child(n + 3) {
-    display: none;
   }
   .container {
     width: calc(100% - 28px);
@@ -952,35 +850,6 @@ textarea {
   .dark svg {
     width: 16px;
   }
-  .hero {
-    margin: 14px 0 15px;
-    border-radius: 17px;
-  }
-  .art {
-    width: 73%;
-    right: -12%;
-    bottom: -1%;
-    max-width: 330px;
-  }
-  .lead {
-    padding: 19px 0 17px 5%;
-  }
-  .lead h1 {
-    font-size: clamp(22px, 6.4vw, 31px);
-    margin: 5px 0 4px;
-    letter-spacing: 0;
-  }
-  .lead p {
-    font-size: 12px;
-    letter-spacing: 0;
-    max-width: 143px;
-    line-height: 1.53;
-  }
-  .lead .dot {
-    display: block;
-    height: 0;
-    overflow: hidden;
-  }
   .kicker {
     font-size: 11px;
     letter-spacing: 0.02em;
@@ -990,16 +859,6 @@ textarea {
     width: 6px;
     height: 6px;
     box-shadow: 0 0 0 3px #ffe5b6;
-  }
-  .heroBtn {
-    font-size: 12px;
-    padding: 6px 10px;
-    gap: 5px;
-    margin-top: 10px;
-    min-height: 32px;
-  }
-  .heroBtn svg:last-child {
-    width: 12px;
   }
   .tabs {
     margin-bottom: 11px;
@@ -1042,9 +901,6 @@ textarea {
   .attrs {
     font-size: 12px;
     gap: 10px;
-  }
-  .attrs svg {
-    width: 15px;
   }
   .source {
     padding: 6px 9px;
@@ -1093,21 +949,9 @@ textarea {
   .bar {
     gap: 10px;
   }
-  .art {
-    right: -13%;
-    width: 75%;
-  }
   .dark {
     padding: 6px 9px;
   }
-  .lead h1 {
-    font-size: 21px;
-  }
-}
-.art {
-  max-height: 100%;
-  object-fit: contain;
-  object-position: right bottom;
 }
 .dateBtn {
   font-variant-numeric: tabular-nums;
@@ -1122,19 +966,6 @@ article h2,
 article p {
   text-wrap: pretty;
 }
-@media (max-width: 590px) {
-  .art {
-    right: -7%;
-    width: 77%;
-    max-width: 365px;
-  }
-}
-@media (max-width: 365px) {
-  .art {
-    width: 74%;
-    right: -8%;
-  }
-}
 .switch span {
   pointer-events: none;
 }
@@ -1143,23 +974,7 @@ article p {
   z-index: 1;
 }
 
-.mascots {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 52%;
-  display: block;
-  overflow: visible;
-}
-.mascots .art {
-  width: 108%;
-  max-width: none;
-  z-index: 0;
-  transition: transform 0.3s;
-}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .mascots:hover .art {
-    transform: scale(1.025) rotate(-1deg);
-  }
   .shelves button:hover svg:first-child {
     transform: translateY(-2px) rotate(-6deg);
   }
@@ -1397,12 +1212,6 @@ dialog .matches article {
   .shelves button small {
     display: none;
   }
-  .mascots {
-    width: 50%;
-  }
-  .mascots .art {
-    right: -6%;
-  }
 }
 @media (max-width: 800px) {
   .shelves {
@@ -1422,13 +1231,6 @@ dialog .matches article {
     width: 29px;
     height: 28px;
   }
-  .mascots .art {
-    right: -11%;
-    width: 120%;
-  }
-  .mascots {
-    width: 51%;
-  }
   #list article h2 {
     font-size: 18px;
   }
@@ -1440,29 +1242,6 @@ dialog .matches article {
   }
 }
 @media (max-width: 590px) {
-  .hero {
-    margin: 12px 0 6px;
-  }
-  .lead {
-    padding: 18px 0 16px 4.7%;
-  }
-  .lead p {
-    max-width: none;
-    font-size: 12px;
-  }
-  .heroBtn {
-    font-size: 12px;
-    min-height: 34px;
-    margin-top: 12px;
-  }
-  .mascots {
-    width: 49%;
-  }
-  .mascots .art {
-    width: 165%;
-    max-width: 380px;
-    right: -25%;
-  }
   .shelves {
     margin: 8px 0 0;
     gap: 6px;
@@ -1520,10 +1299,6 @@ dialog .matches article {
   .shelves button {
     font-size: 11.5px;
   }
-  .heroBtn {
-    padding: 5px 8px;
-    font-size: 11px;
-  }
   .actions {
     gap: 6px;
   }
@@ -1535,12 +1310,6 @@ dialog .matches article {
   }
   .meta i {
     display: none;
-  }
-  .mascots .art {
-    width: 158%;
-  }
-  .lead p {
-    font-size: 11px;
   }
 }
 

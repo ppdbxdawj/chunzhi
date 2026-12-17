@@ -143,8 +143,134 @@ export const normalize = (s) =>
     .replace(/白小纯|bxc/g, '小纯')
     .replace(/qzz/g, '青稚')
     .replace(/[，、。\s「」！？!?"'·]+/g, '')
-export function findScenes(index, q) {
-  const parts = q.trim().split(/\s+/).map(normalize).filter(Boolean)
+const FOOTAGE_RE = /原片|正片|完整版|出处|哪一期|第几期|哪期|在哪儿?看|在哪里看|哪里看/u
+export const hasFootageIntent = (q) => FOOTAGE_RE.test(String(q || ''))
+export function cleanSearchTerm(part) {
+  const raw = String(part || '').trim()
+  if (!raw || /^https?:/i.test(raw)) return raw
+  const noPrefix = raw
+    .replace(/^(?:帮我找|我想看|想看|找一下|找找|搜一下|请问|求问|求)(?=.{2,})/u, '')
+    .replace(/^(?:找|搜|看)(?=.{2,})/u, '')
+    .trim()
+  const cleaned = noPrefix
+    .replace(
+      /(?:的)?(?:原片|正片|完整版|出处|是哪一期|哪一期|第几期|哪期|在哪儿?看|在哪里看|哪里看|视频|片段|回放|原帖)+(?:吗|呀|呢|吧|啦)?$/u,
+      '',
+    )
+    .replace(/(?:吗|呀|呢|吧|啦)$/u, '')
+    .trim()
+  if (cleaned.length >= 2 || /^\d+(?:\.\d+)?$/.test(cleaned)) return cleaned
+  if (FOOTAGE_RE.test(raw)) return '正片'
+  if (/视频/.test(raw)) return '视频'
+  return raw
+}
+// A scene can span several episodes. Only route an exact cue to a known reference,
+// never to the first video in a matching scene or the first link in an archive row.
+const footageGuides = [
+  {
+    terms: ['蒜苗', '认蒜苗', '认菜'],
+    id: 'v-shopping-list', part: '采购食材', clip: '认蒜苗', moment: 'kitchen',
+    title: '认蒜苗 · 加更版第五期',
+    note: '在「采购食材」里找两个人逛菜摊的那段。',
+  },
+  {
+    terms: ['买菜清单', '买菜单', '清单篇', '买菜事变'],
+    id: 'v-shopping-list', part: '采购食材', clip: '清单篇', moment: 'kitchen',
+    title: '买菜清单 · 加更版第五期',
+    note: '在「采购食材」里找两个人抢着看清单的那段。',
+  },
+  {
+    terms: ['豆皮', '干豆皮', '湿豆皮', '干湿豆皮', '挑豆皮'],
+    id: 'v-beancurd', part: '采购食材', clip: '挑豆皮', moment: 'beancurd-and-menu',
+    title: '挑豆皮 · 加更版第五期',
+    note: '从买菜那段看起，和后来聊菜单卡的「第三次谈话」分开看。',
+  },
+  {
+    terms: ['还好有你在', '还好有你', '成长经历', '青稚坦言想和好', '沉浸版第六期上', '沉浸版第6期上'],
+    id: 'v-immersive-six', part: '第6期上', moment: 'glad-you-were-there',
+    title: '聊成长经历 · 沉浸版第六期上',
+    note: '「还好有你在」是同担剪辑的标题。节目选集里找「青稚坦言想和好」。',
+  },
+  {
+    terms: ['零帧起吵', '青稚小纯零帧起吵', '小纯聊心结被青稚气红温'],
+    id: 'v-immersive-four', part: '第4期上',
+    title: '零帧起吵 · 沉浸版第四期上',
+    note: '在 11 月 6 日上集找白小纯聊心结的那段。',
+  },
+  {
+    terms: ['分享音乐', '青稚小纯分享音乐'],
+    id: 'v-immersive-music', part: '沉浸版目录', moment: 'immersive',
+    title: '分享音乐 · 沉浸版 12 月 11 日下集',
+    note: '在目录里选「青稚白小纯分享音乐」。',
+  },
+  {
+    terms: ['8.5', '8.5分', '八点五', '八点五分', '友谊评分', '友情打分', '友谊打分', '青稚给小纯打分'],
+    withIntent: '打分',
+    id: 'v-marks', part: '沉浸版选集', clip: '打分切片', moment: 'one-point-five',
+    title: '友谊打分 · 沉浸版第六期下',
+    note: '选 11 月 20 日下集「青稚给白小纯友谊评分8.5」。沉浸版部分内容需会员。',
+  },
+  {
+    terms: ['泪海', '青稚泪海', '青雉泪海', '裹毯落泪', '裹着毯子哭', '青稚哭了'],
+    id: 'v-blanket', part: '第5期上', moment: 'tears-to-snow',
+    title: '裹毯落泪 · 第五期上',
+    note: '配《泪海》的是同担剪辑。想看前后文，从正片 30:33 看起。',
+  },
+  {
+    terms: ['雪山', '雪山谈心', '雪山告白', '雪山表白', '雪山对谈', '重新认识', '你就是很好的人'],
+    id: 'v-snow', part: '第7期下', moment: 'snow-talk',
+    title: '雪山谈心 · 第七期下',
+    note: '从《重新认识》20:25 看起。想听「你就是很好的人」，翻到 34:43。',
+  },
+  {
+    terms: ['cczz出场', '夏决出场', '纯稚出场', '青稚小纯出场', '赛场重逢', '重新做朋友'],
+    withIntent: '出场',
+    id: 'v-return', part: '第8期下', moment: 'find-suk',
+    title: '夏决出场 · 第八期下',
+    note: '正片 32:45 说起重新做朋友，33:17 是两个人出场。',
+  },
+  {
+    terms: ['四选一', '先救谁', '先救根', '先救根儿', '先救根嘛', '四选一先救根嘛', '先救礼根', '先救小纯'],
+    id: 'v-rescue', part: '先救谁', moment: 'rescue-choice',
+    title: '四选一 · 第六期下',
+    note: '节目短片从头听就有完整问答。回正片找「细节观察」那道假设题。',
+  },
+]
+export function footageAnswer(query, archive, catalog) {
+  const raw = normalize(query).replace(/[《》“”,]/g, '')
+  if (!raw || /https?:|原帖/.test(raw) || !archive?.items) return null
+  const term = cleanSearchTerm(raw.replace(/[是在](?=哪一?期|第几期)/u, ''))
+  const guide = footageGuides.find((g) => g.terms.includes(term) || (g.withIntent === term && hasFootageIntent(raw)))
+  if (!guide) return null
+  const video = archive.items.find((t) => t.kind === '视频' && t.id === guide.id)
+  if (!video) return null
+  const scene = catalog?.items?.find((m) => m.id === guide.moment)
+  // 打分的期数来自名场面；资料库只有打分切片和共用选集，不能把上集当作下集。
+  let refs = video.refs
+  if (guide.id === 'v-marks') {
+    if (!scene?.steps.some((s) => s.kind === 'archive' && s.id === video.id)) return null
+    refs = archive.items.filter((t) => t.kind === '视频' && t.tag.includes('沉浸版')).flatMap((t) => t.refs)
+  }
+  const primary = refs.find(
+    ([label, url]) => normalize(label).includes(guide.part) && /^https:\/\/(?:www|w)\.mgtv\.com\//.test(url),
+  )
+  if (!primary) return null
+  const kind = /目录|选集/.test(primary[0]) ? '芒果 TV' : video.tag === '节目短片' ? video.tag : '节目原片'
+  const links = [{ url: primary[1], label: `${kind} · ${primary[0]}` }]
+  const clip = guide.clip && video.refs.find(([label, url]) => label.includes(guide.clip) && source(url) === '抖音')
+  if (clip) links.push({ url: clip[1], label: `${video.tag.includes('饭剪') ? '饭剪' : '切片'} · ${clip[0]}` })
+  const note = guide.note + (video.tag.includes('会员') ? '需芒果会员。' : '')
+  return { title: guide.title, note, links, momentId: scene?.id || '' }
+}
+export function findScenes(index, q = '') {
+  const s = String(q || '').trim()
+  if (!s) return index.slice()
+  const rawParts = s.split(/\s+/).map(normalize).filter(Boolean)
+  const cleanParts = s
+    .split(/\s+/)
+    .map((x) => normalize(cleanSearchTerm(x)))
+    .filter(Boolean)
+  const wantsSource = hasFootageIntent(s)
   return index
     .map((m) => {
       const main = normalize(m.name)
@@ -152,8 +278,18 @@ export function findScenes(index, q) {
       const text = [main, ...words, m.description, m.hook, m.group, ...m.steps.map((t) => t.title)]
         .map(normalize)
         .join('|')
-      if (!parts.every((p) => text.includes(p))) return null
-      return { m, score: parts.reduce((a, p) => a + (words.includes(p) ? 8 : main.includes(p) ? 4 : 1), 0) }
+      const exactHit = rawParts.length > 0 && rawParts.every((p) => text.includes(p))
+      const cleanHit = !exactHit && cleanParts.length > 0 && cleanParts.every((p) => text.includes(p))
+      if (!exactHit && !cleanHit) return null
+      const active = exactHit ? rawParts : cleanParts
+      const sourceBonus =
+        wantsSource && m.steps.some((t) => t.kind === 'archive' && t.type === '视频') ? 2 : 0
+      return {
+        m,
+        score:
+          active.reduce((a, p) => a + (words.includes(p) ? 8 : main.includes(p) ? 4 : 1), 0) +
+          sourceBonus,
+      }
     })
     .filter(Boolean)
     .sort((a, b) => b.score - a.score)

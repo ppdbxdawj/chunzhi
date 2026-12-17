@@ -1,10 +1,18 @@
-# 春至 · 纯稚新糖速递
+# 春至 · 白小纯 × 青稚
 
-[打开网站](https://ppdbxdawj.github.io/chunzhi/news/) · [接入助手](https://ppdbxdawj.github.io/chunzhi/news/agent/) · [订阅日历](https://ppdbxdawj.github.io/chunzhi/news/calendar.ics) · [订阅 RSS](https://ppdbxdawj.github.io/chunzhi/news/rss.xml) · [检查记录](https://ppdbxdawj.github.io/chunzhi/news/checks.json) · [订阅 JSON](https://ppdbxdawj.github.io/chunzhi/news/feed.json)
+> 但愿来年春至，同篇再写双星。
 
-打开就能读，原作和讨论留在原平台。按话题看多个剪辑，按原帖的时间找新内容。已读、收藏和来源偏好存在浏览器本地。顶部搜索支持关键词、日期和已收录的作品长链接匹配，页面不会把你的输入发给第三方。想做更开放的问答，可以把 JSON 交给自己的助手。
+这是「春至」名字的由来，也是首页不随消息更新的[固定心愿](AGENTS.md#不可自动更改的核心主题)。
 
-参考 [AIHOT](https://aihot.news/) 的精选、话题聚合和 Agent 阅读方式。站点、插图与程序独立实现。
+[打开网站](https://ppdbxdawj.github.io/chunzhi/news/) · [接入助手](https://ppdbxdawj.github.io/chunzhi/news/agent/) · [订阅日历](https://ppdbxdawj.github.io/chunzhi/news/calendar.ics) · [订阅 RSS](https://ppdbxdawj.github.io/chunzhi/news/rss.xml) · [站点地图](https://ppdbxdawj.github.io/chunzhi/news/sitemap.xml) · [llms.txt](https://ppdbxdawj.github.io/chunzhi/news/llms.txt) · [检查记录](https://ppdbxdawj.github.io/chunzhi/news/checks.json) · [订阅 JSON](https://ppdbxdawj.github.io/chunzhi/news/feed.json)
+
+打开就能读，原作和讨论留在原平台。按话题看多个剪辑，按原帖的时间找新内容。首页配有实时核对的「双子星今天同队了吗？」状态栏（未同队时显示「暂时还没」，有俱乐部或 PEL 正式同队官宣出处时自动点亮，首屏固定心愿保持不变）。已读、收藏和来源偏好存在浏览器本地。顶部搜索支持关键词、日期和已收录的作品长链接匹配，页面不会把你的输入发给第三方。想做更开放的问答，可以把 JSON 交给自己的助手。
+
+参考 [AIHOT](https://aihot.news/) 的精选、话题聚合和 Agent 阅读方式，不作为视觉参考。站点、插图与程序独立实现。
+
+## 改样式前必须参考
+
+先看 [Soft Altitude 原图](documents/designs/soft-altitude.jpg) 和 [青白云景视觉规范](documents/designs/soft-altitude_design_system.md)，再按 [项目维护约定](AGENTS.md) 对照验收。全站沿用图中的云海纵深、银边透明外壳、乳白阅读面和立体物件，整体必须是**青白配色**。独立页面和分享图同样适用。
 
 ## 想从头看，或找一句上过热搜的话
 
@@ -23,11 +31,15 @@
 
 ## 先选你想看的
 
+首页默认显示双人精选。手机端「筛选」里可以切换只看标题、只看未读。点「收藏」可以一起找收藏的话题、名场面和片单。目录里的「随机吃颗糖」优先选还没读过的双人话题。
+
+搜「蒜苗原片」试试：有明确出处时，先给节目期数、原片入口和剪辑，再列相关话题。进入整组名场面，点「看完并继续」才会记录这一段。回到首页可以续看；「分享整组」只复制公开链接，不会带上进度。
+
 朋友只记得一只叫小白的兔子？先把[这张片单](https://ppdbxdawj.github.io/chunzhi/news/postcard.html?s=2.1wlntht.0elnmxb.07keyu8)发给她。展开原片与出处，点开想补的那段，看完可以做个记号。也可以[自己挑片](https://ppdbxdawj.github.io/chunzhi/news/postcard.html?edit)，选一到四组名场面，调顺序、换封面，复制链接或保存带二维码的小卡。链接只携带封面和片目编号，观看进度与收藏留在本机浏览器。
 
 在名场面里收藏一组，后来补了片段或修订了出处，再来时就能看到变化。小报里同一件事有了下文，也能翻到上次收录它的那一天。
 
-用助手配片单时，先查名场面编号，再从 news 目录执行 `node agent.mjs --moments --card little-white,one-point-five --cover book --json`。在装有 Playwright 与 @sparticuz/chromium 的环境下，用 `node card-qa.cjs https://ppdbxdawj.github.io/chunzhi/news/` 检查小卡下载、片单编排、收藏进度与小报前情。
+用助手配片单时，先查名场面编号，再从 news 目录执行 `node agent.mjs --moments --card little-white,one-point-five --cover book --json`。在装有 Playwright 与 @sparticuz/chromium 的环境下，用 `node card-qa.cjs http://127.0.0.1:8080/news/` 检查本地小卡下载、片单编排、收藏进度与小报前情。已有本地 Chrome 和 `playwright-core` 时，`qa.cjs` 与 `card-qa.cjs` 也支持设置 `CZ_QA_CHROME` 指向可执行文件。
 
 - 只有半分钟？打开[最近值得看](https://ppdbxdawj.github.io/chunzhi/news/?discover=hot)。只看近 48 小时的双人话题，最长可以放宽到一周。一条帖子会按发帖时间归档，旧片重剪不能说明当事人又碰了面。按时间新旧、编辑推荐、同题多帖来排序。这里没有统计平台播放量。
 - [名场面](https://ppdbxdawj.github.io/chunzhi/news/?discover=moments)把一个梗需要的节目原片、剪辑、采访和讨论串在一起。比如[小白为什么是兔子](https://ppdbxdawj.github.io/chunzhi/news/?moment=little-white)，可以先翻联赛发的两份档案，再去看绘本。点「记为看完」保存进度，复制片单也能发给同好。

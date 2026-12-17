@@ -143,9 +143,6 @@ a.source.visited {
   header .right {
     gap: 14px;
   }
-  #revisit {
-    display: none;
-  }
   .mobileInfo.track {
     font-size: 12px;
     gap: 8px;

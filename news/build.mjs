@@ -1,9 +1,25 @@
 // Precompile the two entrypoints for Pages. Content remains independent JSON.
 import { build } from 'esbuild'
 const shared = {
-  bundle: true, minify: true, charset: 'utf8', target: ['es2021','safari15'],
-  legalComments: 'inline', logLevel: 'info', sourcemap:false,
+  bundle: true,
+  minify: true,
+  charset: 'utf8',
+  target: ['es2021', 'safari15'],
+  legalComments: 'inline',
+  logLevel: 'info',
+  sourcemap: false,
 }
-await build({...shared, entryPoints:['app.js'], outfile:'front.js', format:'esm',external:['./poster.js']})
-await build({...shared, entryPoints:['source-page.js'], outfile:'source-view.js', format:'esm'})
-await build({...shared, stdin:{contents:['style','reading','desk','comfort','coast','discovery'].map(file=>'@import "./'+file+'.css";').join('\n'), resolveDir:process.cwd(), loader:'css'},external:['./postcards.webp'], outfile:'front.css'})
+await build({ ...shared, entryPoints: ['app.js'], outfile: 'front.js', format: 'esm', external: ['./poster.js'] })
+await build({ ...shared, entryPoints: ['source-page.js'], outfile: 'source-view.js', format: 'esm' })
+await build({
+  ...shared,
+  stdin: {
+    contents: ['cloud-materials', 'style', 'reading', 'desk', 'comfort', 'coast', 'discovery', 'celadon']
+      .map((file) => '@import "./' + file + '.css";')
+      .join('\n'),
+    resolveDir: process.cwd(),
+    loader: 'css',
+  },
+  external: ['./postcards.webp', './window-sky.webp'],
+  outfile: 'front.css',
+})

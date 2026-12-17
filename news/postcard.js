@@ -6,6 +6,18 @@ const $ = (s) => document.querySelector(s)
 const esc = (t) =>
   String(t).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 const num = (n) => String(n).padStart(2, '0')
+function refPlatform(rawUrl, basis) {
+  const u = String(rawUrl || '')
+  if (/mgtv\.com/i.test(u)) return { name: '芒果TV正片', kind: 'official' }
+  if (/weibo\.com|sina\./i.test(u)) return { name: '微博 / 官图', kind: 'official' }
+  if (/hupu\.com/i.test(u)) return { name: '虎扑档案', kind: 'official' }
+  if (/qq\.com/i.test(u)) return { name: '赛事报道', kind: 'official' }
+  if (/bilibili\.com/i.test(u)) return { name: 'B站切片', kind: 'fan' }
+  if (/douyin\.com/i.test(u)) return { name: basis === '索引' ? '抖音二创' : '抖音', kind: 'fan' }
+  if (/douban\.com/i.test(u)) return { name: '豆瓣整理', kind: 'fan' }
+  if (/xiaohongshu\.com|rednote\.com/i.test(u)) return { name: '小红书', kind: 'fan' }
+  return { name: '公开出处', kind: 'official' }
+}
 let db = [],
   current,
   key,
@@ -50,6 +62,21 @@ function screen(name) {
   for (const id of ['reader', 'builder', 'album', 'loading']) $('#' + id).hidden = name !== id
   scrollTo(0, 0)
 }
+function renderContext(info) {
+  const box = $('#cardContext')
+  if (!box) return
+  const hasBunny = info.entries.some((x) => x.id === 'little-white')
+  const totalSteps = info.entries.reduce((n, m) => n + m.steps.length, 0)
+  if (hasBunny) {
+    box.hidden = false
+    box.innerHTML =
+      '<div class="ctxLine"><strong>现实代表物：</strong>小纯是刺猬「纯仔」，青稚是兔子「兔稚」</div>' +
+      '<div class="ctxLine"><strong>节目绘本里：</strong>兔子偏偏叫「小白」，刺猬偏偏叫「小刺」——刚好反过来</div>'
+  } else {
+    box.hidden = false
+    box.innerHTML = `<div class="ctxLine">共收 <strong>${info.entries.length} 组名场面 · ${totalSteps} 段出处</strong>，按推荐观看顺序排好，点开外链看完可回来打勾。</div>`
+  }
+}
 function openCard(s, replace = true) {
   const info = readCard(s, db)
   if (!info || !info.entries.length) {
@@ -63,18 +90,18 @@ function openCard(s, replace = true) {
   current = info
   const theme = covers[info.cover]
   if (replace) history.replaceState(null, '', 'postcard.html?s=' + key)
-  document.documentElement.style.setProperty('--teal', theme.color)
   document.title = cardTitle(info.entries) + ' · 春至纯稚片单'
   $('#hero').className = 'image art pos' + info.cover
   $('#hero').setAttribute('aria-label', theme.name + ' · 一只戴眼镜的兔子和一只刺猬')
   $('#title').textContent = cardTitle(info.entries)
   $('#number').textContent = 'NO. ' + num(info.cover + 1)
   $('#blurb').textContent = info.entries.map((x) => x.group).every((x) => x === info.entries[0].group)
-    ? info.entries[0].group + '　/　' + info.entries.length + ' 组名场面'
-    : '想和你一起补的 ' + info.entries.length + ' 组名场面'
+    ? info.entries[0].group + ' · 共 ' + info.entries.length + ' 组名场面'
+    : '朋友挑好顺序的 ' + info.entries.length + ' 组纯稚名场面'
+  renderContext(info)
   $('#share').disabled = !!info.missing
   $('#warning').textContent = info.missing
-    ? '有 ' + info.missing + ' 组未取到或已撤下。其余内容可以照常看。点「换几段」后可重新制作小卡。'
+    ? '有 ' + info.missing + ' 组未取到或已撤下，其余内容可照常观看。点「换几段」可重新生成小卡。'
     : ''
   $('#routes').innerHTML = info.entries
     .map(
@@ -87,37 +114,48 @@ function openCard(s, replace = true) {
         esc(m.hook) +
         '</p><details ' +
         (!i ? 'open' : '') +
-        '><summary>原片与出处 · ' +
+        '><summary><span>' +
         m.steps.length +
-        ' 段</summary>' +
+        ' 段原片与讨论</span><small>' +
+        esc(m.steps.map((t) => t.type).join(' → ')) +
+        '</small></summary>' +
         m.steps
-          .map(
-            (t) =>
-              '<div class="step"><span>' +
-              esc(t.type) +
-              ' · ' +
-              esc(t.at || '日期待补') +
-              '</span><p>' +
-              esc(t.why) +
-              '</p>' +
-              t.refs
-                .map(
-                  (l) =>
-                    '<a rel="noreferrer noopener" target="_blank" href="' +
-                    esc(l.url) +
-                    '">' +
-                    esc(l.label) +
-                    ' ↗</a>',
+          .map((t, idx) => {
+            const linksHtml = t.refs
+              .map((l) => {
+                const plat = refPlatform(l.url, l.basis)
+                return (
+                  '<a class="stepLink" rel="noreferrer noopener" target="_blank" href="' +
+                  esc(l.url) +
+                  '"><em class="platTag ' +
+                  plat.kind +
+                  '">' +
+                  esc(plat.name) +
+                  '</em><span>' +
+                  esc(l.label) +
+                  ' ↗</span></a>'
                 )
-                .join('') +
-              '<button data-check="' +
+              })
+              .join('')
+            return (
+              '<div class="step"><div class="stepHead"><span>第 ' +
+              (idx + 1) +
+              ' 步 · ' +
+              esc(t.type) +
+              (t.at ? ' · ' + esc(t.at) : '') +
+              '</span><button data-check="' +
               esc(stepKey(t)) +
-              '"></button></div>',
-          )
+              '"></button></div><p>' +
+              esc(t.why) +
+              '</p><div class="stepLinks">' +
+              linksHtml +
+              '</div></div>'
+            )
+          })
           .join('') +
-        '<a class="plain" href="' +
+        '<a class="plain groupLink" href="' +
         esc(m.href) +
-        '">看这组的全部出处 →</a></details></section>',
+        '">在春至打开这组完整资料 →</a></details></section>',
     )
     .join('')
   screen('reader')
@@ -173,30 +211,52 @@ function refresh() {
     seen.add(b.dataset.check)
   }
   const n = [...seen].filter((x) => prog.steps.includes(x)).length
-  $('#counts').textContent = '已看 ' + n + ' / ' + seen.size + ' 段。看完一段，回来勾一下。'
-  $('#resume').hidden = n === seen.size
+  const watched = $('#watched')
+  watched.hidden = !seen.size
+  watched.max = seen.size || 1
+  watched.value = n
+  $('#counts').textContent =
+    n === seen.size && seen.size > 0
+      ? `这份片单的 ${seen.size} 段你都补完啦。`
+      : `已看 ${n} / ${seen.size} 段 · 点开原帖看完后，点右上角「记为看完」留个书签。`
+  $('#resume').hidden = n === 0 || n === seen.size
+  const startBtn = $('#startRead')
+  if (startBtn) {
+    const nextIdx = buttons.findIndex((b) => b.getAttribute('aria-pressed') === 'false')
+    startBtn.textContent =
+      n === 0
+        ? '顺着看第 1 段 ↓'
+        : nextIdx >= 0
+          ? `接着看第 ${nextIdx + 1} 段 ↓`
+          : '已全部看完 · 重温 ↓'
+  }
+}
+function jumpToNextStep() {
+  refresh()
+  const next = $('[data-check][aria-pressed="false"]') || $('[data-check]')
+  if (!next) return
+  const det = next.closest('details')
+  if (det) det.open = true
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  next.closest('.step')?.scrollIntoView({ behavior, block: 'center' })
 }
 $('#routes').onclick = (e) => {
   const t = e.target.closest('[data-check]')
   if (!t) return
   readLocal()
   const k = t.dataset.check
-  prog.steps = prog.steps.includes(k) ? prog.steps.filter((x) => x !== k) : [k, ...prog.steps].slice(0, 1500)
+  prog.steps = prog.steps.includes(k) ? prog.steps.filter((x) => x !== k) : prog.steps.concat(k).slice(-1500)
   write('scenes', prog)
   refresh()
 }
-$('#resume').onclick = () => {
-  refresh()
-  const next = $('[data-check][aria-pressed="false"]')
-  if (!next) return
-  next.closest('details').open = true
-  next.closest('.step').scrollIntoView({ block: 'center' })
-}
+$('#resume').onclick = jumpToNextStep
+if ($('#startRead')) $('#startRead').onclick = jumpToNextStep
 $('#save').onclick = () => {
   readLocal()
   if (!album.includes(key) && album.length >= 50) return toast('已经存了 50 张。先移除一张再来。')
   album = album.includes(key) ? album.filter((k) => k !== key) : [key, ...album]
   write('cards', album)
+  toast(album.includes(key) ? '已收进「我的片单」' : '已移出收藏')
   refresh()
 }
 function shelf() {
@@ -222,7 +282,7 @@ function shelf() {
           '">移除</button></div>'
         )
       })
-      .join('') || '<p>还没有收藏。<a href="postcard.html">做一份片单 →</a></p>'
+      .join('') || '<p>还没有收藏片单。<a href="postcard.html">先看一张推荐片单 →</a></p>'
 }
 $('#shelf').onclick = (e) => {
   const s = e.target.dataset.remove
@@ -292,7 +352,7 @@ function updateEditor() {
           i +
           '">×</button></li>',
       )
-      .join('') || '<li>下面挑一到四组就好。</li>'
+      .join('') || '<li>从下方挑一到四组名场面即可。</li>'
   $('#useSaved').textContent = onlySaved ? '显示全部' : '从收藏里挑'
   const q = $('#finder').value.trim()
   const options = (q ? findScenes(db, q) : db).filter((m) => !onlySaved || prog.saved.includes(m.id))
@@ -372,9 +432,9 @@ $('#share').onclick = async () => {
   clearArt()
   const g = drawing
   $('#preview').showModal()
-  $('#art').textContent = '在印小卡…'
+  $('#art').textContent = '正在排印片单小卡…'
   try {
-    const { drawCard } = await import('./card-art.js?v=2')
+    const { drawCard } = await import('./card-art.js?v=3')
     const blob = await drawCard(current.cover, current.entries)
     if (g !== drawing || !$('#preview').open) return
     url = URL.createObjectURL(blob)

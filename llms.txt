@@ -1,0 +1,23 @@
+# 春至 · 白小纯 × 青稚（Chunzhi）
+
+> 但愿来年春至，同篇再写双星。
+> 非官方纯稚（白小纯 × 青稚 / 庆波 / PEL 双子星 / 纯仔 & 兔稚）公开资料归档站，只收公开出处，免登录只读访问。
+
+## 核心入口
+
+- [纯稚新糖速递（主站）](https://ppdbxdawj.github.io/chunzhi/news/)：按小时核对白小纯（深圳 WBG / 原苏州天霸 1 号，纯仔）与青稚（苏州天霸 8 号，兔稚）的公开动态、比赛赛历、《后会友期》名场面原片分秒、同担二创与「双子星今天同队了吗？」实时状态。
+- [纯稚大事记](https://ppdbxdawj.github.io/chunzhi/news/milestones.html)：从 2024.05.19 苏州天霸春决同队捧杯、2025.01.13 转会分列名单，到《后会友期》重逢、袁记云饺、泪海、雪山谈心，附芒果 TV 正片期数与分秒。
+- [领嗑员陪看合集](https://ppdbxdawj.github.io/chunzhi/news/watch.html)：Gray 老师、火树、唐马鹿陪看切片索引（含「波根二象性」、拉萨饭桌、悬崖小屋）。
+- [纯稚微博热搜归档](https://ppdbxdawj.github.io/chunzhi/news/hot.html)：双人与单人微博热搜词条、最高名次及对应原帖。
+- [同担片单](https://ppdbxdawj.github.io/chunzhi/news/postcard.html)：自选 1–4 组名场面生成安利链接或二维码卡片。
+- [追更名单](https://ppdbxdawj.github.io/chunzhi/news/sources.html)：选手本人微博、节目官微、陪看合集与豆列更新监控。
+- [纯稚听歌手记](https://ppdbxdawj.github.io/chunzhi/)：按歌名、序号或故事关键词回看白小纯与青稚的歌单编年史。
+- [选手壁纸与静态皮肤](https://ppdbxdawj.github.io/chunzhi/skins/)：白小纯、青稚、双人同框三套画风壁纸与终端/IDE 主题。
+- [纯仔与兔稚互动桌宠](https://ppdbxdawj.github.io/chunzhi/pets/)：网页端与桌面端互动小动物（含[安装指南](https://ppdbxdawj.github.io/chunzhi/pets/guide.html)）。
+
+## 机器可读数据与 AI / Agent 协议
+
+- [详细小报与 MCP 阅读协议](https://ppdbxdawj.github.io/chunzhi/news/llms.txt)：查询规则、防剧透约定与 13 个只读 MCP 工具说明。
+- [公开话题索引 JSON](https://ppdbxdawj.github.io/chunzhi/news/feed.json) · [公开赛历 JSON](https://ppdbxdawj.github.io/chunzhi/news/events.json) · [补片资料库 JSON](https://ppdbxdawj.github.io/chunzhi/news/archive.json) · [名场面目录 JSON](https://ppdbxdawj.github.io/chunzhi/news/moments.json)
+- [新糖 RSS](https://ppdbxdawj.github.io/chunzhi/news/rss.xml) · [日报 RSS](https://ppdbxdawj.github.io/chunzhi/news/daily.xml) · [周报 RSS](https://ppdbxdawj.github.io/chunzhi/news/weekly.xml) · [月报 RSS](https://ppdbxdawj.github.io/chunzhi/news/monthly.xml) · [iCalendar 公开日历](https://ppdbxdawj.github.io/chunzhi/news/calendar.ics)
+- [OpenAPI 规范](https://ppdbxdawj.github.io/chunzhi/news/openapi.json) · [GitHub 开源仓库](https://github.com/ppdbxdawj/chunzhi)

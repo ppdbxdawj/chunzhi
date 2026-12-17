@@ -1,9 +1,10 @@
-const { chromium } = require('playwright'),
-  bin = require('@sparticuz/chromium'),
+const localChrome = process.env.CZ_QA_CHROME
+const { chromium } = require(localChrome ? 'playwright-core' : 'playwright'),
+  bin = localChrome ? null : require('@sparticuz/chromium'),
   assert = require('node:assert/strict'),
   fs = require('fs')
 ;(async () => {
-  const b = await chromium.launch({ args: bin.args, executablePath: await bin.executablePath() })
+  const b = await chromium.launch({ args: bin?.args, executablePath: localChrome || await bin.executablePath() })
   const base = process.argv[2],
     live = base.startsWith('https:')
   const p = await b.newPage({
@@ -161,7 +162,7 @@ const { chromium } = require('playwright'),
       change = true
       await go('')
       await click('[data-changed-scenes]')
-      await click('[data-moment=kitchen]')
+      await click('#sheet[open] [data-moment=kitchen]')
       await p.waitForSelector('.sceneFresh')
       await click('[data-note-scene]')
       assert.equal(await p.locator('.sceneFresh').count(), 0)

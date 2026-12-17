@@ -1,17 +1,26 @@
+@import './cloud-materials.css?v=5.1';
+
 :root {
-  --ink: #102f42;
-  --sub: #4c696c;
-  --green: #096857;
-  --line: #d2e1dc;
-  --paper: #fffef9;
-  --tint: #eff6f0;
-  background: var(--paper);
+  --ink: var(--cloud-ink);
+  --sub: var(--cloud-muted);
+  --green: var(--cloud-accent);
+  --line: var(--cloud-line);
+  --paper: var(--reader);
+  --tint: #eaf8f9;
+  --warn: #a9402a;
+  background: var(--sky-bg);
+  background-attachment: fixed;
+  background-size: cover;
   color: var(--ink);
-  font:
-    16px/1.62 system-ui,
-    'PingFang SC',
-    'Microsoft YaHei',
-    sans-serif;
+  font: 16px/1.7 var(--cloud-face);
+}
+html[data-theme='night'] {
+  color-scheme: dark;
+  --tint: #1b4a55;
+  --warn: #ffb496;
+}
+html[data-size='large'] {
+  font-size: 18px;
 }
 * {
   box-sizing: border-box;
@@ -19,7 +28,8 @@
 body {
   max-width: 1070px;
   margin: auto;
-  padding: 0 clamp(14px, 4vw, 45px);
+  padding: 12px clamp(12px, 4vw, 32px) 0;
+  overflow-wrap: anywhere;
 }
 a,
 button,
@@ -31,15 +41,16 @@ input {
 a {
   text-decoration: none;
   color: var(--green);
-  font-weight: 680;
+  font-weight: 500;
 }
 button {
   border: 0;
   background: none;
-  font-weight: 620;
+  font-weight: 500;
   cursor: pointer;
   padding: 5px 2px;
-  min-height: 42px;
+  min-height: 44px;
+  min-width: 44px;
   color: var(--green);
 }
 button:disabled {
@@ -59,7 +70,7 @@ a:focus-visible,
 summary:focus-visible,
 input:focus-visible,
 .cal:focus-within {
-  outline: 3px solid #de843a;
+  outline: 3px solid var(--green);
   outline-offset: 3px;
 }
 header,
@@ -75,23 +86,45 @@ footer,
   align-items: center;
 }
 header {
-  height: 68px;
-  font-size: 14px;
+  min-height: 52px;
+  padding: 4px 16px;
+  margin-bottom: 18px;
+  font-size: 0.875rem;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+  border-radius: 26px;
+}
+header,
+footer,
+.tool,
+.heading,
+.who {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+header a,
+footer a,
+.jump a,
+.outlets a,
+.trail li a,
+#study a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
 }
 header a {
   color: var(--ink);
 }
 .brand {
-  font-size: 23px;
-  font-weight: 900;
-  font-style: italic;
-  gap: 6px;
+  font-size: 21px;
+  gap: 7px;
   margin-right: auto;
 }
 footer {
-  margin-top: 50px;
+  margin-top: 24px;
   border-top: 1px solid var(--line);
-  padding: 22px 0 36px;
+  padding: 12px 0 max(22px, env(safe-area-inset-bottom));
   color: var(--sub);
   font-size: 14px;
 }
@@ -99,67 +132,68 @@ footer span {
   margin-right: auto;
 }
 .mast {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: #eef6ef;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(42%, 250px);
+  gap: 16px;
   align-items: center;
-  padding: 30px 4%;
-  min-height: 199px;
-  border-bottom: 2px solid #12485a;
+  padding: 16px 18px 16px 4%;
+  border-radius: 22px;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
 }
 .eyebrow {
-  font-weight: 760;
-  letter-spacing: 0.09em;
-  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  font-size: 0.875rem;
   color: var(--green);
 }
 .eyebrow:before {
   content: '';
-  width: 19px;
-  height: 3px;
-  margin-right: 9px;
-  background: #d95539;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+  background: var(--aqua);
+  box-shadow: 0 0 0 1px var(--green);
   display: inline-block;
   vertical-align: middle;
-  transform: skew(-30deg);
 }
 .mast h1 {
-  font-size: clamp(40px, 6vw, 62px);
-  line-height: 1.18;
-  letter-spacing: -0.04em;
-  font-weight: 900;
+  font-size: clamp(1.5rem, 5vw, 2.625rem);
+  line-height: 1.25;
+  letter-spacing: .025em;
+  font-weight: 500;
   margin: 6px 0;
-  transform: skew(-6deg);
 }
 .mast p {
-  font-size: 16px;
-  color: #355752;
+  color: var(--cloud-copy);
 }
 .drawing {
-  position: absolute;
-  z-index: -1;
-  width: 56%;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  background: url(postcards.webp) 99.8% 86%/201% auto no-repeat;
-  mask-image: linear-gradient(to right, transparent, #000 37%);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 37%);
+  aspect-ratio: 3 / 2;
+  width: 100%;
+  background: url(postcards.webp) 100% 100% / 200% 200% no-repeat;
+  box-shadow: 0 0 0 1px #88acb4, 0 0 0 4px #ffffffad, 2px 5px 10px #12394329;
+}
+.history .drawing {
+  background-position: 0 0;
 }
 .guide .drawing {
-  background-position: 0.2% 16%;
-  background-size: 201% auto;
+  background-position: 100% 0;
+}
+.jump,
+.dates {
+  margin-top: 16px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: var(--paper);
 }
 .dates {
   justify-content: flex-start;
-  border-bottom: 1px solid var(--line);
-  padding: 7px 0;
+  gap: 4px 12px;
 }
 .dates button,
 .cal {
-  font-size: 15px;
+  font-size: 0.94rem;
   display: inline-flex;
   align-items: center;
   padding: 6px 11px;
@@ -169,7 +203,7 @@ footer span {
   position: relative;
   overflow: hidden;
   margin-left: auto;
-  min-height: 43px;
+  min-height: 44px;
   cursor: pointer;
   color: var(--green);
 }
@@ -190,16 +224,21 @@ footer span {
   cursor: pointer;
 }
 .dates [aria-pressed='true'] {
-  color: var(--paper);
-  background: var(--ink);
-  border-radius: 3px;
+  color: #073943;
+  background: var(--aqua);
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--green), inset 0 1px 2px #ffffffce;
 }
 .two {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 31%);
-  gap: clamp(36px, 6vw, 76px);
-  margin-top: 27px;
+  gap: clamp(24px, 4vw, 44px);
+  margin-top: 16px;
   align-items: start;
+  background: var(--paper);
+  padding: clamp(16px, 3vw, 28px);
+  border-radius: 20px;
+  border: 1px solid var(--line);
 }
 .who {
   justify-content: flex-start;
@@ -207,7 +246,7 @@ footer span {
   border-bottom: 1px solid var(--line);
 }
 .who button {
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--sub);
   min-height: 45px;
   padding: 0 0 8px;
@@ -232,23 +271,27 @@ footer span {
   gap: 12px;
 }
 .find input[type='search'] {
-  background: transparent;
+  background: var(--paper);
   color: var(--ink);
-  border: 1px solid #afc9be;
-  border-radius: 3px;
-  min-width: 0;
-  width: 0;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 2px 5px #1239431c;
+  border-radius: 22px;
+  min-width: min(11em, 100%);
   flex: 1;
-  height: 40px;
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 6px 14px;
 }
 .find label,
 .heading {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--sub);
 }
 .find label {
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
 }
 .find input[type='checkbox'] {
   accent-color: var(--green);
@@ -286,7 +329,7 @@ summary::-webkit-details-marker {
   content: '−';
 }
 #results strong {
-  font-size: 19px;
+  font-size: 1.1875rem;
   line-height: 1.48;
   display: block;
   overflow-wrap: anywhere;
@@ -299,10 +342,10 @@ summary::-webkit-details-marker {
   font-weight: 780;
   color: var(--green);
   font-variant-numeric: tabular-nums;
-  font-style: italic;
 }
 .number.top {
-  color: #b03f26;
+  color: var(--ink);
+  font-weight: 850;
 }
 small {
   display: block;
@@ -314,7 +357,7 @@ small {
 .number small {
   font-style: normal;
   color: inherit;
-  font-size: 11px;
+  font-size: 12px;
   margin: 0 0 3px;
   letter-spacing: 0.03em;
 }
@@ -329,19 +372,19 @@ small {
 }
 .trail li {
   display: grid;
-  grid-template-columns: 1fr 0.8fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) auto;
   align-items: center;
   gap: 5px;
-  padding: 9px 0;
-  font-size: 14px;
+  padding: 4px 0;
+  font-size: 0.875rem;
   border-bottom: 1px dotted var(--line);
   font-variant-numeric: tabular-nums;
 }
 .outlets {
   justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 10px 22px;
-  font-size: 15px;
+  gap: 4px 22px;
+  font-size: 0.94rem;
 }
 .trail p,
 .fine,
@@ -349,7 +392,7 @@ small {
 .record dl,
 .record details,
 .record button {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--sub);
 }
 .reveal {
@@ -375,16 +418,16 @@ small {
   margin: 16px 0;
 }
 .record {
-  padding: 12px 20px 18px;
+  padding: 16px;
   background: var(--tint);
-  border-top: 2px solid var(--green);
+  border-radius: 12px;
 }
 .record button {
   color: var(--green);
 }
 .record dl {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(4em, 1fr) minmax(0, 2fr);
   gap: 8px;
   padding: 12px 0;
 }
@@ -398,14 +441,15 @@ dd {
   cursor: pointer;
   color: var(--green);
   font-weight: 650;
-  border-top: 1px solid #ceded3;
+  border-top: 1px solid var(--line);
+  min-height: 44px;
   padding-top: 10px;
 }
 .record details p {
   margin-top: 9px;
 }
 h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1.4;
 }
 .backpages {
@@ -417,7 +461,7 @@ h2 {
 .backpages a {
   display: block;
   padding: 13px 0;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .backpages small {
   margin: 0 0 3px;
@@ -434,52 +478,39 @@ h2 {
 }
 @media (max-width: 760px) {
   header {
-    gap: 16px;
-    height: 57px;
-    font-size: 13px;
+    gap: 0 12px;
+    padding-inline: 12px;
+    font-size: 0.8125rem;
   }
   .brand {
     font-size: 20px;
   }
   .brand img {
     width: 27px;
+    height: 27px;
   }
   .mast {
-    margin-inline: calc(-1 * clamp(14px, 4vw, 45px));
-    min-height: 142px;
-    padding: 18px max(15px, 4vw);
+    padding: 16px;
+    gap: 12px;
   }
   .mast h1 {
-    font-size: clamp(34px, 9.8vw, 46px);
+    font-size: clamp(1.5rem, 6.5vw, 1.75rem);
   }
   .mast p {
-    font-size: 14px;
-    max-width: 12em;
-    line-height: 1.48;
+    font-size: 0.875rem;
+    line-height: 1.55;
   }
   .eyebrow {
-    font-size: 12px;
-  }
-  .drawing {
-    width: 54%;
-    background-size: 203% auto;
-    background-position: 99.7% 93%;
-  }
-  .guide .drawing {
-    background-position: 0.3% 8%;
+    font-size: 0.75rem;
   }
   .dates {
-    gap: 6px;
-    padding: 4px 0;
+    gap: 4px;
+    padding: 6px 8px;
   }
   .dates button,
   .cal {
-    font-size: 14px;
-    padding: 4px 9px;
-    min-height: 38px;
-  }
-  .cal {
-    padding-inline: 5px;
+    font-size: 0.875rem;
+    padding: 4px 7px;
   }
   .two {
     display: flex;
@@ -495,11 +526,11 @@ h2 {
     gap: 10px;
   }
   .who button {
-    font-size: 17px;
-    min-height: 38px;
+    font-size: 1rem;
   }
   .find {
     margin: 13px 0 0;
+    gap: 2px 10px;
   }
   #results summary {
     grid-template-columns: 36px minmax(0, 1fr) 14px;
@@ -507,7 +538,7 @@ h2 {
     padding: 13px 0;
   }
   #results strong {
-    font-size: 17px;
+    font-size: 1.125rem;
   }
   .number {
     font-size: 24px;
@@ -520,30 +551,16 @@ h2 {
   }
   footer {
     font-size: 13px;
-    gap: 14px;
+    gap: 0 14px;
   }
 }
 @media (max-width: 395px) {
-  .mast p {
-    max-width: 10.5em;
-    font-size: 13px;
-  }
   .dates button,
   .cal {
     padding-inline: 6px;
   }
-  .drawing {
-    width: 59%;
-    background-size: cover;
-    background-size: auto 204%;
-    background-position: 99.6% 99.6%;
-  }
-  .guide .drawing {
-    background-size: auto 204%;
-    background-position: 0.4% 0.3%;
-  }
   header {
-    gap: 10px;
+    gap: 0 8px;
   }
 }
 .jump {
@@ -551,27 +568,16 @@ h2 {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px clamp(16px, 4vw, 45px);
-  font-size: 15px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--line);
+  font-size: 0.94rem;
 }
 .jump a {
-  display: block;
   padding: 7px 0;
-}
-.history .drawing {
-  background-position: 0 16%;
-}
-.guide .drawing {
-  background-position: 99.8% 16%;
-}
-.history h1 {
-  font-size: clamp(37px, 6vw, 60px);
+  justify-content: center;
 }
 .timeline {
   position: relative;
   margin-left: 9px;
-  border-left: 1px solid #cf725e;
+  border-left: 1px solid var(--line);
 }
 .timeline article,
 .shelf article {
@@ -593,17 +599,17 @@ h2 {
   width: 9px;
   height: 9px;
   background: var(--paper);
-  border: 1px solid #b84329;
+  border: 1px solid var(--green);
   border-radius: 50%;
 }
 .timeline article:target:before {
-  background: #b84329;
-  box-shadow: 0 0 0 5px #f4e4d8;
+  background: var(--green);
+  box-shadow: 0 0 0 5px var(--tint);
 }
 .timeline time,
 .shelf article span {
   font-size: 14px;
-  color: #a9402a;
+  color: var(--green);
   font-weight: 720;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.03em;
@@ -617,13 +623,14 @@ h2 {
 .shelf h2 {
   margin: 5px 0 9px;
   letter-spacing: -0.02em;
-  font-size: clamp(20px, 2.3vw, 24px);
+  font-size: clamp(1.125rem, 2.3vw, 1.3125rem);
 }
 .timeline p,
 .shelf p {
   margin: 0 0 12px;
-  color: #374e56;
-  line-height: 1.84;
+  color: var(--cloud-copy);
+  line-height: 1.75;
+  max-width: 40em;
 }
 .timeline b {
   color: var(--green);
@@ -634,7 +641,7 @@ article:target h2,
   color: var(--green);
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: #f1c695;
+  text-decoration-thickness: 1px;
 }
 .shelf article:first-child {
   padding-top: 0;
@@ -652,8 +659,13 @@ aside .record h2 + p,
 }
 @media (max-width: 760px) {
   #signal {
-    display: block;
-    font-size: 12px;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 10px;
+    background: var(--paper);
+    border-radius: 12px;
+    font-size: 0.8125rem;
     letter-spacing: 0.01em;
     color: var(--sub);
     line-height: 1.6;
@@ -662,10 +674,10 @@ aside .record h2 + p,
     font-variant-numeric: tabular-nums;
   }
   #signal[data-warn='yes'] {
-    color: #a9402a;
+    color: var(--warn);
   }
   .jump {
-    font-size: 14px;
+    font-size: 0.875rem;
     justify-content: space-between;
     gap: 4px;
   }
@@ -675,34 +687,9 @@ aside .record h2 + p,
   .timeline {
     margin-left: 6px;
   }
-  .timeline p,
-  .shelf p {
-    line-height: 1.73;
-  }
   .outlets {
-    gap: 9px 15px;
-    font-size: 14px;
-  }
-  .history h1 {
-    font-size: clamp(29px, 8.4vw, 43px);
-  }
-  .history .drawing {
-    background-position: 0.3% 8%;
-  }
-  .guide .drawing {
-    background-position: 99.7% 8%;
-  }
-}
-@media (max-width: 395px) {
-  .history .drawing,
-  .guide .drawing {
-    background-size: auto 204%;
-  }
-  .history .drawing {
-    background-position: 0.4% 0.3%;
-  }
-  .guide .drawing {
-    background-position: 99.6% 0.3%;
+    gap: 4px 15px;
+    font-size: 0.875rem;
   }
 }
 @media (max-width: 350px) {
@@ -713,10 +700,11 @@ aside .record h2 + p,
     gap: 1px;
   }
   header {
-    gap: 7px;
+    gap: 0 7px;
   }
   .brand img {
     width: 23px;
+    height: 23px;
   }
   .brand {
     font-size: 18px;

@@ -17,8 +17,10 @@ const { resolve, join, extname, sep } = require('node:path')
 const { pathToFileURL } = require('node:url')
 const http = require('node:http')
 const { spawnSync } = require('node:child_process')
-const { chromium } = require('playwright')
-const bin = require('@sparticuz/chromium')
+// A local Chrome only needs the driver, not a second Linux browser binary.
+const localChrome = process.env.CZ_QA_CHROME
+const { chromium } = require(localChrome ? 'playwright-core' : 'playwright')
+const bin = localChrome ? null : require('@sparticuz/chromium')
 const root = resolve(
   process.env.CZ_QA_NEWS ||
     (existsSync(join(__dirname, 'core.js')) ? __dirname : join(__dirname, '../news')),
@@ -33,6 +35,7 @@ const siteMime = {
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
 }
 const list = (ts) => ts.map((t) => t.id)
 const seen = (f) => Object.fromEntries(f.items.map((t) => [t.id, t.rev]))
@@ -63,7 +66,7 @@ const sample = (id, code, at, category = '新糖') => ({
 })
 const demo = {
   qa: sample('testfirst', '01', times.article),
-  qb: sample('testold', '02', times.old, '补课'),
+  qb: { ...sample('testold', '02', times.old, '补课'), note: '白小纯和青稚的双人回看 testold' },
   qc: sample('testnew', '03', times.nextArticle),
 }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -81,6 +84,14 @@ const act = async (p, name) => {
   return ((await dialogButton.isVisible()) ? dialogButton : p.locator(selector).first()).click()
 }
 const close = (p) => act(p, 'close')
+async function checkUnread(p) {
+  if (await p.locator('#unread').isVisible()) return p.locator('#unread').check()
+  await act(p, 'filter')
+  const option = p.locator('#inside [data-key="unread"]')
+  if ((await option.getAttribute('aria-pressed')) !== 'true') await option.click()
+  await act(p, 'apply')
+  assert.ok(await p.locator('#unread').isChecked())
+}
 const ready = (p) => p.locator('#list article').first().waitFor({ state: 'attached' })
 const byId = (p, id) => p.locator('#list article[data-id="' + id + '"]')
 const records = []
@@ -126,9 +137,9 @@ async function main() {
   let server, browser
   async function prepareBrowser() {
     if (browser) return
-    const executablePath = process.env.CZ_QA_CHROME || (await bin.executablePath())
+    const executablePath = localChrome || (await bin.executablePath())
     browser = await chromium.launch({
-      args: bin.args.filter((x) => x !== '--single-process'),
+      args: bin?.args.filter((x) => x !== '--single-process'),
       executablePath,
     })
   }
@@ -698,6 +709,7 @@ async function main() {
           viewport: { width: 393, height: 852 },
           isMobile: true,
           hasTouch: true,
+          javaScriptEnabled: opt.javaScriptEnabled ?? true,
           locale: 'zh-CN',
           timezoneId: 'Australia/Sydney',
           serviceWorkers: 'block',
@@ -726,6 +738,124 @@ async function main() {
         }
       })
     }
+    async function expectWish(p) {
+      const heading = p.locator('#homePage h1#slogan')
+      assert.ok(await heading.isVisible(), '春至的心愿应在首页常驻')
+      assert.equal(await heading.textContent(), '但愿来年春至，同篇再写双星。')
+      assert.equal(await p.locator('#notices #slogan').count(), 0)
+    }
+    await pageCase('首页无脚本也能读到站主的心愿', expectWish, { javaScriptEnabled: false, noReady: true })
+    await pageCase('B00 云窗保留心愿、海边原画、首条原帖与固定底栏', async (p) => {
+      for (const width of [320, 390, 1360]) {
+        await p.setViewportSize({ width, height: 844 })
+        await p.locator('.hero .cloudPair').waitFor({ state: 'visible' })
+        await expectWish(p)
+        assert.match(await p.locator('#teamStatus').innerText(), /双子星今天同队了吗？[\s\S]*暂时还没/)
+        assert.equal(await p.locator('.todayQuick > :visible').count(), 3)
+        assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        if (width === 390) {
+          const link = await p.locator('#list article a[data-open]').first().boundingBox()
+          const nav = await p.locator('#primaryNav').boundingBox()
+          assert.ok(link.y + link.height < nav.y)
+        }
+      }
+      await p.locator('.hero [data-act="panorama"]').click()
+      assert.match(await p.locator('.panorama img').getAttribute('src'), /summer\.webp/)
+      await p.keyboard.press('Escape')
+    })
+    await pageCase('B00d 同队板块点击可查脉络，收到正式同队官宣后自动点亮且不改恒定心愿', async (p) => {
+      await p.locator('#teamStatus [data-act="teamStatus"]').click()
+      const sheetText = await p.locator('#inside .teamSheet').innerText()
+      assert.match(sheetText, /暂时还没/)
+      assert.match(sheetText, /2024\.05\.19/)
+      assert.match(sheetText, /2025\.01\.13/)
+      await close(p)
+      const rawEvents = JSON.parse(readFileSync(resolve(root, 'events.json'), 'utf8'))
+      const reunitedDoc = {
+        ...rawEvents,
+        checked: '2026-12-17T12:00+08:00',
+        items: [
+          {
+            id: 'reunion-test',
+            kind: '比赛',
+            who: 'both',
+            relation: '同队',
+            stage: 'announce',
+            tag: '大名单官宣',
+            place: 'PEL 春季赛',
+            hint: '',
+            date: '2026-12-17',
+            title: '新赛季出征大名单公布',
+            body: '两人同列新赛季出征名单。',
+            refs: [['PEL 官方公告', 'https://www.sina.cn/news/detail/5376426396354766.html']],
+            rev: 1,
+            updated: '2026-12-17T11:55+08:00',
+          },
+          ...rawEvents.items,
+        ],
+      }
+      await p.route('**/events.json*', (r) =>
+        r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reunitedDoc) }),
+      )
+      await p.reload()
+      await ready(p)
+      await p.locator('#teamStatus.isReunited').waitFor()
+      assert.match(await p.locator('#teamStatus .teamBadge').innerText(), /同队了/)
+      await expectWish(p)
+      await p.locator('#teamStatus [data-act="teamStatus"]').click()
+      assert.match(await p.locator('#inside .teamSheet').innerText(), /新赛季出征大名单公布/)
+    })
+    await pageCase('B00a 默认双人精选不会混入单人近况，全部动态保留', async (p) => {
+      diff(await ids(p), ['testfirst'])
+      await p.locator('.tabbar [data-tab="全部"]').click()
+      diff(await ids(p), ['testfirst', 'solo'])
+    }, { feed: publish(null, { checked: times.edition, sources, stories: [demo.qa, sample('solo', '09', times.old, '动态')] }) })
+    await pageCase('B00b 搜到原片再顺着看，返回保留关键词，重开续到第一段未读', async (p) => {
+      await act(p, 'ask')
+      await p.locator('[data-q="蒜苗原片"]').click()
+      const answer = p.locator('#inside .matches > .searchAnswer:first-child')
+      await answer.locator('[data-moment=kitchen]').waitFor()
+      assert.match(await answer.locator('a').first().getAttribute('href'), /mgtv\.com\/.*24806997/)
+      assert.match(await answer.locator('a').nth(1).innerText(), /认蒜苗/)
+      await answer.locator('button').click()
+      await p.locator('[data-scene-save]').click()
+      const steps = p.locator('[data-scene-step]')
+      const second = await steps.nth(1).getAttribute('data-scene-step')
+      await steps.first().click()
+      await p.locator('[data-scene-return]').click()
+      assert.equal(await p.locator('.search input').inputValue(), '蒜苗原片')
+      assert.equal(await answer.locator('[data-moment=kitchen]').evaluate((b) => b === document.activeElement), true)
+      await p.locator('.matches a[data-route]').first().click()
+      await p.waitForSelector('#studio:visible')
+      await p.goBack()
+      await answer.waitFor()
+      assert.equal(await p.locator('.search input').inputValue(), '蒜苗原片')
+      await close(p)
+      await p.reload()
+      const resume = p.locator('#catchTab[data-scene-resume=kitchen]')
+      await resume.waitFor()
+      await expectWish(p)
+      await resume.click()
+      assert.equal(await p.locator('[aria-current=step] [data-scene-step]').getAttribute('data-scene-step'), second)
+      await close(p)
+      await p.locator('.tabbar [data-tab="收藏"]').click()
+      await p.locator('#collectionLinks [data-changed-scenes]').click()
+      await p.locator('#inside [data-moment=kitchen]').waitFor()
+    }, { feed: fixture, time: fixture.checked })
+    await pageCase('B00c 手机筛选取消不落盘，确认后可从标题模式恢复', async (p) => {
+      await act(p, 'filter')
+      await p.locator('[data-key=compact]').click()
+      await close(p)
+      assert.equal(await p.locator('#list.brief').count(), 0)
+      await act(p, 'filter')
+      await p.locator('[data-key=compact]').click()
+      await act(p, 'apply')
+      await p.reload()
+      await p.locator('#list.brief').waitFor()
+      await act(p, 'filter')
+      await act(p, 'clear')
+      assert.equal(await p.locator('#list.brief').count(), 0)
+    })
     await pageCase('B01 首次访问按北京时间展示正确小报', async (p) => {
       assert.equal(await p.evaluate(() => new Date().getDate()), 15)
       await act(p, 'daily')
@@ -741,25 +871,31 @@ async function main() {
       await ready(p)
       await p.locator('[data-tab="收藏"]').click()
       diff(await ids(p), ['testfirst'])
-      await p.locator('#unread').check()
+      await checkUnread(p)
       diff(await ids(p), [])
       feed = revised
       await p.clock.fastForward(7 * 60 * 1000)
       await p.reload()
       await ready(p)
       await p.locator('[data-tab="收藏"]').click()
-      await p.locator('#unread').check()
+      await checkUnread(p)
       diff(await ids(p), ['testfirst'])
+      assert.match(await row.locator('.revTag').innerText(), /修订/)
+      await row.locator('[data-act="read"]').click()
+      assert.equal(await row.locator('.revTag').count(), 0)
+      assert.equal(await p.locator('#notices [data-act=catch]').count(), 0)
     })
     await pageCase(
       'B03 首次服务故障有错误和重试入口',
       async (p) => {
         const b = p.locator('#status button').first()
         await b.waitFor()
+        await expectWish(p)
         assert.equal((await ids(p)).length, 0)
         feedCode = 200
         await b.click()
         await ready(p)
+        await expectWish(p)
         diff(await ids(p), ['testfirst', 'testold'])
       },
       { code: 503, noReady: true },
@@ -798,6 +934,7 @@ async function main() {
     })
     await pageCase('B07 跨北京时间零点，今日小报不会停在昨天', async (p) => {
       await p.clock.fastForward(6 * 60 * 1000)
+      await expectWish(p)
       await act(p, 'daily')
       const body = await p.locator('#inside').innerText()
       assert.match(
@@ -908,6 +1045,7 @@ async function main() {
     await pageCase(
       'B17 手机查看多天前快照能辨认核对日期',
       async (p) => {
+        await expectWish(p)
         assert.match(
           await p.locator('#mobStatus').innerText(),
           /12\/13|12月13|12 月 13|以前|前天|天前|小时前|昨日|过期/,
@@ -973,6 +1111,7 @@ async function main() {
         assert.ok(await until(async () => (await ids(p)).includes('testnoon')))
         const title = await p.locator('#notices [data-act=catch]').innerText()
         assert.match(title, /1/)
+        await expectWish(p)
         return requests - before + ' 轮索引请求，1 条增量'
       },
       { time: '2026-12-14T14:00+08:00' },
@@ -1008,7 +1147,7 @@ async function main() {
       await ready(p)
       assert.equal(await notice.count(), 0)
       await p.locator('[data-tab="收藏"]').click()
-      await p.locator('#unread').check()
+      await checkUnread(p)
       diff(await ids(p), ['testfirst'])
     })
     await pageCase(
@@ -1059,7 +1198,7 @@ async function main() {
         .waitFor()
       await act(p, 'saved')
       diff(await ids(p), ['testfirst'])
-      await p.locator('#unread').check()
+      await checkUnread(p)
       diff(await ids(p), [])
     })
     const unavailable = Object.fromEntries(core.platforms.map((k) => [k, '未完成']))
@@ -1173,7 +1312,7 @@ async function main() {
       await act(p, 'filter')
       await act(p, 'clear')
       if (await p.locator('#inside [data-act=apply]').isVisible()) await act(p, 'apply')
-      await p.locator('#unread').check()
+      await checkUnread(p)
       diff(await ids(p), ['testold'])
     })
     await pageCase(
@@ -1198,7 +1337,7 @@ async function main() {
       await until(async () => (await ids(p)).includes('testold'), 350)
       await act(p, 'confirmRead')
       await close(p)
-      await p.locator('#unread').check()
+      await checkUnread(p)
       diff(await ids(p), ['testold'])
     })
     await pageCase(
@@ -1272,7 +1411,7 @@ async function main() {
       }
       await act(p, 'saved')
       diff(await ids(p), ['testfirst'])
-      await p.locator('#unread').check()
+      await checkUnread(p)
       diff(await ids(p), [])
     })
   } finally {

@@ -1,14 +1,23 @@
 import { bj, latest, linkFor, source } from './core.js'
 import { qrMatrix } from './qr.js'
 
-const serif = '"Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", serif'
 const sans = '"PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif'
-const green = '#096756',
-  ink = '#173f37',
-  coral = '#d64c36'
-const font = (size, bold = false, family = sans) => (bold ? '700 ' : '400 ') + size + 'px ' + family
+const accent = '#00636d',
+  ink = '#123943',
+  muted = '#466570'
+const font = (size, bold = false) => (bold ? '700 ' : '400 ') + size + 'px ' + sans
 const left = 102,
   width = 1080 - left * 2
+
+function roundBox(ctx, x, y, w, h, r) {
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.arcTo(x + w, y, x + w, y + h, r)
+  ctx.arcTo(x + w, y + h, x, y + h, r)
+  ctx.arcTo(x, y + h, x, y, r)
+  ctx.arcTo(x, y, x + w, y, r)
+  ctx.closePath()
+}
 
 // Chinese line breaking. Prefer complete words and short quotes. Split an
 // oversized run only when necessary, never halfway through a grapheme.
@@ -84,7 +93,7 @@ function typeset(ctx, t) {
     [54, 36, 53, 30],
     [50, 34, 50, 28],
   ]) {
-    ctx.font = font(size, true, serif)
+    ctx.font = font(size, true)
     const { lines: heading, cost } = wrap(ctx, title, true)
     ctx.font = font(body)
     const { lines } = wrap(ctx, note, false)
@@ -100,13 +109,13 @@ function typeset(ctx, t) {
   const { size, heading, lines, space, step, height, body, lead } = chosen
   let y = 736 - height / 2
   ctx.fillStyle = ink
-  ctx.font = font(size, true, serif)
+  ctx.font = font(size, true)
   for (const row of heading) {
     ctx.fillText(row, left, y + size / 2, width)
     y += step
   }
   y += size - step + space
-  ctx.fillStyle = '#314a40'
+  ctx.fillStyle = '#244750'
   ctx.font = font(body)
   for (const row of lines) {
     ctx.fillText(row, left, y + body / 2, width)
@@ -115,65 +124,79 @@ function typeset(ctx, t) {
 }
 
 function page(ctx, art) {
-  ctx.fillStyle = '#fff0cc'
+  const bg = ctx.createLinearGradient(0, 0, 520, 1440)
+  bg.addColorStop(0, '#99dfe3')
+  bg.addColorStop(0.27, '#f9feff')
+  bg.addColorStop(1, '#cceff2')
+  ctx.fillStyle = bg
   ctx.fillRect(0, 0, 1080, 1440)
-  ctx.fillStyle = '#efdcb4'
-  for (let x = 0; x < 1080; x += 42) ctx.fillRect(x + 15, 0, 1.5, 1440)
-  for (let y = 0; y < 1440; y += 42) ctx.fillRect(0, y + 6, 1080, 1.5)
-  ctx.drawImage(art, 286, 4, 798, 346)
-  ctx.fillStyle = green
-  ctx.font = font(121, true, serif)
-  ctx.fillText('春至', 78, 133)
-  ctx.lineWidth = 8
-  ctx.lineCap = 'round'
-  ctx.strokeStyle = '#ed8060'
-  ctx.stroke(new Path2D('M83 208Q223 190 319 202M172 216Q224 209 285 213'))
-  ctx.font = font(40, true)
-  ctx.fillText('纯稚小报', 93, 259)
-  ctx.fillStyle = '#fffef8'
+  const light = ctx.createRadialGradient(90, 40, 0, 90, 40, 650)
+  light.addColorStop(0, '#ffffffd9')
+  light.addColorStop(1, '#ffffff00')
+  ctx.fillStyle = light
+  ctx.fillRect(0, 0, 1080, 700)
+  ctx.drawImage(art, 374, 2, 706, 306)
+  ctx.fillStyle = accent
+  ctx.font = font(112, true)
+  ctx.fillText('春至', 82, 122)
+  ctx.fillStyle = ink
+  ctx.font = font(34, true)
+  ctx.fillText('白小纯 × 青稚 · 纯稚小报', 86, 235)
+
+  // The reflective edge stops outside the opaque reading surface.
   ctx.save()
-  ctx.shadowColor = '#82531a26'
-  ctx.shadowBlur = 20
-  ctx.shadowOffsetY = 8
-  ctx.beginPath()
-  // A ticket edge makes the source and QR read as part of the same clipping.
-  ctx.moveTo(74, 322)
-  ctx.arcTo(1038, 322, 1038, 354, 32)
-  ctx.lineTo(1038, 1016)
-  ctx.arc(1038, 1038, 22, -Math.PI / 2, Math.PI / 2, true)
-  ctx.arcTo(1038, 1398, 1006, 1398, 32)
-  ctx.arcTo(42, 1398, 42, 1366, 32)
-  ctx.lineTo(42, 1060)
-  ctx.arc(42, 1038, 22, Math.PI / 2, -Math.PI / 2, true)
-  ctx.arcTo(42, 322, 74, 322, 32)
-  ctx.closePath()
+  const rim = ctx.createLinearGradient(30, 304, 1050, 1412)
+  rim.addColorStop(0, '#ffffff')
+  rim.addColorStop(0.45, '#cce5eb')
+  rim.addColorStop(0.68, '#f9feff')
+  rim.addColorStop(1, '#88acb4')
+  roundBox(ctx, 30, 306, 1020, 1106, 50)
+  ctx.fillStyle = rim
+  ctx.shadowColor = '#1a586137'
+  ctx.shadowBlur = 24
+  ctx.shadowOffsetX = 5
+  ctx.shadowOffsetY = 10
   ctx.fill()
-  ctx.restore()
-  ctx.save()
-  ctx.setLineDash([13, 15])
-  ctx.lineWidth = 3
-  ctx.strokeStyle = '#dacbac'
-  ctx.stroke(new Path2D('M85 1038H995'))
+  ctx.shadowColor = 'transparent'
+  ctx.lineWidth = 4
+  ctx.strokeStyle = '#ffffff'
+  ctx.stroke()
+  roundBox(ctx, 44, 320, 992, 1078, 36)
+  ctx.fillStyle = '#fcfeff'
+  ctx.fill()
+  ctx.strokeStyle = '#c6e1e5'
+  ctx.lineWidth = 2
+  ctx.stroke()
+  ctx.fillStyle = '#c6e1e5'
+  ctx.fillRect(left, 1037, width, 2)
   ctx.restore()
 }
 
+function badgeLabel(t) {
+  if (t.category === '二创') return '同担二创'
+  if (t.category === '新糖') return '双人互动'
+  if (t.category === '补课') return '考古补课'
+  return '公开动态'
+}
+
 function dateline(ctx, t) {
-  ctx.save()
-  ctx.translate(left - 10, 393)
-  ctx.rotate(-0.04)
-  ctx.fillStyle = '#ffddac'
-  ctx.fill(new Path2D('M2 -32L154 -32 146 -17 154 -6 148 9 154 28 0 28 9 16 2 0 8 -11Z'))
-  ctx.font = font(37, true)
-  ctx.fillStyle = '#913d22'
-  ctx.fillText(t.category, 39, -2)
-  ctx.restore()
+  const tag = badgeLabel(t)
+  ctx.font = font(31, true)
+  const tagW = Math.ceil(ctx.measureText(tag).width)
+  const pillW = tagW + 44
+  roundBox(ctx, left, 362, pillW, 54, 14)
+  ctx.fillStyle = '#def5f6'
+  ctx.fill()
+  ctx.fillStyle = accent
+  ctx.fillText(tag, left + 22, 390)
+
   const last = latest(t)
   const newest = t.links.find((l) => l.at === last)
   const label = (t.links.length > 1 ? '最近一帖' : '原帖') + (newest.basis === '编辑' ? '编辑于' : '')
   const date = bj(newest.at).replace(/-/g, '.').replace('T', '  ')
   ctx.textAlign = 'right'
-  ctx.fillStyle = '#536f62'
-  ctx.font = font(32)
+  ctx.fillStyle = muted
+  ctx.font = font(30)
   ctx.fillText(label + '  ' + date + '  北京时间', 1080 - left, 390)
   ctx.textAlign = 'left'
 }
@@ -182,37 +205,34 @@ function footer(ctx, t) {
   const names = [...new Set(t.links.map((l) => source(l.url)))]
   const allIndex = t.links.every((l) => l.basis === '索引')
   const hasIndex = t.links.some((l) => l.basis === '索引')
-  ctx.font = font(44, true)
-  ctx.fillStyle = green
-  ctx.fillText('扫码，和我一起看', left, 1140)
-  ctx.lineWidth = 6
-  ctx.strokeStyle = coral
-  ctx.stroke(
-    new Path2D('M494 1145C529 1158 562 1104 543 1105S528 1174 613 1132M596 1121L619 1130 609 1153'),
-  )
-  ctx.font = font(35, true)
+  ctx.font = font(42, true)
+  ctx.fillStyle = accent
+  ctx.fillText('扫码，和我一起看 →', left, 1138)
+  const credits = names.join('、') + ' · ' + t.links.length + ' 条原帖'
+  let size = 34
+  ctx.font = font(size, true)
+  while (size > 24 && ctx.measureText(credits).width > 524) ctx.font = font(--size, true)
   ctx.fillStyle = ink
-  ctx.fillText(names.join('、') + ' · ' + t.links.length + ' 条原帖', left, 1237)
-  ctx.font = font(31)
-  ctx.fillStyle = '#57695f'
+  ctx.fillText(credits, left, 1232, 524)
+  ctx.font = font(28)
+  ctx.fillStyle = muted
   ctx.fillText(
     allIndex
-      ? '只查到索引，内容以原帖为准'
+      ? '仅核公开文案，完整画面请看原帖'
       : hasIndex
-        ? '部分内容来自公开索引'
-        : '打开话题页，点进去看原帖',
+        ? '部分来自公开文案，记得去原帖点赞'
+        : '打开话题页看原帖，把喜欢留给原作者',
     left,
-    1303,
+    1298,
   )
   // Keep square, high-contrast modules and at least four blank modules on each side.
   const matrix = qrMatrix(linkFor(t))
-  const unit = Math.floor(344 / (matrix.length + 8))
-  const size = matrix.length * unit
-  const x = Math.round(825 - size / 2)
-  const y = Math.round(1218 - size / 2)
-  ctx.fillStyle = '#fff'
-  ctx.fillRect(653, 1046, 344, 344)
-  ctx.fillStyle = '#0c3129'
+  const unit = Math.floor(348 / (matrix.length + 8))
+  const x = Math.round(825 - (matrix.length * unit) / 2)
+  const y = Math.round(1218 - (matrix.length * unit) / 2)
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(651, 1044, 348, 348)
+  ctx.fillStyle = '#092c36'
   matrix.forEach((row, j) =>
     row.forEach((dark, i) => {
       if (dark) ctx.fillRect(x + i * unit, y + j * unit, unit, unit)
@@ -222,7 +242,7 @@ function footer(ctx, t) {
 
 /** Local-only portrait PNG. Supply the full story, not a filtered view of its links. */
 export async function makePoster(t) {
-  const art = new Image(798, 346)
+  const art = new Image(706, 306)
   await new Promise((resolve, reject) => {
     art.onload = resolve
     art.onerror = () => reject(Error('插画暂时没加载出来，请重试'))
