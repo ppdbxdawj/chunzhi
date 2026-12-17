@@ -21,17 +21,18 @@ URL:https://ppdbxdawj.github.io/chunzhi/news/?event=meet
 END:VEVENT
 BEGIN:VEVENT
 UID:next@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261216T141900Z
-LAST-MODIFIED:20261216T141900Z
-SEQUENCE:0
+DTSTAMP:20261217T023600Z
+LAST-MODIFIED:20261217T023600Z
+SEQUENCE:1
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261219
 SUMMARY:17 日先看单挑，傍晚六点再看四人赛
 LOCATION:成都 · 刺激杯
-DESCRIPTION:春至 · 赛事 · 比赛\n17 日 16:25 先听赛前分析，1
- 7:15 有小纯的单挑，18:00 开始四人赛。想知道天霸和 TEC 
- 打不打次轮，去看 16 日的首轮赛果。\nhttps://ppdbxdawj.githu
- b.io/chunzhi/news/?event=next
+DESCRIPTION:春至 · 赛事 · 比赛\n12 月 17 日，16:25 开始赛前
+ 分析，17:15 看小纯对凌杀。18:00 接着看四人赛，次轮两
+ 天要决出最后六个总决赛名额。天霸和 TEC 是否出战，见
+  16 日的首轮赛果。\nhttps://ppdbxdawj.github.io/chunzhi/news/?event
+ =next
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=next
 END:VEVENT
 BEGIN:VEVENT
