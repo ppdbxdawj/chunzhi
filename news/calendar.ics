@@ -142,17 +142,18 @@ URL:https://ppdbxdawj.github.io/chunzhi/news/?event=cup-carnival
 END:VEVENT
 BEGIN:VEVENT
 UID:show-dec24@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261217T073700Z
-LAST-MODIFIED:20261217T073700Z
-SEQUENCE:0
+DTSTAMP:20261217T135400Z
+LAST-MODIFIED:20261217T135400Z
+SEQUENCE:1
 DTSTART;VALUE=DATE:20261224
 DTEND;VALUE=DATE:20261225
 SUMMARY:《后会友期》12 月 24 日预告点到了青稚和白小纯
 LOCATION:后会友期 · 12 月 24 日
-DESCRIPTION:春至 · 双人 · 活动\n芒果 TV 给下期预告起的标
- 题是「青稚是白小纯在乎的人」。现在能看的是预告，
- 正片还没上线。\nhttps://ppdbxdawj.github.io/chunzhi/news/?event=sho
- w-dec24
+DESCRIPTION:春至 · 双人 · 活动\n芒果 TV 的下期预告点到了
+ 两个人。12 月 17 日的预告讨论里，作者提到易立竞问小
+ 纯，青稚这个朋友值不值得交。小纯给了肯定的回答。
+ 这段先看预告，12 月 24 日的正片还没播。\nhttps://ppdbxdawj
+ .github.io/chunzhi/news/?event=show-dec24
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=show-dec24
 END:VEVENT
 END:VCALENDAR
