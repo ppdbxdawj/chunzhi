@@ -2,6 +2,7 @@ import { validate } from './core.js'
 import { validateChannel } from './channels.js'
 import { sceneIndex, assertScenes, cleanProgress, stepKey, findScenes } from './discovery.js'
 import { covers, cardKey, readCard, cardLink, cleanCards, cardTitle } from './cards.js?v=2'
+import { fetchDataJson } from './data-client.js'
 const $ = (s) => document.querySelector(s)
 const esc = (t) =>
   String(t).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -465,9 +466,10 @@ window.addEventListener('storage', () => {
   if (!$('#album').hidden) shelf()
 })
 async function load(name) {
-  const r = await fetch('./' + name + '.json', { cache: 'no-cache', signal: AbortSignal.timeout?.(20000) })
-  if (!r.ok) throw Error()
-  const d = await r.json()
+  const d = await fetchDataJson('./' + name + '.json', {
+    cache: 'no-cache',
+    signal: AbortSignal.timeout?.(20000),
+  })
   return name === 'moments' ? assertScenes(d) : name === 'feed' ? validate(d) : validateChannel(d, name)
 }
 function start() {

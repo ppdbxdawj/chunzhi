@@ -3,6 +3,7 @@ import { isPair, selectStories, summarize } from './period.js'
 import { parseCheck } from './reader.js'
 import { validateChannel } from './channels.js'
 import { sourceReport } from './sources.js'
+import { fetchDataResponse } from './data-client.js'
 
 const $ = (s) => document.querySelector(s)
 const set = (selector, text) => {
@@ -155,8 +156,7 @@ async function read(file, check) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 12000)
   try {
-    const res = await fetch(file, { cache: 'no-store', credentials: 'omit', signal: controller.signal })
-    if (!res.ok) return null
+    const res = await fetchDataResponse(file, { cache: 'no-store', credentials: 'omit', signal: controller.signal })
     return check(await res.json())
   } catch {
     return null

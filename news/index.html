@@ -19,7 +19,7 @@
     />
     <meta
       name="keywords"
-      content="春至,纯稚,白小纯,青稚,双子星,PEL双子星,庆波,纯仔,兔稚,后会友期,天霸双子星,WBG白小纯,Tianba青稚,双子星今天同队了吗"
+      content="春至,纯稚,白小纯,青稚,双子星,PEL双子星,庆波,纯仔,兔稚,后会友期,天霸双子星,TEC白小纯,湖南TEC,Tianba青稚,双子星今天同队了吗"
     />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
     <link rel="canonical" href="https://ppdbxdawj.github.io/chunzhi/news/" />
@@ -71,7 +71,7 @@
             "inLanguage": "zh-CN",
             "primaryImageOfPage": "https://ppdbxdawj.github.io/chunzhi/news/og-cover.jpg",
             "about": [
-              { "@type": "Person", "name": "白小纯", "alternateName": ["纯仔", "WBG白小纯", "Tianba白小纯"] },
+              { "@type": "Person", "name": "白小纯", "alternateName": ["纯仔", "TEC白小纯", "童家堡白小纯", "Tianba白小纯"] },
               { "@type": "Person", "name": "青稚", "alternateName": ["兔稚", "Tianba青稚"] },
               { "@type": "CreativeWorkSeries", "name": "后会友期" }
             ],
@@ -87,14 +87,16 @@
       }
     </script>
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="front.css?v=5.5" />
-    <link rel="modulepreload" href="front.js?v=5.5" />
+    <link rel="stylesheet" href="front.css?v=5.7" />
+    <link rel="stylesheet" href="listening.css" />
+    <link rel="modulepreload" href="front.js?v=5.7" />
     <link rel="preload" href="documents/designs/cloud-pair.webp" as="image" />
     <link rel="alternate" type="text/calendar" href="calendar.ics" title="春至 · 公开日历" />
     <script src="comfort.js"></script>
     <link rel="alternate" type="application/rss+xml" href="rss.xml" title="春至 · 纯稚新糖速递" />
     <link rel="alternate" type="application/json" href="feed.json" title="春至公开订阅" />
-    <script type="module" src="front.js?v=5.5"></script>
+    <script type="module" src="front.js?v=5.7"></script>
+    <script type="module" src="listening.js"></script>
   </head>
   <body data-page="home">
     <header>
@@ -118,6 +120,7 @@
           <span class="searchPill">找原片</span>
         </button>
         <div class="right">
+          <button class="topLink eveningTop" data-act="evening">今晚汇总</button>
           <button class="topLink" data-act="daily">小报</button>
           <button class="mine" data-act="directory" aria-label="全站目录与阅读设置"><i data-i="directory"></i>目录</button>
           <button class="porthole" data-act="theme" aria-label="夜间模式" aria-pressed="false">
@@ -172,6 +175,22 @@
           </a>
         </nav>
 
+        <section class="listening" aria-label="纯稚听歌记">
+          <div class="recordDisc" aria-hidden="true"></div>
+          <div class="recordCopy">
+            <div class="recordMeta">
+              <h2><a href="../#playlist">纯稚听歌记</a></h2>
+              <time hidden></time>
+            </div>
+            <strong class="recordNote"></strong>
+            <p></p>
+          </div>
+          <div class="recordLinks">
+            <a href="../#playlist">歌单轨迹</a>
+            <a href="../#journal">读解读</a>
+          </div>
+        </section>
+
         <div id="nextEvent" hidden></div>
         <div id="sceneUpdates" hidden></div>
         <div id="resumeRow" hidden></div>
@@ -186,7 +205,7 @@
                 <strong class="teamBadge">暂时还没</strong>
                 <span class="teamChevron" aria-hidden="true"><i data-i="arrow"></i></span>
               </span>
-              <span class="teamMeta">现分列两张名单（WBG · 天霸），只认俱乐部与联赛官宣。</span>
+              <span class="teamMeta">现分列两张名单（TEC · 天霸），只认俱乐部与联赛官宣。</span>
             </button>
           </section>
           <div class="left">
@@ -206,6 +225,7 @@
                 >
                   <i data-i="list"></i><span>只看标题</span></button
                 ><label class="switch"><input type="checkbox" id="unread" /><span></span>未读</label
+                ><button class="eveningPill" data-act="evening">今晚汇总</button
                 ><button class="filter" data-act="filter"><i data-i="filter"></i>筛选</button>
               </div>
             </div>
@@ -217,7 +237,7 @@
             <noscript>
               <div class="seoFallback">
                 <p>
-                  <strong>春至（纯稚新糖速递）</strong>整理 PEL 和平精英职业选手<strong>白小纯</strong>（深圳 WBG / 原苏州天霸 1 号，纯仔）与<strong>青稚</strong>（苏州天霸 8 号，兔稚）的公开比赛日程、《后会友期》名场面原片期数与分秒、同担二创剪辑、微博热搜记录与「双子星今天同队了吗？」实时状态。
+                  <strong>春至（纯稚新糖速递）</strong>整理 PEL 和平精英职业选手<strong>白小纯</strong>（湖南 TEC / 原苏州天霸 1 号，纯仔）与<strong>青稚</strong>（苏州天霸 8 号，兔稚）的公开比赛日程、《后会友期》名场面原片期数与分秒、同担二创剪辑、微博热搜记录与「双子星今天同队了吗？」实时状态。
                 </p>
                 <p>
                   免脚本直读入口：<a href="milestones.html">纯稚大事记</a> ·
@@ -235,10 +255,6 @@
             <section class="panel shelfPanel" aria-label="按主题补课">
               <div class="top"><h2>按主题补课</h2><a class="tiny" href="milestones.html">大事记<i data-i="up"></i></a></div>
               <section class="shelves" id="shelves"></section>
-              <a class="dailyRow prompt" href="../#playlist">
-                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="15" rx="3" ry="2.5"/></svg>
-                <span class="rowTitle">白小纯与青稚的歌单</span><i data-i="arrow"></i>
-              </a>
             </section>
             <section class="panel">
               <div id="coverage"></div>
@@ -257,7 +273,7 @@
           <a href="milestones.html">纯稚大事记</a><a href="hot.html">微博热搜</a
           ><a href="watch.html">领嗑员陪看</a><a href="postcard.html">同担片单</a
           ><a href="sources.html">追更名单</a><a href="calendar.ics">公开日历</a
-          ><a href="../">听歌手记</a><a href="../pets/">互动桌宠</a><a href="../skins/">选手壁纸</a>
+          ><a href="../#playlist">纯稚听歌记</a><a href="../pets/">互动桌宠</a><a href="../skins/">选手壁纸</a>
         </div>
         <button class="prompt" data-act="mine">我的私藏与备份</button> · <button class="prompt" data-act="agent">订阅与提醒</button><br />
         <b>春至</b>　纯稚同担自制整理，与选手、俱乐部及节目组无关。<br />站内只收公开出处。喜欢哪一条，记得点进原帖给原作者点个赞。<br /><a

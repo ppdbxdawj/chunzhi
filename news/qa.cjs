@@ -763,48 +763,52 @@ async function main() {
       assert.match(await p.locator('.panorama img').getAttribute('src'), /summer\.webp/)
       await p.keyboard.press('Escape')
     })
-    await pageCase('B00d 同队板块点击可查脉络，收到正式同队官宣后自动点亮且不改恒定心愿', async (p) => {
-      await p.locator('#teamStatus [data-act="teamStatus"]').click()
-      const sheetText = await p.locator('#inside .teamSheet').innerText()
-      assert.match(sheetText, /暂时还没/)
-      assert.match(sheetText, /2024\.05\.19/)
-      assert.match(sheetText, /2025\.01\.13/)
-      await close(p)
-      const rawEvents = JSON.parse(readFileSync(resolve(root, 'events.json'), 'utf8'))
-      const reunitedDoc = {
-        ...rawEvents,
-        checked: '2026-12-17T12:00+08:00',
-        items: [
-          {
-            id: 'reunion-test',
-            kind: '比赛',
-            who: 'both',
-            relation: '同队',
-            stage: 'announce',
-            tag: '大名单官宣',
-            place: 'PEL 春季赛',
-            hint: '',
-            date: '2026-12-17',
-            title: '新赛季出征大名单公布',
-            body: '两人同列新赛季出征名单。',
-            refs: [['PEL 官方公告', 'https://www.sina.cn/news/detail/5376426396354766.html']],
-            rev: 1,
-            updated: '2026-12-17T11:55+08:00',
-          },
-          ...rawEvents.items,
-        ],
-      }
-      await p.route('**/events.json*', (r) =>
-        r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reunitedDoc) }),
-      )
-      await p.reload()
-      await ready(p)
-      await p.locator('#teamStatus.isReunited').waitFor()
-      assert.match(await p.locator('#teamStatus .teamBadge').innerText(), /同队了/)
-      await expectWish(p)
-      await p.locator('#teamStatus [data-act="teamStatus"]').click()
-      assert.match(await p.locator('#inside .teamSheet').innerText(), /新赛季出征大名单公布/)
-    })
+    const rawEventsForQa = JSON.parse(readFileSync(resolve(root, 'events.json'), 'utf8'))
+    await pageCase(
+      'B00d 同队板块点击可查脉络，收到正式同队官宣后自动点亮且不改恒定心愿',
+      async (p) => {
+        await p.locator('#teamStatus [data-act="teamStatus"]').click()
+        const sheetText = await p.locator('#inside .teamSheet').innerText()
+        assert.match(sheetText, /暂时还没/)
+        assert.match(sheetText, /2024\.05\.19/)
+        assert.match(sheetText, /2025\.01\.13/)
+        await close(p)
+        const reunitedDoc = {
+          ...rawEventsForQa,
+          checked: rawEventsForQa.checked,
+          items: [
+            {
+              id: 'reunion-test',
+              kind: '比赛',
+              who: 'both',
+              relation: '同队',
+              stage: 'announce',
+              tag: '大名单官宣',
+              place: 'PEL 春季赛',
+              hint: '',
+              date: rawEventsForQa.checked.slice(0, 10),
+              title: '新赛季出征大名单公布',
+              body: '两人同列新赛季出征名单。',
+              refs: [['PEL 官方公告', 'https://www.sina.cn/news/detail/5376426396354766.html']],
+              rev: 1,
+              updated: rawEventsForQa.checked,
+            },
+            ...rawEventsForQa.items,
+          ],
+        }
+        await p.route('**/events.json*', (r) =>
+          r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(reunitedDoc) }),
+        )
+        await p.reload()
+        await ready(p)
+        await p.locator('#teamStatus.isReunited').waitFor()
+        assert.match(await p.locator('#teamStatus .teamBadge').innerText(), /同队了/)
+        await expectWish(p)
+        await p.locator('#teamStatus [data-act="teamStatus"]').click()
+        assert.match(await p.locator('#inside .teamSheet').innerText(), /新赛季出征大名单公布/)
+      },
+      { time: Date.parse(rawEventsForQa.checked) + 60000 },
+    )
     await pageCase('B00a 默认双人精选不会混入单人近况，全部动态保留', async (p) => {
       diff(await ids(p), ['testfirst'])
       await p.locator('.tabbar [data-tab="全部"]').click()

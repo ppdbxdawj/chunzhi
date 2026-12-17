@@ -21,6 +21,15 @@ import {
 } from './channels.mjs'
 import { askWithin, periodWindow, selectStories, summarize, instant } from './period.js'
 import { collections } from './collections.js'
+import { applySiteConfig, getSiteConfig, validateSiteConfig } from './site-config.js'
+import {
+  makeEveningDigest,
+  scanMajorAlerts,
+  formatEveningText,
+  formatAlertsText,
+  stripDigestSpoilers,
+  stripAlertSpoilers,
+} from './radar.js'
 import { pathToFileURL } from 'node:url'
 import {
   source,
@@ -38,6 +47,19 @@ import {
 export function readFeed(file, request = fetch) {
   return readDocument('feed', file, request)
 }
+function edgeBaseFromEnv() {
+  const raw = process.env.CHUNZHI_DATA_BASE?.trim()
+  if (!raw) return ''
+  try {
+    const u = new URL(raw)
+    if (u.protocol !== 'https:' && u.hostname !== '127.0.0.1' && u.hostname !== 'localhost') return ''
+    if (u.username || u.password) return ''
+    return u.href.endsWith('/') ? u.href : u.href + '/'
+  } catch {
+    return ''
+  }
+}
+
 async function readDocument(name, file, request = fetch) {
   const check = (doc) =>
     name === 'moments'
@@ -46,8 +68,12 @@ async function readDocument(name, file, request = fetch) {
         ? validate(doc)
         : name === 'sources'
           ? validateSources(doc)
-          : validateChannel(doc, name)
+          : name === 'site-config'
+            ? validateSiteConfig(doc)
+            : validateChannel(doc, name)
+  const edgeBase = edgeBaseFromEnv()
   const upstream = [
+    ...(edgeBase ? [edgeBase + name + '.json'] : []),
     home + name + '.json',
     'https://raw.githubusercontent.com/ppdbxdawj/chunzhi/main/news/' + name + '.json',
   ]
@@ -71,7 +97,20 @@ async function readDocument(name, file, request = fetch) {
   throw Error('暂时无法读取春至，未使用旧数据。' + errors.join(' / '))
 }
 
+async function loadOptionalSiteConfig(file) {
+  try {
+    const cfgPath = file ? join(dirname(file), 'site-config.json') : null
+    const loaded = await readDocument('site-config', cfgPath)
+    applySiteConfig(loaded['site-config'])
+    filters.book.enum = collections.map((c) => c.slug)
+    filters.book.description = collections.map((c) => c.slug + ' 对应「' + c.name + '」').join('，')
+  } catch {
+    /* Optional operational config falls back to built-in defaults. */
+  }
+}
+
 async function readFor(name, a, file) {
+  await loadOptionalSiteConfig(file)
   checkArgs(name, a)
   if (name === 'chunzhi_weibo') {
     const path = file
@@ -86,6 +125,46 @@ async function readFor(name, a, file) {
     if (file) return { weibo: base, via: 'file' }
     const { pack, ...status } = await updateBoard({ base, date: a.date, timeout: 19000 })
     return { weibo: pack, via: status.loaded ? 'public' : 'saved', status }
+  }
+  if (name === 'chunzhi_evening' || name === 'chunzhi_alerts') {
+    const baseFeed = await readFeed(file)
+    const src = { feed: baseFeed.feed, via: { feed: baseFeed.via }, siteConfig: getSiteConfig() }
+    for (const n of ['events', 'archive', 'sources']) {
+      if (file) {
+        const p = join(dirname(file), n + '.json')
+        try {
+          const raw = await readFile(p, 'utf8')
+          const checked = await readDocument(n, p)
+          src[n] = checked[n]
+          src.via[n] = 'file'
+          void raw
+        } catch (e) {
+          if (e.code !== 'ENOENT') throw e
+        }
+      } else {
+        try {
+          const loaded = await readDocument(n, null)
+          src[n] = loaded[n]
+          src.via[n] = loaded.via
+        } catch {}
+      }
+    }
+    const weiboPath = file ? join(dirname(file), 'weibo-sample.json') : new URL('./weibo-sample.json', import.meta.url)
+    try {
+      const rawWeibo = JSON.parse(await readFile(weiboPath, 'utf8'))
+      src.weibo = joinSamples([rawWeibo])
+      src.via.weibo = 'file'
+    } catch (e) {
+      if (file && e.code !== 'ENOENT') throw e
+    }
+    if (!file) {
+      try {
+        const { pack, loaded } = await updateBoard({ base: src.weibo, date: a.date, timeout: 9000 })
+        src.weibo = pack
+        if (loaded) src.via.weibo = 'public'
+      } catch {}
+    }
+    return src
   }
   if (name === 'chunzhi_sources') return readDocument('sources', file && join(dirname(file), 'sources.json'))
   const names = name === 'chunzhi_moments' ? ['feed', 'archive', 'events', 'moments'] : channelsFor(name, a)
@@ -146,6 +225,22 @@ const channelFilters = {
 }
 const spoilers = { type: 'boolean', description: '默认隐藏赛果。仅在读者明确想看比赛结果时传 true。' }
 const toolList = [
+  tool(
+    'evening',
+    '今晚三分钟全站汇总。融合赛历、节目正片更新、双人糖精选、微博热搜峰值与固定大博主追更。默认隐藏赛果，仅在读者明确想看比赛结果时传 spoilers: true。',
+    {
+      date: string('北京时间 YYYY-MM-DD，默认今天'),
+      spoilers,
+    },
+  ),
+  tool(
+    'alerts',
+    '4 类重大节点即时雷达（赛场突破、正片与双人糖井喷、大博主与神仙二创出圈、重磅合体与同队官宣）。每条含确定性幂等键 id。默认隐藏赛果，传 spoilers: true 直报。',
+    {
+      hours: { type: 'integer', minimum: 1, maximum: 168, description: '回看窗口小时数，默认 24' },
+      spoilers,
+    },
+  ),
   tool(
     'weibo',
     '微博热搜。按北京时间查指定日，默认近48小时。名次是已采样范围内的最好名次。先查看数据时间、覆盖小时数和来源状态，转述时说明来源，标题只作搜索线索。',
@@ -410,6 +505,35 @@ export function answer(src, name, a = {}, now = Date.now()) {
   const { feed: f, via } = src
   checkArgs(name, a)
   now = +new Date(now)
+  if (name === 'chunzhi_evening') {
+    const showSpoilers = Boolean(a.spoilers)
+    const rawDigest = makeEveningDigest(
+      { ...src, siteConfig: src.siteConfig ?? getSiteConfig() },
+      { date: a.date, now, directWin: showSpoilers },
+    )
+    const safeDigest = showSpoilers ? rawDigest : stripDigestSpoilers(rawDigest)
+    return {
+      via,
+      ...safeDigest,
+      text: formatEveningText(rawDigest, { directWin: showSpoilers }),
+    }
+  }
+  if (name === 'chunzhi_alerts') {
+    const windowHours = a.hours || 24
+    const showSpoilers = Boolean(a.spoilers)
+    const rawItems = scanMajorAlerts(
+      { ...src, siteConfig: src.siteConfig ?? getSiteConfig() },
+      { now, windowHours, directWin: showSpoilers },
+    )
+    const items = showSpoilers ? rawItems : stripAlertSpoilers(rawItems)
+    return {
+      via,
+      checked: f?.checked || items[0]?.at || null,
+      windowHours,
+      count: items.length,
+      items,
+    }
+  }
   if (name === 'chunzhi_weibo') return { via, ...src.status, ...boardReport(src.weibo, a, now) }
   if (name === 'chunzhi_moments') {
     const from = a.offset ?? 0
@@ -508,8 +632,10 @@ async function rpc(m, file) {
       serverInfo: { name: 'chunzhi', version: '1.3.0' },
     }
   } else if (m.method === 'ping') res.result = {}
-  else if (m.method === 'tools/list') res.result = { tools: toolList }
-  else if (m.method === 'tools/call') {
+  else if (m.method === 'tools/list') {
+    await loadOptionalSiteConfig(file)
+    res.result = { tools: toolList }
+  } else if (m.method === 'tools/call') {
     if (!toolList.some((x) => x.name === p.name)) res.error = { code: -32602, message: 'Unknown tool' }
     else
       try {
@@ -534,6 +660,8 @@ const help = [
   '  --moments --card little-white,one-point-five --cover book   同担片单',
   '  --moments [--id little-white | --q 兔稚] [--order story|earliest|latest]   名场面',
   '  --recent [--hours 48|168]   最近值得看的双人话题',
+  '  --evening [--date YYYY-MM-DD] [--spoilers]   今晚三分钟全站汇总（默认折叠赛果）',
+  '  --alerts [--hours 24] [--spoilers]   4 类重大节点即时雷达',
   '  --weibo [--who both|bai|qing] [--date YYYY-MM-DD] [--q 庆波]   微博热搜，默认隐藏赛果',
   '  --sources [--q 陪看]   查看固定作者、栏目和最近一次可读的时间',
   '  --calendar [--kind 比赛|活动|商务] [--stage result] [--spoilers]   默认隐藏赛果',
@@ -564,6 +692,8 @@ function argumentsFor(args) {
     'collections',
     'recent',
     'moments',
+    'evening',
+    'alerts',
     'weibo',
     'sources',
     'calendar',
@@ -765,6 +895,8 @@ async function main(args) {
     collections: books,
     recent,
     moments,
+    evening,
+    alerts,
     weibo,
     sources,
     calendar,
@@ -786,6 +918,8 @@ async function main(args) {
       !calendar && !archive && !moments && id,
       recent,
       moments,
+      evening,
+      alerts,
       weibo,
       report,
       status,
@@ -807,6 +941,17 @@ async function main(args) {
     Object.keys(query).length
   )
     throw Error('这组参数不能同时使用，请查看 --help')
+  if (evening || alerts) {
+    const modeName = evening ? 'chunzhi_evening' : 'chunzhi_alerts'
+    const out = answer(await readFor(modeName, query, file), modeName, query)
+    if (json) console.log(JSON.stringify(out))
+    else if (evening) console.log(out.text)
+    else {
+      const formatted = formatAlertsText(out.items, { checked: out.checked })
+      console.log(formatted.text || `近 ${out.windowHours} 小时暂无触发重大节点雷达。`)
+    }
+    return
+  }
   if (weibo) {
     const mode = 'chunzhi_weibo'
     const r = answer(await readFor(mode, query, file), mode, query)
@@ -914,6 +1059,7 @@ async function main(args) {
             : report
               ? 'report'
               : 'digest'
+  await loadOptionalSiteConfig(file)
   const a = state ? { ...query, seen: await readState(state) } : question ? { question } : id ? { id } : query
   checkArgs('chunzhi_' + mode, a)
   const src = await readFeed(file)

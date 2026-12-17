@@ -1,0 +1,165 @@
+/* The existing sky continues through a single listening window. */
+.listening {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(16px, 2vw, 30px);
+  margin: 0 0 20px;
+  padding: 14px clamp(18px, 2.3vw, 34px);
+  color: var(--cloud-ink);
+  background: var(--glass);
+  border: 1px solid var(--rim);
+  border-radius: 22px;
+  box-shadow: var(--glass-edge);
+}
+.listening .recordDisc {
+  position: relative;
+  width: 90px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--silver);
+  box-shadow: inset 0 1px 1px white, 1px 2px 1px #69949e9c, 3px 7px 11px #24607338;
+}
+.recordDisc::before, .recordDisc::after {
+  position: absolute;
+  content: '';
+  inset: 3%;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(#08687224 0 .5px, transparent 1px 2px),
+    conic-gradient(from -25deg, #52bbc8, #efffff 14%, #7cd2e2 21%, #4396ad 36%, #d9fbff 52%, #77deda 66%, #4da9ba 78%, #eaffff 92%, #52bbc8);
+  box-shadow: inset 0 0 0 1px #31727e61;
+}
+.recordDisc::after {
+  inset: 30%;
+  background: radial-gradient(circle, #37626a 9%, white 12% 19%, transparent 21%), var(--aqua);
+  border: 2px solid #edffff;
+  box-shadow: inset 1px 1px 3px white, 0 1px 4px #29687975;
+}
+.listening .recordMeta, .listening .recordLinks {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+}
+.listening .recordMeta h2 {
+  color: var(--cloud-accent);
+  font: 600 .94rem/1.35 var(--cloud-face);
+  margin: 0;
+}
+.listening .recordMeta h2 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -8px;
+  color: inherit;
+  gap: 6px;
+}
+.listening .recordMeta h2 a::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+.listening.hasRecord {
+  background: linear-gradient(122deg, #fffffff7 12%, #dff8fadb 58%, #f8ffffef);
+  border-color: #9fe0e5;
+}
+.listening .recordBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #ccf6f3;
+  box-shadow: inset 0 0 0 1px #6fc6c4;
+  color: #06535d;
+  font: 600 .76rem/1.45 var(--cloud-face);
+}
+.listening time {
+  color: var(--cloud-muted);
+  font: 500 .81rem/1.4 var(--cloud-face);
+  font-variant-numeric: tabular-nums;
+}
+.listening .recordNote {
+  display: block;
+  margin: 3px 0 4px -.4em;
+  color: var(--cloud-ink);
+  font: 600 clamp(19px, 1.8vw, 25px)/1.45 var(--cloud-face);
+  overflow-wrap: anywhere;
+}
+.listening:not(.hasRecord) .recordNote, .listening:not(.hasRecord) p { display: none; }
+.listening .recordCopy p {
+  color: var(--cloud-copy);
+  font: 400 .95rem/1.5 var(--cloud-face);
+  margin: 0 0 0 -.4em;
+  overflow-wrap: anywhere;
+}
+.listening .recordLinks a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1.25em;
+  white-space: nowrap;
+  color: var(--cloud-accent);
+  background: var(--reader);
+  box-shadow: var(--glass-edge);
+  border-radius: 24px;
+  font: 600 .94rem/1.3 var(--cloud-face);
+}
+.listening .recordLinks a:first-child {
+  background: var(--aqua);
+  box-shadow: var(--aqua-edge);
+  color: #073943;
+}
+.listening .recordLinks a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.listening a:focus-visible { outline: 3px solid var(--cloud-accent); outline-offset: 2px; }
+@media (max-width: 850px) {
+  .listening {
+    padding: 7px 12px;
+    gap: 8px;
+    border-radius: 17px;
+    margin-bottom: 9px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .listening .recordDisc { position: absolute; left: 12px; width: 68px; top: calc(50% - 34px); }
+  .listening .recordCopy { padding-left: 84px; }
+  .listening .recordMeta { gap: 0 10px; }
+  .listening .recordMeta h2 { font-size: .92rem; }
+  .listening time { font-size: .78rem; }
+  .listening .recordNote { margin: 6px 0; font-size: 1.03rem; }
+  .listening .recordCopy p { margin-left: 0; font-size: .84rem; }
+  .listening .recordLinks { gap: 3px; }
+  .listening.hasRecord .recordLinks { flex-direction: column; }
+  .listening .recordLinks a { padding: 0 13px; font-size: .875rem; }
+  .listening:not(.hasRecord) { padding-block: 4px; }
+  .listening:not(.hasRecord) .recordDisc { width: 32px; top: calc(50% - 16px); }
+  .listening:not(.hasRecord) .recordCopy { padding-left: 43px; }
+}
+@media (max-width: 850px) {
+  /* Keep the first source directly below its headline, above the fixed navigation. */
+  .listening ~ .columns #list:not(.brief) > article:first-of-type > p { order: 1; }
+}
+@media (max-width: 479px) {
+  .listening .recordCopy { padding-left: 0; }
+  .listening .recordDisc { width: 26px; top: 9px; }
+  .listening .recordMeta { margin-left: 34px; min-height: 26px; gap: 2px 6px; }
+  .listening:not(.hasRecord) .recordMeta { margin-left: 0; }
+  .listening .recordMeta h2 { font-size: .86rem; }
+  .listening .recordBadge { padding: 0 6px; font-size: .7rem; }
+  .listening time { font-size: .74rem; }
+  .listening .recordNote { font-size: max(.96rem, 4.1vw); text-wrap: balance; }
+  .listening .recordLinks a { padding-inline: 10px; }
+}
+@media (max-width: 350px) {
+  .listening { padding-inline: 8px; gap: 5px; }
+  .listening .recordMeta { gap: 3px 4px; }
+  .listening .recordBadge { padding: 0 5px; font-size: .67rem; }
+  .listening .recordNote { font-size: .94rem; margin-left: -.4em; }
+  .listening .recordMeta h2 { font-size: .81rem; }
+  .listening .recordLinks a { padding-inline: 8px; }
+}

@@ -1,13 +1,21 @@
 import { home, validate, day } from '../core.js'
 import { collections } from '../collections.js'
 import { selectStories, summarize, periodWindow } from '../period.js'
+import { fetchDataJson } from '../data-client.js'
+import { applySiteConfig } from '../site-config.js'
 
 const $ = (selector) => document.querySelector(selector)
 const siteData = home + 'feed.json'
 let feed,
   unavailable = false,
   timer
-for (const shelf of collections) $('#book').add(new Option(shelf.name, shelf.slug))
+function syncBookOptions() {
+  const sel = $('#book')
+  const prev = sel.value
+  sel.replaceChildren(...collections.map((shelf) => new Option(shelf.name, shelf.slug)))
+  if (collections.some((c) => c.slug === prev)) sel.value = prev
+}
+syncBookOptions()
 
 function selections() {
   const mode = $('[name="mode"]:checked').value
@@ -225,9 +233,15 @@ for (const radio of document.querySelectorAll('input[name="mode"]')) {
 }
 async function load() {
   try {
-    const r = await fetch('../feed.json', { cache: 'no-store', signal: AbortSignal.timeout?.(10000) })
-    if (!r.ok) throw Error('feed')
-    feed = validate(await r.json())
+    try {
+      applySiteConfig(
+        await fetchDataJson('../site-config.json', { signal: AbortSignal.timeout?.(8000) }),
+        { enforceClock: false },
+      )
+      syncBookOptions()
+    } catch {}
+    const raw = await fetchDataJson('../feed.json', { signal: AbortSignal.timeout?.(10000) })
+    feed = validate(raw)
     unavailable = false
   } catch {
     unavailable = true

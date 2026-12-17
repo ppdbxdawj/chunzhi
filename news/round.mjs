@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { getSource, validateSources, checkMark, validStamp, isDue } from './sources.js'
+import { getSource, validateSources, validateSourceDescriptor, applyExtraSources, checkMark, validStamp, isDue } from './sources.js'
 const assert = (ok, msg) => {
   if (!ok) throw Error(msg)
 }
@@ -47,8 +47,10 @@ export function parseListing(id, text) {
   }
   if (s.kind === 'mango') {
     const key = plain.match(/更新至(20\d\d-\d\d-\d\d)期/)?.[1]
-    assert(key && plain.includes('后会友期'), '未读到节目期次')
-    return { key, count: 1, ref: '914227' }
+    const ref = s.url.match(/\/h\/(\d+)\.html$/)?.[1] || '914227'
+    const expectedTitle = s.name.replace(/[《》]/g, '').trim()
+    assert(key && plain.includes(expectedTitle), '未读到节目期次')
+    return { key, count: 1, ref }
   }
   const m = plain.match(/（\d+\/(\d+)）/),
     list = plain
@@ -78,13 +80,13 @@ export function apply(doc, batch, now = Date.now()) {
   )
   const records = new Map((doc?.items || []).map((t) => [t.id, t]))
   for (const x of batch.items) {
-    const s = getSource(x.id),
-      prev = records.get(x.id),
+    const prev = records.get(x.id),
+      s = getSource(x.id) || (x?.source ? validateSourceDescriptor(x.source) : prev?.source),
       m = x.mark
     assert(
       s &&
         ['ok', 'partial', 'limited', 'error'].includes(x.status) &&
-        Object.keys(x).every((k) => ['id', 'status', 'mark'].includes(k)),
+        Object.keys(x).every((k) => ['id', 'status', 'mark', 'source'].includes(k)),
       x.id,
     )
     let status = x.status
@@ -135,24 +137,31 @@ export function apply(doc, batch, now = Date.now()) {
       hours,
       mark: accepted ? m : prev.mark,
       trail,
+      source: getSource(x.id) || s,
     })
   }
   return validateSources({
     schema: 1,
     checked,
-    items: [...records.values()].map((t) => ({ ...t, source: getSource(t.id) })),
+    items: [...records.values()].map((t) => ({ ...t, source: getSource(t.id) || t.source })),
   })
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [cmd, a, b] = process.argv.slice(2),
     read = (p) => JSON.parse(readFileSync(p, 'utf8'))
+  try {
+    const cfg = read(new URL('./site-config.json', import.meta.url))
+    if (Array.isArray(cfg?.extraSources)) applyExtraSources(cfg.extraSources)
+  } catch (e) {
+    if (e?.code !== 'ENOENT') throw e
+  }
   if (cmd === 'parse') console.log(JSON.stringify(parseListing(a, readFileSync(b, 'utf8'))))
   else if (cmd === 'plan')
     console.log(
       JSON.stringify(
         validateSources(read('sources.json'))
           .items.filter((t) => isDue(t, Date.now()))
-          .map(({ id, mark }) => ({ ...getSource(id), mark })),
+          .map(({ id, mark, source }) => ({ ...(getSource(id) || source), mark })),
       ),
     )
   else if (cmd === 'apply')

@@ -1,0 +1,23 @@
+name = "chunzhi-edge"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# R2 数据层存储桶（存放高频更新的 *.json / *.xml / calendar.ics，零页面重部署）
+[[r2_buckets]]
+binding = "DATA_BUCKET"
+bucket_name = "chunzhi-data"
+
+[vars]
+# 当 R2 中某个文件尚未首次写入，或请求为低频 UI 静态资源（HTML/CSS/JS/WebP）时，自动透明回源到 GitHub Pages
+UPSTREAM_ORIGIN = "https://ppdbxdawj.github.io/chunzhi"
+# 如绑定了自定义域名（例如 https://chunzhi.example.com），可在下方追加逗号分隔的允许跨域源：
+ALLOWED_ORIGIN = "https://ppdbxdawj.github.io"
+
+# 若后续希望连 UI 静态文件也直接托管在 Cloudflare 边缘（不回源 GitHub Pages），
+# 取消下方两行注释并在仓库根目录构建静态目录即可：
+# [assets]
+# directory = "../../"
+
+# 敏感密钥切勿写入本文件！请通过命令行注入：
+# npx wrangler secret put CHUNZHI_PUBLISH_TOKEN

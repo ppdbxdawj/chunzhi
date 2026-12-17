@@ -101,7 +101,7 @@ export function changed(f, seen = {}) {
 }
 export const linkFor = (t) => home + '?id=' + encodeURIComponent(t.id)
 // Search aliases are kept here so the web page, CLI and MCP resolve the same phrases.
-const aliases = {
+export const defaultAliases = {
   'team-mic': '白小纯 青稚 哄 安慰 白小纯被哄 队内语音 天霸麦霸 十二期 第12期',
   confetti: '白小纯 青稚 十八岁 18岁 生日 放礼花 烟花',
   hug: '白小纯 青稚 同框 公主抱 抱起来',
@@ -119,13 +119,35 @@ const aliases = {
   'teammate-ob': '星y 星 y',
   calling: '喊庆波 叫庆波',
 }
+const baseAskTerms =
+  '哄|安慰|同框|铁幕演说|兔稚|纯仔|白小纯|青稚|suk|pel|天霸|刺激杯|礼花|生日|彩排|站位|公主抱|刺猬|兔子|小刺(?!猬)|绘本|红线|赛车|直播|比赛|队内语音|采访|菜单|豆皮|花絮|预告|切片|出场|出镜|打分|篮球|猫|时间线|青训|投票|饭桌|选择题|新衣服|语音包|称呼|庆波|黄山|上海|小白|片尾|四选一|队友|四号位|换位|8\\.5|流星雨|合照|肩膀|天花板|陈晓楠|张泉灵|讲解|对谈|偷看|礼根'
+let extraAliases = Object.create(null)
+let askTermPattern = new RegExp(baseAskTerms, 'g')
+export const escapeRegExp = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+export function applySearchConfig({ aliases: nextAliases = {}, extraTerms = [] } = {}) {
+  extraAliases = Object.create(null)
+  for (const [k, v] of Object.entries(nextAliases || {})) {
+    if (!Object.hasOwn(Object.prototype, k) && /^[a-z][a-z0-9-]{1,49}$/.test(k) && typeof v === 'string' && v.trim()) {
+      extraAliases[k] = v.trim()
+    }
+  }
+  const cleanExtra = [...new Set((extraTerms || []).map((t) => String(t).trim().toLowerCase()).filter(Boolean))]
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRegExp)
+  askTermPattern = new RegExp(cleanExtra.length ? cleanExtra.join('|') + '|' + baseAskTerms : baseAskTerms, 'g')
+}
+export function resetSearchConfig() {
+  extraAliases = Object.create(null)
+  askTermPattern = new RegExp(baseAskTerms, 'g')
+}
 export const haystack = (t) =>
   [
     t.title,
     t.note,
     t.category,
     t.id,
-    aliases[t.id] || '',
+    (Object.hasOwn(defaultAliases, t.id) ? defaultAliases[t.id] : '') || '',
+    extraAliases[t.id] || '',
     ...t.links.flatMap((s) => [s.label, s.url, source(s.url)]),
   ]
     .join(' ')
@@ -209,9 +231,7 @@ export function ask(f, input, now = Date.now(), limit = 5) {
     const exact = find({ ...f, items: list }, { q })
     if (exact.length) list = exact
     else {
-      const terms = q.match(
-        /哄|安慰|同框|铁幕演说|兔稚|纯仔|白小纯|青稚|suk|pel|天霸|刺激杯|礼花|生日|彩排|站位|公主抱|刺猬|兔子|小刺(?!猬)|绘本|红线|赛车|同框|直播|比赛|队内语音|采访|菜单|豆皮|花絮|预告|切片|出场|出镜|打分|篮球|猫|时间线|青训|投票|饭桌|选择题|新衣服|语音包|称呼|庆波|黄山|上海|小白|片尾|四选一|队友|四号位|换位|8\.5|流星雨|合照|肩膀|天花板|陈晓楠|张泉灵|讲解|对谈|偷看|礼根/g,
-      )
+      const terms = q.match(askTermPattern)
       const nameOnly =
         terms &&
         terms.every((k) => ['青稚', '白小纯', '礼根', '庆波'].includes(k)) &&

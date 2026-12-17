@@ -4,9 +4,9 @@
 
 [![春至 · 白小纯 × 青稚公开小报与资料归档](news/og-cover.jpg)](https://ppdbxdawj.github.io/chunzhi/news/)
 
-**春至（Chunzhi）** 是一份由纯稚同担自制的公开资料整理与静态阅读站，围绕 PEL 和平精英职业选手 **白小纯**（深圳 WBG / 原苏州天霸 1 号，纯仔）与 **青稚**（苏州天霸 8 号，兔稚）的赛场记录、综艺《后会友期》正片出处、歌单故事与同担二创做长期归档。全站免登录、无追踪统计，已读进度与收藏仅保存在你自己的浏览器本地。
+**春至（Chunzhi）** 是一份由纯稚同担自制的公开资料整理与静态阅读站，围绕 PEL 和平精英职业选手 **白小纯**（湖南 TEC / 原苏州天霸 1 号，纯仔）与 **青稚**（苏州天霸 8 号，兔稚）的赛场记录、综艺《后会友期》正片出处、歌单故事与同担二创做长期归档。全站免登录、无追踪统计，已读进度与收藏仅保存在你自己的浏览器本地。
 
-**在线访问**：[纯稚新糖速递（主站）](https://ppdbxdawj.github.io/chunzhi/news/) · [纯稚听歌手记](https://ppdbxdawj.github.io/chunzhi/) · [纯稚大事记](https://ppdbxdawj.github.io/chunzhi/news/milestones.html) · [选手壁纸](https://ppdbxdawj.github.io/chunzhi/skins/) · [互动桌宠](https://ppdbxdawj.github.io/chunzhi/pets/)
+**在线访问**：[纯稚新糖速递（主站）](https://ppdbxdawj.github.io/chunzhi/news/) · [纯稚听歌记](https://ppdbxdawj.github.io/chunzhi/#playlist) · [纯稚大事记](https://ppdbxdawj.github.io/chunzhi/news/milestones.html) · [选手壁纸](https://ppdbxdawj.github.io/chunzhi/skins/) · [互动桌宠](https://ppdbxdawj.github.io/chunzhi/pets/)
 
 ---
 
@@ -20,7 +20,7 @@
 | **微博热搜记录** | [news/hot.html](https://ppdbxdawj.github.io/chunzhi/news/hot.html) | 按北京时间日期与关键词翻查白小纯、青稚、纯稚（庆波 / 双子星）的微博热搜词条与最高名次 |
 | **同担片单** | [news/postcard.html](https://ppdbxdawj.github.io/chunzhi/news/postcard.html) | 从「兔子和刺猬绘本」「8.5 分」「买菜蒜苗」等 22 组名场面里挑 1–4 段，生成安利链接或带二维码的分享卡 |
 | **定点追更** | [news/sources.html](https://ppdbxdawj.github.io/chunzhi/news/sources.html) | 集中查看两位选手微博、《后会友期》官微、B 站陪看合集与豆瓣高楼豆列的更新位置 |
-| **纯稚听歌手记** | [ppdbxdawj.github.io/chunzhi/](https://ppdbxdawj.github.io/chunzhi/) | 按歌名、序号或故事关键词，回看白小纯与青稚的歌单编年史、赛场与节目出处 |
+| **纯稚听歌记** | [ppdbxdawj.github.io/chunzhi/#playlist](https://ppdbxdawj.github.io/chunzhi/#playlist) | 歌单轨迹与单曲解读：回看白小纯与青稚的原页顺序、顺延对照与 58 篇解读出处 |
 
 ---
 
@@ -72,6 +72,6 @@ node agent.mjs --mcp
 
 ## 说明与反馈
 
-- **非官方整理**：本站由纯稚同担独立制作，与白小纯、青稚本人、所属俱乐部（深圳 WBG、苏州天霸）、PEL 联盟及《后会友期》节目组无关。
+- **非官方整理**：本站由纯稚同担独立制作，与白小纯、青稚本人、所属俱乐部（湖南 TEC、苏州天霸）、PEL 联盟及《后会友期》节目组无关。
 - **出处与版权**：小报与资料库只收录公开可访问的原帖链接与出处指路，看完整画面请点进原平台给原作者点赞。壁纸与人物插画为 AI 生成的虚构同人场景，仅供个人欣赏，请勿商用或当作真实事件影像；动态桌宠仅含原创小动物形象。
 - **勘误与撤下**：如发现时间、出处有误或原作者希望撤下索引，请见 [关于春至 · 勘误与撤下](https://ppdbxdawj.github.io/chunzhi/news/about.html#feedback) 或提交 [GitHub Issue](https://github.com/ppdbxdawj/chunzhi/issues)（请勿附带私人信息）。

@@ -11,6 +11,7 @@ const shared = {
 }
 await build({ ...shared, entryPoints: ['app.js'], outfile: 'front.js', format: 'esm', external: ['./poster.js'] })
 await build({ ...shared, entryPoints: ['source-page.js'], outfile: 'source-view.js', format: 'esm' })
+await build({ ...shared, entryPoints: ['extras-live.js'], outfile: 'extras-view.js', format: 'esm' })
 await build({
   ...shared,
   stdin: {

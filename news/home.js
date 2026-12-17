@@ -75,7 +75,7 @@ export const TEAM_REUNION = null
 
 export function teamStatus({ events = [], override = TEAM_REUNION } = {}) {
   const question = '双子星今天同队了吗？'
-  if (override?.title) {
+  if (override?.title && override.reunited !== false) {
     return {
       reunited: true,
       question,
@@ -113,7 +113,7 @@ export function teamStatus({ events = [], override = TEAM_REUNION } = {}) {
     reunited: false,
     question,
     answer: '暂时还没',
-    note: '现分列两张名单（WBG · 天霸），只认俱乐部与联赛官宣。',
+    note: '现分列两张名单（TEC · 天霸），只认俱乐部与联赛官宣。',
     href: 'milestones.html#transfer',
     cta: '看纯稚大事记',
     refs: [],

@@ -12,6 +12,7 @@ import {
   cleanProgress,
 } from './discovery.js'
 import { openedKey } from './reader.js'
+import { fetchDataJson } from './data-client.js'
 
 export function discover({
   getFeed,
@@ -360,9 +361,8 @@ export function discover({
     loading = true
     failed = false
     try {
-      const r = await fetch('./moments.json', { cache: 'no-store', signal: AbortSignal.timeout?.(12000) })
-      if (!r.ok) throw Error()
-      const doc = assertScenes(await r.json())
+      const raw = await fetchDataJson('./moments.json', { signal: AbortSignal.timeout?.(12000) })
+      const doc = assertScenes(raw)
       catalog = doc
       save('sceneCatalog', doc)
     } catch {

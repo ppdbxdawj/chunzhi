@@ -27,7 +27,7 @@ const dou = (id, name, uid, tip) => ({
   url: 'https://www.douban.com/doulist/' + uid + '/' + (id === 'all-db' ? '?sort=time&start=0' : ''),
   tip,
 })
-export const register = [
+export const defaultRegister = [
   sina('qing', '青稚', 'Tianba青稚', '7476539366', '微博里的照片、比赛和直播通知。'),
   sina('bai', '白小纯', '童家堡白小纯', '6739933108', '翻「小纯修炼日记」，也能在这儿找到新合作。'),
   bili(
@@ -78,8 +78,64 @@ export const register = [
     '小纯的俱乐部动态。每场出战阵容看当天首发。',
   ),
 ]
-const byId = new Map(register.map((s) => [s.id, s]))
+const defaultById = new Map(defaultRegister.map((s) => [s.id, Object.freeze({ ...s })]))
+Object.freeze(defaultRegister.forEach((s) => Object.freeze(s)) || defaultRegister)
+export const register = defaultRegister.map((s) => ({ ...s }))
+let byId = new Map(register.map((s) => [s.id, s]))
 export const getSource = (id) => byId.get(id)
+const sourceGroups = ['本人', '陪看', '豆列', '节目', '赛事']
+const cleanLine = (v, max) =>
+  typeof v === 'string' &&
+  v.trim() === v &&
+  v.length > 0 &&
+  v.length <= max &&
+  !/[\x00-\x1f<>"'\u202a-\u202e]|javascript:|data:|token=|cookie=|xsec_token/i.test(v)
+export function validateSourceDescriptor(s) {
+  ensure(
+    s &&
+      typeof s === 'object' &&
+      !Array.isArray(s) &&
+      typeof s.id === 'string' &&
+      !Object.hasOwn(Object.prototype, s.id) &&
+      /^[a-z][a-z0-9-]{1,39}$/.test(s.id) &&
+      cleanLine(s.name, 36) &&
+      cleanLine(s.owner, 36) &&
+      cleanLine(s.tip, 90) &&
+      sourceGroups.includes(s.group) &&
+      ['sina', 'bili', 'dou', 'mango'].includes(s.kind),
+    s?.id || '新来源',
+  )
+  const expectedKeys = s.kind === 'bili' ? 'group,id,kind,name,owner,reader,tip,url' : 'group,id,kind,name,owner,tip,url'
+  ensure(Object.keys(s).sort().join(',') === expectedKeys, s.id)
+  if (s.kind === 'sina') ensure(/^https:\/\/www\.sina\.cn\/media\/\d{6,16}$/.test(s.url), s.id)
+  if (s.kind === 'bili') {
+    ensure(
+      /^https:\/\/space\.bilibili\.com\/\d{4,20}\/channel\/collectiondetail\?sid=\d{4,20}$/.test(s.url) &&
+        /^https:\/\/www\.bilibili\.com\/video\/(?:av\d{5,20}|BV[0-9A-Za-z]{10})\/$/.test(s.reader),
+      s.id,
+    )
+  }
+  if (s.kind === 'dou') ensure(/^https:\/\/www\.douban\.com\/doulist\/\d{5,14}\/(?:\?sort=time&start=0)?$/.test(s.url), s.id)
+  if (s.kind === 'mango') ensure(/^https:\/\/www\.mgtv\.com\/h\/\d{4,12}\.html$/.test(s.url), s.id)
+  return s
+}
+export function applyExtraSources(extra = []) {
+  const seen = new Set(defaultRegister.map((s) => s.id))
+  const additions = []
+  for (const raw of extra || []) {
+    ensure(!defaultById.has(raw?.id) && !seen.has(raw?.id), raw?.id || '重复来源')
+    const valid = validateSourceDescriptor(raw)
+    seen.add(valid.id)
+    additions.push({ ...valid })
+  }
+  register.splice(0, register.length, ...defaultRegister.map((s) => ({ ...s })), ...additions)
+  byId = new Map(register.map((s) => [s.id, s]))
+  return register
+}
+export function resetExtraSources() {
+  register.splice(0, register.length, ...defaultRegister.map((s) => ({ ...s })))
+  byId = new Map(register.map((s) => [s.id, s]))
+}
 export const validStamp = (s) =>
   typeof s === 'string' &&
   /^20\d\d-\d\d-\d\dT\d\d:\d\d\+08:00$/.test(s) &&
@@ -109,11 +165,13 @@ export function checkMark(s, m, at) {
   if (s.kind === 'sina') ensure(validStamp(m.key) && m.key <= at && /^\d{16,20}$/.test(m.ref), s.id)
   if (s.kind === 'dou') ensure(validStamp(m.key) && m.key <= at && /^\d{5,14}$/.test(m.ref), s.id)
   if (s.kind === 'bili') ensure(m.key === String(m.count) && /^[0-9a-f]{16}$/.test(m.ref), s.id)
-  if (s.kind === 'mango')
+  if (s.kind === 'mango') {
+    const mangoRef = s.url.match(/\/h\/(\d+)\.html$/)?.[1] || '914227'
     ensure(
-      validStamp(m.key + 'T00:00+08:00') && m.key <= at.slice(0, 10) && m.count === 1 && m.ref === '914227',
+      validStamp(m.key + 'T00:00+08:00') && m.key <= at.slice(0, 10) && m.count === 1 && m.ref === mangoRef,
       s.id,
     )
+  }
   ensure(Object.keys(m).length === 3, s.id)
 }
 export function validateSources(doc) {
@@ -121,17 +179,20 @@ export function validateSources(doc) {
     doc?.schema === 1 &&
       validStamp(doc.checked) &&
       Array.isArray(doc.items) &&
-      doc.items.length === register.length,
+      doc.items.length >= defaultRegister.length &&
+      doc.items.length <= 64,
     '总表',
   )
   const seen = new Set()
   for (const t of doc.items) {
-    const s = getSource(t.id)
+    const core = defaultById.get(t.id)
+    const s = core || (t?.source?.id === t?.id ? validateSourceDescriptor(t.source) : null)
     ensure(
       s &&
         t.source &&
-        Object.keys(s).length === Object.keys(t.source).length &&
-        Object.entries(s).every(([k, v]) => t.source[k] === v) &&
+        (!core ||
+          (Object.keys(core).length === Object.keys(t.source).length &&
+            Object.entries(core).every(([k, v]) => t.source[k] === v))) &&
         !seen.has(t.id) &&
         Object.hasOwn(labels, t.status) &&
         validStamp(t.attempt) &&
@@ -164,6 +225,10 @@ export function validateSources(doc) {
     )
     seen.add(t.id)
   }
+  ensure(
+    defaultRegister.every((c) => seen.has(c.id)),
+    '总表',
+  )
   return doc
 }
 export const isDue = (t, now) =>
@@ -171,7 +236,8 @@ export const isDue = (t, now) =>
 export function sourceReport(doc, q = '', now = Date.now()) {
   const items = validateSources(doc)
     .items.map((t) => {
-      const s = getSource(t.id),
+      const reg = getSource(t.id)
+      const s = reg && reg.kind === t.source.kind && reg.url === t.source.url ? reg : t.source,
         m = t.mark
       const latest = s.kind === 'sina' ? 'https://www.sina.cn/news/detail/' + m.ref + '.html' : s.url
       const desc =

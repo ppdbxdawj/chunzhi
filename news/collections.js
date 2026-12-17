@@ -1,5 +1,5 @@
 // The order follows a story. Withdrawn entries are skipped by the reader.
-export const collections = [
+export const defaultCollections = [
   {
     slug: 'tianba',
     name: '从天霸开始',
@@ -52,7 +52,8 @@ export const collections = [
     ids: ['vote', 'paper', 'pride', 'girls', 'chen', 'teammate-ob', 'nov02', 'mic-echo'],
   },
 ]
-const words = {
+export const collections = defaultCollections.map((c) => ({ ...c, ids: [...c.ids] }))
+export const defaultWords = {
   sit: '同款 坐姿',
   'miss-you': '转会 想念',
   phone: '接电话 姿势',
@@ -100,4 +101,32 @@ const words = {
   cold: '冷脸',
   chang: '浅唱 刺激杯',
 }
-export const keyword = (t) => '纯稚 ' + (words[t.id] || t.links[0].label)
+let extraWords = Object.create(null)
+export function applyCollectionsConfig({ collections: nextShelves, copyWords } = {}) {
+  if (Array.isArray(nextShelves) && nextShelves.length) {
+    collections.splice(
+      0,
+      collections.length,
+      ...nextShelves.map((c) => ({
+        slug: c.slug,
+        name: c.name,
+        icon: c.icon || 'book',
+        blurb: c.blurb,
+        ids: [...c.ids],
+      })),
+    )
+  }
+  extraWords = Object.create(null)
+  for (const [k, v] of Object.entries(copyWords || {})) {
+    if (!Object.hasOwn(Object.prototype, k) && /^[a-z][a-z0-9-]{1,49}$/.test(k) && typeof v === 'string' && v.trim()) {
+      extraWords[k] = v.trim()
+    }
+  }
+}
+export function resetCollectionsConfig() {
+  collections.splice(0, collections.length, ...defaultCollections.map((c) => ({ ...c, ids: [...c.ids] })))
+  extraWords = Object.create(null)
+}
+export const keyword = (t) =>
+  '纯稚 ' +
+  (extraWords[t.id] || (Object.hasOwn(defaultWords, t.id) ? defaultWords[t.id] : '') || t.links[0].label)

@@ -3,6 +3,7 @@ import { icon } from './ui-icons.js'
 import { home, day } from './core.js'
 import { cleanSearchTerm } from './discovery.js'
 import { kinds, validateChannel, makeCalendar, watched, parseWatch } from './channels.js'
+import { fetchDataJson } from './data-client.js'
 
 const stages = {
   any: '全部进展',
@@ -784,12 +785,10 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
       await Promise.all(
         ['events', 'archive'].map(async (name) => {
           try {
-            const res = await fetch('./' + name + '.json', {
-              cache: 'no-store',
+            const raw = await fetchDataJson('./' + name + '.json', {
               signal: AbortSignal.timeout?.(15000),
             })
-            if (!res.ok) throw Error()
-            const doc = validateChannel(await res.json(), name)
+            const doc = validateChannel(raw, name)
             if (state[name] && doc.checked < state[name].checked) throw Error()
             if (trouble[name] || JSON.stringify(state[name]) !== JSON.stringify(doc)) {
               changed = true

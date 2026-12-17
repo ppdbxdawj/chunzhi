@@ -1,16 +1,23 @@
 import { sourceReport } from './sources.js'
 import { sourceKey as key, cleanFollows } from './source-follow.js'
+import { fetchDataJson } from './data-client.js'
+import { applySiteConfig } from './site-config.js'
 const $ = (s) => document.querySelector(s)
+const esc = (s) =>
+  String(s ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  )
 let rows = [],
-  saved = {},
+  saved = Object.create(null),
   offline = false
 const date = (s) => s.slice(5, 16).replace('T', ' ')
 let group = new URL(location.href).searchParams.has('mine') ? '已追' : '全部'
 const groups = ['全部', '本人', '陪看', '豆列', '节目', '赛事', '已追']
-function read() {
+function read(extraIds = []) {
   try {
     const stored = JSON.parse(localStorage.getItem(key) || '{}')
-    saved = cleanFollows(stored)
+    saved = Object.assign(Object.create(null), cleanFollows(stored, extraIds))
   } catch {
     offline = true
   }
@@ -69,37 +76,37 @@ function draw() {
           '<article><span>' +
           String(i + 1).padStart(2, '0') +
           '</span><div><h2>' +
-          s.name +
+          esc(s.name) +
           (unread(s) ? '<span class="changed">有变化</span>' : '') +
           '</h2><p>' +
-          s.tip +
+          esc(s.tip) +
           '</p><div class="meta">' +
-          (s.kind === 'dou' ? s.owner + ' · ' : '') +
-          s.desc +
+          (s.kind === 'dou' ? esc(s.owner) + ' · ' : '') +
+          esc(s.desc) +
           '</div><div class="actions">' +
           links
             .map(
               ([url, l]) =>
                 '<a href="' +
-                url +
+                esc(url) +
                 '" target="_blank" rel="noreferrer noopener" data-view="' +
-                s.id +
+                esc(s.id) +
                 '">' +
-                l +
+                esc(l) +
                 '</a>',
             )
             .join('') +
           '</div><div class="small' +
           (s.stale ? ' warn' : '') +
           '">' +
-          (s.stale ? (s.misses ? s.state + ' · ' : '待复查 · ') + '上次读到 ' : '核对 ') +
-          date(s.lastSuccess) +
+          (s.stale ? (s.misses ? esc(s.state) + ' · ' : '待复查 · ') + '上次读到 ' : '核对 ') +
+          esc(date(s.lastSuccess)) +
           (s.group === '赛事' ? ' · 原帖可能含赛果' : '') +
           '</div></div><button data-follow="' +
-          s.id +
+          esc(s.id) +
           '" aria-label="' +
           (saved[s.id] ? '取消追更' : '追更') +
-          s.name +
+          esc(s.name) +
           '" aria-pressed="' +
           !!saved[s.id] +
           '">' +
@@ -112,12 +119,18 @@ function draw() {
 }
 async function load() {
   try {
-    const r = await fetch('sources.json', { cache: 'no-cache', signal: AbortSignal.timeout(12000) })
-    if (!r.ok) throw Error()
-    const doc = sourceReport(await r.json())
+    try {
+      applySiteConfig(
+        await fetchDataJson('site-config.json', { cache: 'no-cache', signal: AbortSignal.timeout(8000) }),
+        { enforceClock: false },
+      )
+    } catch {}
+    const raw = await fetchDataJson('sources.json', { cache: 'no-cache', signal: AbortSignal.timeout(12000) })
+    const doc = sourceReport(raw)
     if (rows.length && doc.items.some((s) => rows.find((o) => o.id === s.id)?.checked > s.checked))
       throw Error()
     rows = doc.items
+    read(rows.map((s) => s.id))
     if (rows.some((s) => saved[s.id] > s.rev)) {
       for (const s of rows) if (saved[s.id] > s.rev) saved[s.id] = s.rev
       write()
@@ -180,13 +193,13 @@ document.addEventListener('click', async (e) => {
 })
 window.addEventListener('storage', (e) => {
   if (e.key === key || e.key === null) {
-    read()
+    read(rows.map((s) => s.id))
     if (rows.length) draw()
   }
 })
 window.addEventListener('pageshow', (e) => {
   if (e.persisted) {
-    read()
+    read(rows.map((s) => s.id))
     load()
   }
 })

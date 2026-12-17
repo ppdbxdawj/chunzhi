@@ -1,4 +1,5 @@
 import {editionText} from '../bot-text.js'
+import {fetchDataJson} from '../data-client.js'
 const $ = s=>document.querySelector(s)
 const all = s=>[...document.querySelectorAll(s)]
 const channels={
@@ -153,9 +154,7 @@ for(const c of Object.values(channels)){
 }
 $('#copyRoutes').onclick=()=>copy($('#value').textContent,'#ownerStatus','已复制。保存在仓库 Variables 后才会生效。')
 async function json(path){
-  const res=await fetch(path,{cache:'no-cache',referrerPolicy:'no-referrer'})
-  if(!res.ok)throw Error()
-  return res.json()
+  return fetchDataJson(path,{cache:'no-cache',referrerPolicy:'no-referrer'})
 }
 update()
 json('../issues.json').then(v=>{issues=v}).catch(()=>{}).finally(()=>{loading=false;renderDraft()})

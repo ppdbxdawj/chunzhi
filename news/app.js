@@ -21,6 +21,11 @@ import {
   validDate,
 } from './reader.js'
 import { collections, keyword } from './collections.js'
+import { fetchDataJson } from './data-client.js'
+import { applySiteConfig, getSiteConfig, getDynamicReaderPaths } from './site-config.js'
+import { validateSources } from './sources.js'
+import { joinSamples } from './weibo.js'
+import { makeEveningDigest, scanMajorAlerts, formatEveningText, pickTopDiverseAlerts } from './radar.js'
 import {
   home,
   platforms,
@@ -143,6 +148,7 @@ const firstVisit = !checkpointData
 const snowCard = cardKey(0, covers[0].ids.map((id) => ({ id })))
 let lastSurprise
 const params = new URL(location.href).searchParams
+let isEveningReport = params.get('report') === 'evening'
 let period = Object.hasOwn(reportTypes, params.get('report')) ? params.get('report') : 'day'
 let date =
   validDate(params.get('date')) && params.get('date') <= day() && params.get('date') >= '2020-01-01'
@@ -299,8 +305,169 @@ function dailyReport() {
   openSheet(
     'daily',
     '纯稚小报',
-    `<div class="issue">${backCrumb}<div class="issueTabs">${opts}</div>${calendar}${lead}${picks}${extra}<div id="issuePending">${studio.reportDelay()}</div>${more}${note}<button class="sceneAll" data-discover="issues">按月份翻往期小报 →</button>${reminder}${actions}</div>`,
+    `<div class="issue">${backCrumb}<div class="issueTabs"><button data-act="evening">今晚汇总</button>${opts}</div>${calendar}${lead}${picks}${extra}<div id="issuePending">${studio.reportDelay()}</div>${more}${note}<button class="sceneAll" data-discover="issues">按月份翻往期小报 →</button>${reminder}${actions}</div>`,
   )
+}
+
+const eveningAux = { sources: null, weibo: null, loading: false, lastTry: 0 }
+async function ensureEveningAux(force = false) {
+  if (eveningAux.loading || (!force && eveningAux.lastTry && Date.now() - eveningAux.lastTry < 120000)) return
+  eveningAux.loading = true
+  eveningAux.lastTry = Date.now()
+  let updated = false
+  try {
+    await Promise.all([
+      fetchDataJson('./sources.json', { signal: AbortSignal.timeout?.(10000) })
+        .then((raw) => {
+          eveningAux.sources = validateSources(raw)
+          updated = true
+        })
+        .catch(() => {}),
+      fetchDataJson('./weibo-sample.json', { signal: AbortSignal.timeout?.(10000) })
+        .then((raw) => {
+          eveningAux.weibo = joinSamples([raw], Date.now() + 600000)
+          updated = true
+        })
+        .catch(() => {}),
+    ])
+  } finally {
+    eveningAux.loading = false
+    if (updated && modal.open && mode === 'evening') refreshSheet()
+  }
+}
+
+function currentEveningBundle() {
+  const docs = typeof studio !== 'undefined' ? studio.documents() : { events: null, archive: null }
+  return {
+    feed,
+    events: docs.events,
+    archive: docs.archive,
+    sources: eveningAux.sources,
+    weibo: eveningAux.weibo,
+    siteConfig: getSiteConfig(),
+  }
+}
+
+function eveningReport(preserveOpen = false) {
+  const openKeys = preserveOpen
+    ? new Set(
+        [...panel.querySelectorAll('details[open][data-fold-key]')].map((d) => d.dataset.foldKey),
+      )
+    : new Set()
+  const scrollYPos = preserveOpen ? modal.scrollTop : 0
+  ensureEveningAux()
+
+  const bundle = currentEveningBundle()
+  const d = makeEveningDigest(bundle, { date, now: Date.now(), directWin: false })
+  const alerts = date === day()
+    ? scanMajorAlerts(bundle, { now: Date.now(), windowHours: 24, directWin: false })
+    : []
+  const foldOpen = (k) => (openKeys.has(k) ? ' open' : '')
+
+  const tabsHtml = `<div class="issueTabs"><button data-act="evening" aria-pressed="true">今晚汇总</button><button data-act="daily">按日 / 周 / 月小报</button></div>`
+  const dateNav = `<div class="issueDate"><label>北京时间汇总日　<input aria-label="选择汇总日期" type="date" min="2026-10-31" max="${day()}" value="${esc(d.date)}"></label>${d.date !== day() ? `<button data-act="eveningToday">回到今天${icon('go')}</button>` : ''}</div>`
+
+  const alertsHtml = alerts.length
+    ? `<section class="radarBanner" aria-label="近24小时重大节点雷达">
+        <div class="radarBannerHead"><strong>近 24h 重大节点雷达 · ${alerts.length}</strong><small>赛果默认折叠</small></div>
+        ${pickTopDiverseAlerts(alerts, 4)
+          .map((a) =>
+            a.spoiler
+              ? `<div class="radarAlertRow"><span class="issueBadge">${esc(a.badge)}</span><details class="spoilerFold" data-fold-key="alert-${esc(a.id)}"${foldOpen('alert-' + a.id)}><summary>展开赛况提醒 · ${esc(a.title)}</summary><div class="spoilerInner"><strong>${esc(a.rawTitle || a.title)}</strong><p>${esc(a.rawDetail || a.detail)}</p>${a.rawUrl ? `<a href="${esc(a.rawUrl)}" target="_blank" rel="noopener noreferrer">查看原词条 / 出处${icon('up')}</a>` : ''}</div></details></div>`
+              : `<a class="radarAlertRow" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer"><span class="issueBadge">${esc(a.badge)}</span><span class="radarAlertBody"><strong>${esc(a.title)}</strong><small>${esc(a.detail)}</small></span>${icon('up')}</a>`,
+          )
+          .join('')}
+      </section>`
+    : ''
+
+  const headlinesHtml = d.headlines.length
+    ? `<section class="eveningSec"><h3>【今日头等事】</h3>${d.headlines
+        .map((h) => {
+          const fold = h.spoilerFold
+            ? `<details class="spoilerFold" data-fold-key="head-${esc(h.id)}"${foldOpen('head-' + h.id)}><summary>展开赛果</summary><div class="spoilerInner">${h.spoilerFold.rawTitle ? `<strong>${esc(h.spoilerFold.rawTitle)}</strong>` : ''}${h.spoilerFold.scoreRows
+                .map((r) => `<div class="scoreLine"><strong>${esc(r)}</strong></div>`)
+                .join('')}${h.spoilerFold.expl ? `<p>${esc(h.spoilerFold.expl)}</p>` : ''}${
+                h.spoilerFold.refs.length
+                  ? `<div class="issueLinks">${h.spoilerFold.refs
+                      .map(([lbl, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(lbl)}${icon('up')}</a>`)
+                      .join('')}</div>`
+                  : ''
+              }</div></details>`
+            : ''
+          const jumpHtml = h.url.startsWith(home + '?')
+            ? `<a class="eveningJump" href="${esc(h.url.slice(home.length))}" data-route>站内详情${icon('go')}</a>`
+            : `<a class="eveningJump" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">公开出处${icon('up')}</a>`
+          return `<div class="eveningCard"><div class="issueMeta"><b class="issueBadge isOfficial">${esc(h.badge)}</b>${jumpHtml}</div><strong>${esc(h.title)}</strong><p>${esc(h.summary)}</p>${fold}</div>`
+        })
+        .join('')}</section>`
+    : ''
+
+  const pairHtml = d.pairPicks.length
+    ? `<section class="eveningSec"><h3>【双人糖精选】</h3>${d.pairPicks
+        .map((p, i) => {
+          const isRead = read[p.id] >= (feed?.items.find((x) => x.id === p.id)?.rev || 1)
+          if (p.spoiler) {
+            return `<div class="eveningCard"><div class="issueMeta"><span class="eveningIdx">${String(i + 1).padStart(2, '0')}</span><b class="issueBadge ${p.category === '二创' ? 'isFan' : 'isOfficial'}">${esc(p.freshTag)}</b><small>${esc(p.platforms.join(' · '))}</small></div>
+            <details class="spoilerFold" data-fold-key="pair-${esc(p.id)}"${foldOpen('pair-' + p.id)}><summary>展开含赛况双人话题</summary><div class="spoilerInner"><button class="eveningStoryBtn" data-act="detail" data-row="${esc(p.id)}">${esc(p.rawTitle || p.title)} ${icon(isRead ? 'check' : 'arrow')}</button><p>${esc(p.rawReason || p.reason)}</p><div class="issueLinks">${p.links
+              .map(
+                (l) =>
+                  `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" data-key="${esc(openedKey(l))}" data-open="${esc(p.id)}">${esc(l.platform)} · ${esc(l.label)}${icon('up')}</a>`,
+              )
+              .join('')}</div></div></details></div>`
+          }
+          return `<div class="eveningCard"><div class="issueMeta"><span class="eveningIdx">${String(i + 1).padStart(2, '0')}</span><b class="issueBadge ${p.category === '二创' ? 'isFan' : 'isOfficial'}">${esc(p.freshTag)}</b><small>${esc(p.platforms.join(' · '))}</small></div>
+          <button class="eveningStoryBtn" data-act="detail" data-row="${esc(p.id)}">${esc(p.title)} ${icon(isRead ? 'check' : 'arrow')}</button>
+          <p>${esc(p.reason)}</p>
+          <div class="issueLinks">${p.links
+            .map(
+              (l) =>
+                `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" data-key="${esc(openedKey(l))}" data-open="${esc(p.id)}">${esc(l.platform)} · ${esc(l.label)}${icon('up')}</a>`,
+            )
+            .join('')}</div></div>`
+        })
+        .join('')}</section>`
+    : ''
+
+  const renderHotBucket = (label, list) =>
+    list.length
+      ? `<div class="hotBucket"><h4>${label}</h4>${list
+          .map((h) =>
+            h.spoiler
+              ? `<div class="eveningHotRow"><span class="hotRank">最高第 ${h.best}</span><details class="spoilerFold" data-fold-key="hot-${esc(h.rawTitle)}"${foldOpen('hot-' + h.rawTitle)}><summary>含赛况热搜 · 展开查看</summary><div class="spoilerInner"><a href="${esc(h.rawUrl)}" target="_blank" rel="noopener noreferrer">#${esc(h.rawTitle)}#${icon('up')}</a></div></details></div>`
+              : `<a class="eveningHotRow" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer"><span class="hotRank">最高第 ${h.best}</span><strong>#${esc(h.title)}#</strong>${icon('up')}</a>`,
+          )
+          .join('')}</div>`
+      : ''
+
+  const hotHtml =
+    d.hotTopics.total > 0
+      ? `<section class="eveningSec"><h3>【热搜与破圈】</h3><div class="hotSplit">${renderHotBucket('双人词', d.hotTopics.pair)}${renderHotBucket('赛场 / 单人高光', d.hotTopics.solo)}</div><a class="eveningSubLink" href="hot.html?date=${esc(d.date)}">去热搜榜看逐小时完整轨迹 →</a></section>`
+      : ''
+
+  const creatorHtml = d.creatorUpdates.length
+    ? `<section class="eveningSec"><h3>【大博主追更】</h3>${d.creatorUpdates
+        .map(
+          (c) => `<a class="eveningCreatorRow" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer"><div><strong>${esc(c.name)}</strong><small>${esc(c.group)} · ${esc(c.desc)}</small></div>${icon('up')}</a>`,
+        )
+        .join('')}<a class="eveningSubLink" href="sources.html">查看全部 14+ 个追更源状态 →</a></section>`
+    : ''
+
+  const pendingParts = []
+  if (eveningAux.loading && (!eveningAux.sources || !eveningAux.weibo)) pendingParts.push('正在同步热搜与追更目录…')
+  if (studio.reportDelay()) pendingParts.push(studio.reportDelay())
+  const pendingHtml = pendingParts.length ? `<p class="fine">${esc(pendingParts.join(' '))}</p>` : ''
+
+  const emptyHtml =
+    !headlinesHtml && !pairHtml && !hotHtml && !creatorHtml
+      ? `<p class="blurb">这一天各平台暂无新的重点汇总，可切换上方日期或去翻按日小报。</p>`
+      : ''
+
+  openSheet(
+    'evening',
+    '今晚三分钟汇总',
+    `<div class="issue eveningSheet">${tabsHtml}${dateNav}<p class="fine eveningIntro">不用挨个刷豆瓣、抖音、小红书、微博、芒果和 B 站——每晚 ${esc(d.eveningHourBj)} 自动汇总全站重点，公开页面默认折叠赛果。</p>${alertsHtml}${headlinesHtml}${pairHtml}${hotHtml}${creatorHtml}${emptyHtml}${pendingHtml}<a class="issueReminder" href="agent/push.html">想每晚 ${esc(d.eveningHourBj)} 在手机飞书 / 微信直接收到这份汇总（私人推送含赛果直报与重大节点雷达）？去配置推送 →</a><div class="issueActions"><button data-act="copyEvening">${icon('copy')} 复制文字汇总</button><button data-act="copyEveningLink">${icon('share')} 复制汇总链接</button></div></div>`,
+  )
+  if (preserveOpen) modal.scrollTop = scrollYPos
 }
 function leadButton(lead) {
   const label = esc(lead.action === 'startHere' ? '从头看起' : lead.cta) + icon('go')
@@ -319,7 +486,7 @@ function collectionLinks() {
 }
 function currentTeamStatus() {
   const eventsDoc = typeof studio !== 'undefined' ? studio.documents().events : null
-  return teamStatus({ events: eventsDoc?.items || [] })
+  return teamStatus({ events: eventsDoc?.items || [], override: getSiteConfig()?.teamReunion || undefined })
 }
 function renderTeamStatus() {
   const el = $('#teamStatus')
@@ -343,7 +510,7 @@ function teamStatusSheet() {
       <div class="teamHeroState${s.reunited ? ' isReunited' : ''}">
         <span class="teamDot" aria-hidden="true"></span>
         <strong>${esc(s.answer)}</strong>
-        <span>${esc(s.reunited ? s.note : '白小纯（深圳 WBG）· 青稚（苏州天霸）')}</span>
+        <span>${esc(s.reunited ? s.note : '白小纯（湖南 TEC）· 青稚（苏州天霸）')}</span>
       </div>
       ${refsHtml}
       <dl class="teamTimeline">
@@ -353,7 +520,11 @@ function teamStatusSheet() {
       </dl>
       <div class="controls">
         ${s.reunited
-          ? `<a class="primary" href="${esc(s.href)}" data-route>${esc(s.cta)}${icon('go')}</a>`
+          ? s.href.startsWith('https://')
+            ? `<a class="primary" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer">${esc(s.cta)}${icon('up')}</a>`
+            : /^(?:\.\/)?\?/.test(s.href)
+              ? `<a class="primary" href="${esc(s.href)}" data-route>${esc(s.cta)}${icon('go')}</a>`
+              : `<a class="primary" href="${esc(s.href)}">${esc(s.cta)}${icon('go')}</a>`
           : `<a class="primary" href="milestones.html#transfer">${esc(s.cta)}${icon('go')}</a>`}
         <a class="line" href="?page=cal" data-route>看公开赛历</a>
       </div>
@@ -385,7 +556,10 @@ function updateTodayLead() {
   })
   $('#stamp').innerHTML = `<time datetime="${date}">${date.slice(5).replace('-', '.')} 周${'日一二三四五六'[new Date(date).getUTCDay()]}</time> ${esc(lead.label)}`
   $('#leadNote').textContent = lead.note
-  $('#leadActions').innerHTML = leadButton(lead) + `<button data-act="daily">今日小报${icon('arrow')}</button>`
+  $('#leadActions').innerHTML =
+    leadButton(lead) +
+    `<button data-act="evening">今晚汇总${icon('arrow')}</button>` +
+    `<button data-act="daily">今日小报${icon('arrow')}</button>`
   const checked = feed.checked.startsWith(date) && !stale ? feed.checked.slice(11, 16) : dt(feed.checked)
   const summary = stale ? '保留上次内容' : stories.length ? `今天 ${stories.length} 个双人话题` : '暂未收录双人新帖'
   $('#mobStatus').textContent = lead.resume ? `正在看 · ${lead.note}` : `${checked} 核对 · ${summary}`
@@ -452,10 +626,12 @@ function directorySheet() {
     `<div class="dirSheet">
       <h3>快速找糖与小报</h3>
       <div class="dirGrid">
+        <button class="dirTile" data-act="evening"><strong>今晚三分钟汇总</strong><small>赛果、双人糖、热搜与追更一页看全</small></button>
         <button class="dirTile" data-act="surprise"><strong>随机吃颗糖</strong><small>优先抽还没看过的双人话题</small></button>
         <button class="dirTile" data-act="saved"><strong>我的私藏</strong><small>话题、名场面和同担片单</small></button>
         <button class="dirTile" data-discover="hot"><strong>48h 双人速读</strong><small>近两天最值得补的双人帖</small></button>
         <button class="dirTile" data-act="daily"><strong>每日小报</strong><small>按日 / 周 / 月翻阅归档</small></button>
+        <a class="dirTile" href="../#playlist"><strong>纯稚听歌记</strong><small>歌单轨迹、顺延对照与 58 篇解读${icon('up')}</small></a>
         <a class="dirTile" href="postcard.html"><strong>同担片单</strong><small>挑几段换封面发给朋友${icon('up')}</small></a>
         <button class="dirTile" data-discover="issues"><strong>往期刊期目录</strong><small>按日历回看每天收了什么</small></button>
       </div>
@@ -571,16 +747,25 @@ function syncReading() {
   if (r && typeof r === 'object' && !Array.isArray(r)) read = r
   if (o && typeof o === 'object' && !Array.isArray(o)) opened = o
 }
+let activeBookSlug = ''
 function refreshSheet() {
   if (!modal.open) return
   const y = modal.scrollTop
+  if (mode === 'evening') {
+    eveningReport(true)
+    return
+  }
   if (mode === 'daily') dailyReport()
   if (['hot', 'issues', 'moments', 'scene'].includes(mode)) discovery.update()
   if (mode === 'coverage') coverage()
   if (mode === 'mine') myLibrary()
   if (mode === 'directory') directorySheet()
   if (mode === 'catch') catchUp()
-  if (mode === 'book') book(collections.findIndex((c) => c.name === $('#topic').textContent))
+  if (mode === 'teamStatus') teamStatusSheet()
+  if (mode === 'book') {
+    const idx = collections.findIndex((c) => c.slug === activeBookSlug || c.name === $('#topic').textContent)
+    if (idx >= 0) book(idx)
+  }
   if (mode === 'ask' && question) results()
   modal.scrollTop = y
 }
@@ -594,21 +779,23 @@ function shelfBooks() {
     .map((b, i) => {
       const n = bookItems(b).length
       if (b.slug === 'scenes')
-        return `<button data-discover="moments"><svg aria-hidden="true"><use href="stickers.svg#${b.icon}"/></svg><span>名场面</span><small>按顺序补</small>${icon('arrow')}</button>`
+        return `<button data-discover="moments"><svg aria-hidden="true"><use href="stickers.svg#${esc(b.icon)}"/></svg><span>名场面</span><small>按顺序补</small>${icon('arrow')}</button>`
       return n
-        ? `<button data-act="shelf" data-book="${i}"><svg aria-hidden="true"><use href="stickers.svg#${b.icon}"/></svg><span>${b.name}</span><small>${n} 篇</small>${icon('arrow')}</button>`
+        ? `<button data-act="shelf" data-book="${i}"><svg aria-hidden="true"><use href="stickers.svg#${esc(b.icon)}"/></svg><span>${esc(b.name)}</span><small>${n} 篇</small>${icon('arrow')}</button>`
         : ''
     })
     .join('')
 }
 const bookItems = (b) => (feed ? b.ids.map((id) => feed.items.find((t) => t.id === id)).filter(Boolean) : [])
 function book(i) {
-  const b = collections[i],
-    ts = bookItems(b)
+  const b = collections[i]
+  if (!b) return
+  activeBookSlug = b.slug
+  const ts = bookItems(b)
   openSheet(
     'book',
     b.name,
-    `<p class="blurb">${b.blurb}</p>${rows(ts)}<button class="line shareBook" data-act="shareBook" data-book="${i}">${icon('share')} 分享这个专题</button>`,
+    `<p class="blurb">${esc(b.blurb)}</p>${rows(ts)}<button class="line shareBook" data-act="shareBook" data-book="${i}">${icon('share')} 分享这个专题</button>`,
   )
 }
 async function poster(t) {
@@ -648,7 +835,7 @@ function detail(t) {
   const next = (related ? bookItems(related) : feed.items.filter((v) => v.category === t.category))
     .filter((v) => v !== t)
     .slice(0, 4)
-  const more = next.length ? `<h3>${related ? related.name : '接着看'} </h3>${rows(next)}` : ''
+  const more = next.length ? `<h3>${related ? esc(related.name) : '接着看'} </h3>${rows(next)}` : ''
   const k = keyword(t)
   const rc =
     mode === 'detail' || mode === 'sources'
@@ -867,6 +1054,7 @@ function sidebar() {
   if (dailyEl)
     dailyEl.innerHTML = `<div class="top"><h2>${icon('mail')} 今日小报</h2>${all.length ? '<button class="tiny" data-act="copyDay">' + icon('copy') + ' 复制</button>' : ''}</div>
     <p class="subtitle">${stamp.slice(5).replace('-', '.')} · ${all.length ? '今日收进 ' + all.length + ' 个话题' : '可按日期翻往期小报'}</p>${rows(top)}
+    <button class="prompt" data-act="evening">今晚三分钟全站汇总 ${icon('go')}</button>
     <button class="prompt" data-act="daily">按日、周、月翻小报 ${icon('go')}</button>`
   const covEl = $('#coverage')
   if (covEl)
@@ -965,10 +1153,10 @@ function results() {
   }
   const clean = question.replace(/\s/g, '').toLowerCase()
   const stem = cleanSearchTerm(clean)
-  const shortcuts = readerPaths
+  const shortcuts = [...getDynamicReaderPaths(), ...readerPaths]
     .filter(([matches]) => matches.test(clean) || (stem && matches.test(stem)))
     .slice(0, 3)
-    .map(([, url, label]) => `<a class="readerPath" href="${esc(url)}">${label}${icon('go')}</a>`)
+    .map(([, url, label]) => `<a class="readerPath" href="${esc(url)}">${esc(label)}${icon('go')}</a>`)
     .join('')
   const bareFootage =
     hasFootageIntent(question) && ['正片', '原片', '视频', ''].includes(cleanSearchTerm(question.trim()))
@@ -1105,11 +1293,37 @@ async function copy(s) {
   }
 }
 
+let siteConfigSettled = false
+async function loadSiteConfig() {
+  try {
+    const prevUpdated = getSiteConfig()?.updated
+    const raw = await fetchDataJson('./site-config.json', { signal: AbortSignal.timeout?.(10000) })
+    const doc = applySiteConfig(raw, { enforceClock: false })
+    siteConfigSettled = true
+    if (doc.updated !== prevUpdated) {
+      renderTeamStatus()
+      if (feed) {
+        sidebar()
+        if (pendingBook && !focusId && !modal.open) {
+          const idx = collections.findIndex((b) => b.slug === pendingBook)
+          pendingBook = null
+          if (idx >= 0) book(idx)
+        } else if (['book', 'directory', 'teamStatus', 'ask', 'evening'].includes(mode)) {
+          refreshSheet()
+        }
+      }
+    }
+  } catch {
+    siteConfigSettled = true
+    if (pendingBook && feed) pendingBook = null
+    /* Optional operational config falls back to built-in defaults. */
+  }
+}
+
 async function logChecks() {
   try {
-    const r = await fetch('./checks.json', { cache: 'no-store', signal: AbortSignal.timeout?.(10000) })
-    if (!r.ok) throw Error('missing')
-    const data = parseCheck(await r.json())
+    const raw = await fetchDataJson('./checks.json', { signal: AbortSignal.timeout?.(10000) })
+    const data = parseCheck(raw)
     if (data.length && (!checkedRows.length || data[0].checked >= checkedRows[0].checked)) checkedRows = data
     if (feed) {
       countStatus()
@@ -1144,24 +1358,33 @@ function show() {
   if (anchor && scrollY > 400) scrollBy(0, anchor.getBoundingClientRect().top - y)
   if (pendingBook && !focusId && !modal.open) {
     const idx = collections.findIndex((b) => b.slug === pendingBook)
-    pendingBook = null
-    if (idx >= 0) book(idx)
+    if (idx >= 0) {
+      pendingBook = null
+      book(idx)
+    } else if (siteConfigSettled) {
+      pendingBook = null
+    }
   }
   if (hasReport && !focusId && !modal.open) {
     hasReport = false
-    dailyReport()
+    if (isEveningReport) {
+      isEveningReport = false
+      eveningReport()
+    } else {
+      dailyReport()
+    }
   }
 }
 async function load(manual = false) {
   if (busy) return
   busy = true
   lastAttempt = Date.now()
+  loadSiteConfig()
   logChecks()
   discovery.load()
   try {
-    const r = await fetch('./feed.json', { cache: 'no-store', signal: AbortSignal.timeout?.(14000) })
-    if (!r.ok) throw Error(r.status)
-    const next = validate(await r.json())
+    const raw = await fetchDataJson('./feed.json', { signal: AbortSignal.timeout?.(14000) })
+    const next = validate(raw)
     const cached = feed || get('snapshot', null)
     if (cached?.checked > next.checked) {
       let verified
@@ -1212,7 +1435,7 @@ function refreshIfDue() {
     currentDay = day()
     if (feed) {
       show()
-      if (mode === 'daily') refreshSheet()
+      if (mode === 'daily' || mode === 'evening') refreshSheet()
     }
   }
   if (Date.now() - lastAttempt < 300000) return
@@ -1259,7 +1482,8 @@ panel.addEventListener('change', async (e) => {
   ) {
     issueHistory = []
     date = e.target.value
-    dailyReport()
+    if (mode === 'evening') eveningReport()
+    else dailyReport()
   }
   if (e.target.id === 'restore' && e.target.files.length) {
     try {
@@ -1625,7 +1849,7 @@ document.addEventListener('click', async (e) => {
         resume = null
         openSheet(back.mode, back.title, back.html)
         if (back.prev) resume = back.prev
-        if (['daily', 'catch', 'mine', 'directory'].includes(back.mode)) refreshSheet()
+        if (['daily', 'evening', 'catch', 'mine', 'directory'].includes(back.mode)) refreshSheet()
         if (back.mode === 'ask') {
           $('.search input').value = question
           results()
@@ -1683,6 +1907,22 @@ document.addEventListener('click', async (e) => {
       period = 'day'
       dailyReport()
       break
+    case 'evening':
+    case 'eveningToday':
+      issueHistory = []
+      date = day()
+      eveningReport()
+      break
+    case 'copyEvening': {
+      const d = makeEveningDigest(currentEveningBundle(), { date, now: Date.now(), directWin: false })
+      copy(formatEveningText(d, { directWin: false }))
+      break
+    }
+    case 'copyEveningLink': {
+      const d = makeEveningDigest(currentEveningBundle(), { date, now: Date.now(), directWin: false })
+      copy(d.url)
+      break
+    }
     case 'coverage':
       coverage()
       break
@@ -1796,6 +2036,9 @@ const studio = startStudio({
       render()
     }
     if (mode === 'ask' && question) results()
+    if (mode === 'evening' && modal.open && feed && !panel.querySelector('input:focus')) {
+      eveningReport(true)
+    }
     if (mode === 'daily' && modal.open && feed && !panel.querySelector('input:focus')) {
       const open = [...panel.querySelectorAll('details')].map((d) => d.open)
       const y = modal.scrollTop

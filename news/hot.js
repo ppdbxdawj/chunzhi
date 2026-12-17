@@ -10,6 +10,7 @@ import {
   rollupURL,
   liveURL,
 } from './weibo.js'
+import { fetchDataJson } from './data-client.js'
 const $ = (id) => document.querySelector(id)
 const esc = (s) =>
   String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -306,8 +307,7 @@ $('#q').oninput = () => {
 $('#shield').onchange = render
 refreshDate()
 render()
-const seed = fetch('weibo-sample.json', { credentials: 'omit' })
-  .then((r) => r.json())
+const seed = fetchDataJson('weibo-sample.json', { cache: 'no-cache', credentials: 'omit' })
   .then((s) => {
     pack = joinSamples([pack, s])
     render()

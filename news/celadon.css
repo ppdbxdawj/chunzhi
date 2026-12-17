@@ -1054,3 +1054,270 @@ html #sheet #inside .choice[aria-pressed='true'] {
   font-weight: 650;
   color: var(--green);
 }
+
+/* Evening 3-Minute Digest & Major-Event Radar */
+@media (min-width: 981px) {
+  header .right .eveningTop {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 11px;
+    color: var(--green);
+    font-weight: 550;
+  }
+}
+@media (max-width: 980px) {
+  header .right .eveningTop { display: none; }
+}
+.left .actions .eveningPill {
+  display: none;
+}
+@media (min-width: 360px) and (max-width: 800px) {
+  .left .actions .eveningPill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--pale);
+    color: var(--green);
+    font-size: 12.5px;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+}
+
+.eveningSheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.eveningIntro {
+  margin: 0;
+}
+.radarBanner {
+  padding: 11px 13px;
+  border-radius: 13px;
+  background: var(--pale);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.radarBannerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--green);
+}
+.radarBannerHead small {
+  color: var(--sub);
+  font-size: 12px;
+}
+.radarAlertRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+a.radarAlertRow:hover {
+  border-color: var(--green);
+}
+.radarAlertBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.radarAlertBody strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.radarAlertBody small {
+  font-size: 12.5px;
+  color: var(--sub);
+  line-height: 1.45;
+}
+.eveningSec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+#sheet .eveningSec h3 {
+  margin: 2px 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+.eveningCard {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--linen);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.eveningCard > strong {
+  font-size: 15px;
+  color: var(--ink);
+  line-height: 1.42;
+}
+.eveningCard > p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--copy);
+  line-height: 1.55;
+}
+.eveningIdx {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: var(--sub);
+  margin-right: 4px;
+}
+.eveningJump {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12.5px;
+  color: var(--green);
+  font-weight: 550;
+}
+.eveningStoryBtn {
+  justify-content: space-between;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 2px 0;
+}
+.eveningStoryBtn:hover {
+  color: var(--green);
+}
+.hotSplit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .hotSplit { grid-template-columns: 1fr; }
+}
+.hotBucket {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hotBucket h4 {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--sub);
+  font-weight: 550;
+}
+.eveningHotRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 13.5px;
+  min-width: 0;
+}
+a.eveningHotRow:hover, a.eveningCreatorRow:hover {
+  border-color: var(--green);
+}
+.eveningHotRow strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 550;
+}
+.hotRank {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--green);
+}
+.eveningCreatorRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.eveningCreatorRow div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.eveningCreatorRow strong {
+  font-size: 14px;
+  font-weight: 560;
+}
+.eveningCreatorRow small {
+  font-size: 12.5px;
+  color: var(--sub);
+}
+.eveningSubLink {
+  font-size: 13px;
+  color: var(--green);
+  font-weight: 550;
+  padding: 4px 2px;
+}
+.spoilerFold {
+  flex: 1;
+  min-width: 0;
+  margin-top: 2px;
+  border-radius: 9px;
+  background: var(--paper);
+  border: 1px dashed var(--line);
+  padding: 6px 10px;
+}
+.spoilerFold > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 580;
+  color: var(--green);
+  user-select: none;
+}
+.spoilerInner {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13.5px;
+  color: var(--copy);
+}
+.spoilerInner p {
+  margin: 0;
+}
+.spoilerInner a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 550;
+}

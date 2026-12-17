@@ -199,7 +199,7 @@ const footageGuides = [
   },
   {
     terms: ['分享音乐', '青稚小纯分享音乐'],
-    id: 'v-immersive-music', part: '沉浸版目录', moment: 'immersive',
+    id: 'v-immersive-music', part: '第九期下', fallbackPart: '沉浸版目录', moment: 'immersive',
     title: '分享音乐 · 沉浸版 12 月 11 日下集',
     note: '在目录里选「青稚白小纯分享音乐」。',
   },
@@ -251,9 +251,15 @@ export function footageAnswer(query, archive, catalog) {
     if (!scene?.steps.some((s) => s.kind === 'archive' && s.id === video.id)) return null
     refs = archive.items.filter((t) => t.kind === '视频' && t.tag.includes('沉浸版')).flatMap((t) => t.refs)
   }
-  const primary = refs.find(
-    ([label, url]) => normalize(label).includes(guide.part) && /^https:\/\/(?:www|w)\.mgtv\.com\//.test(url),
-  )
+  const primary =
+    refs.find(
+      ([label, url]) => normalize(label).includes(guide.part) && /^https:\/\/(?:www|w)\.mgtv\.com\//.test(url),
+    ) ||
+    (guide.fallbackPart &&
+      refs.find(
+        ([label, url]) =>
+          normalize(label).includes(guide.fallbackPart) && /^https:\/\/(?:www|w)\.mgtv\.com\//.test(url),
+      ))
   if (!primary) return null
   const kind = /目录|选集/.test(primary[0]) ? '芒果 TV' : video.tag === '节目短片' ? video.tag : '节目原片'
   const links = [{ url: primary[1], label: `${kind} · ${primary[0]}` }]

@@ -62,6 +62,8 @@ test('同队状态小板块默认显示暂时还没，仅有正式同队官宣�
   assert.equal(waiting.reunited, false)
   assert.equal(waiting.question, '双子星今天同队了吗？')
   assert.equal(waiting.answer, '暂时还没')
+  assert.match(waiting.note, /TEC · 天霸/)
+  assert.doesNotMatch(waiting.note, /WBG/)
   // 综艺、运动会临时分班或缺少公开出处的记录不能误判为同队
   const sportsMeet = [{ id: 'meet', who: 'both', relation: '同一活动', date: '2026-12-29', title: '运动会', refs: [['公告', 'https://www.sina.cn/a']] }]
   const unverified = [{ id: 'rumor', who: 'both', relation: '同队', date: '2027-01-20', title: '网传名单', refs: [] }]
