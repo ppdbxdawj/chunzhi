@@ -46,15 +46,15 @@ const fmt = (t) => (t ? localStamp(t).slice(5).replace('-', '/') : '暂无记录
 const link = (url, txt) =>
   '<a target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">' + esc(txt) + ' ↗</a>'
 function related(name) {
-  if (/忘了告诉青稚/.test(name)) return '<a href="./?archive=v-slower">青稚聊和好 →</a>'
-  if (/毯子|泪海/.test(name)) return '<a href="milestones.html#tears">找第五期原片 →</a>'
-  if (/袁记|云饺/.test(name)) return '<a href="milestones.html#dumplings">直播回顾 →</a>'
-  if (/雪山/.test(name)) return '<a href="milestones.html#snow">雪山谈心 →</a>'
-  if (/叫青稚庆波/.test(name)) return '<a href="./?id=calling">听他喊庆波 →</a>'
-  if (/换位置|彩排/.test(name)) return '<a href="./?moment=find-suk">彩排换位 →</a>'
+  if (/忘了告诉青稚/.test(name)) return '<a href="../archive/?archive=v-slower">青稚聊和好 →</a>'
+  if (/毯子|泪海/.test(name)) return '<a href="../milestones/#tears">找第五期原片 →</a>'
+  if (/袁记|云饺/.test(name)) return '<a href="../milestones/#dumplings">直播回顾 →</a>'
+  if (/雪山/.test(name)) return '<a href="../milestones/#snow">雪山谈心 →</a>'
+  if (/叫青稚庆波/.test(name)) return '<a href="../?id=calling">听他喊庆波 →</a>'
+  if (/换位置|彩排/.test(name)) return '<a href="../moments/?moment=find-suk">彩排换位 →</a>'
   if (/刺激杯|远点三杀|白小纯此生从此分明了/.test(name))
-    return '<a href="./?moment=two-lineups">看两队首发 →</a>'
-  if (/竞燃之夜/.test(name)) return '<a href="./?archive=p-gala">当晚造型 →</a>'
+    return '<a href="../moments/?moment=two-lineups">看两队首发 →</a>'
+  if (/竞燃之夜/.test(name)) return '<a href="../archive/?archive=p-gala">当晚造型 →</a>'
   return ''
 }
 function refreshDate() {
@@ -166,7 +166,7 @@ function render() {
     .map((i) => {
       const u = new URLSearchParams({ date: i.date, who: i.who, q: $('#q').value.trim() })
       return (
-        '<a class="previous" href="hot.html?' +
+        '<a class="previous" href="./?' +
         esc(u.toString()) +
         '">翻到 ' +
         i.date +

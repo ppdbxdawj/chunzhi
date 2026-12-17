@@ -1,4 +1,4 @@
-@import './cloud-materials.css?v=5.1';
+@import './cloud-materials.css?v=6.1';
 
 :root {
   --teal: var(--cloud-accent);
@@ -90,9 +90,7 @@ li b {
   font-weight: 500;
   color: var(--teal);
   font-variant-numeric: tabular-nums;
-  background: var(--tint);
-  padding: 1px 7px;
-  border-radius: 999px;
+  min-width: 2ch;
   line-height: 1.6;
   flex-shrink: 0;
 }
@@ -125,6 +123,7 @@ footer a,
 .pillBtn {
   display: inline-flex;
   align-items: center;
+  min-width: 44px;
   min-height: 44px;
 }
 header {
@@ -162,7 +161,12 @@ footer {
   background-position: 0 0;
   background-repeat: no-repeat;
   aspect-ratio: 3 / 2;
-  box-shadow: 0 0 0 1px #88acb4, 0 0 0 3px #ffffffbc, 1px 3px 6px #12394326;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px #88acb4, 0 0 0 3px var(--rim), 1px 3px 6px #12394326;
+}
+#hero {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #88acb4, -1px -1px 0 3px var(--rim), 0 0 0 4px #9ab7c284, 2px 6px 10px #12394336;
 }
 .pos1 {
   background-position: 100% 0;
@@ -174,6 +178,7 @@ footer {
   background-position: 100% 100%;
 }
 .paper {
+  container-type: inline-size;
   background: var(--glass);
   padding: 16px;
   border-radius: 22px;
@@ -184,7 +189,7 @@ footer {
 .intro {
   isolation: isolate;
   position: relative;
-  margin: 10px -6px -6px;
+  margin: 14px -6px -6px;
   padding: 16px;
 }
 .intro::before {
@@ -200,10 +205,22 @@ footer {
 #album,
 #builder > div:not(.bar),
 #more {
-  padding: clamp(16px, 3vw, 24px);
+  position: relative;
+  padding: clamp(23px, 3vw, 31px);
+}
+:where(.listing, #album, #builder > div:not(.bar), #more, dialog) {
+  isolation: isolate;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+  border-radius: 22px;
+}
+:where(.listing, #album, #builder > div:not(.bar), #more, dialog)::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
   background: var(--paper);
-  border-radius: 20px;
-  border: 1px solid var(--line);
+  border-radius: 14px;
 }
 .folio {
   font-size: 12px;
@@ -260,17 +277,18 @@ dialog p,
   color: #073943;
   padding: 7px 16px;
   border-radius: 999px;
-  box-shadow: inset 0 1px 2px #ffffffcf, 0 2px 4px #0a465033;
+  box-shadow: var(--aqua-edge);
 }
 .solid:active {
   box-shadow: inset 0 2px 4px #07394330;
 }
 .pillBtn {
+  justify-content: center;
   border: 1px solid var(--line);
   background: var(--tint);
   color: var(--ink);
   padding: 6px 13px;
-  border-radius: 999px;
+  border-radius: 12px;
 }
 .pillBtn[aria-pressed='true'] {
   border-color: var(--teal);
@@ -282,6 +300,26 @@ dialog p,
   padding: 6px 8px;
   margin-left: auto;
 }
+@container (max-width: 28rem) {
+  .intro .controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .intro .solid {
+    grid-column: 1 / -1;
+  }
+  .intro .pillBtn,
+  .intro .textBtn {
+    padding-inline: 2px;
+    margin: 0;
+  }
+  .intro .pillBtn:not([aria-pressed='true']) {
+    background: transparent;
+    border-color: transparent;
+    color: var(--teal);
+  }
+}
 .section {
   min-height: 44px;
   flex-wrap: wrap;
@@ -291,11 +329,25 @@ dialog p,
   color: var(--teal);
 }
 #watched {
+  appearance: none;
   display: block;
   width: 100%;
-  height: 0.5rem;
-  accent-color: var(--teal);
+  height: 7px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--line);
   margin-bottom: 10px;
+}
+#watched::-webkit-progress-bar {
+  background: transparent;
+}
+#watched::-webkit-progress-value {
+  background: var(--teal);
+  border-radius: 4px;
+}
+#watched::-moz-progress-bar {
+  background: var(--teal);
+  border-radius: 4px;
 }
 #counts {
   margin: 0 0 12px;
@@ -306,11 +358,11 @@ dialog p,
 }
 .row > p {
   font-size: 0.96rem;
-  margin: 5px 0 0 38px;
+  margin: 5px 0 0 25px;
   color: var(--copy);
 }
 details {
-  margin-left: 38px;
+  margin-left: 25px;
 }
 summary {
   font-size: 0.875rem;
@@ -347,13 +399,16 @@ summary small {
 }
 .stepHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 0 8px;
 }
 .stepHead span {
   color: var(--mute);
   font-size: 0.81rem;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .step p {
   margin: 0 0 8px;
@@ -362,19 +417,17 @@ summary small {
 .stepLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 10px;
+  gap: 0 18px;
 }
 .step a.stepLink {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 9px 4px 6px;
-  border-radius: 8px;
-  background: var(--tint);
-  color: var(--ink);
+  gap: 8px;
+  color: var(--teal);
   font-size: 0.875rem;
   min-height: 44px;
   max-width: 100%;
+  text-wrap: pretty;
 }
 .platTag {
   font-style: normal;
@@ -385,16 +438,17 @@ summary small {
   white-space: nowrap;
 }
 .platTag.official {
-  background: var(--paper);
-  color: var(--teal);
+  background: var(--tint);
+  color: var(--copy);
 }
 .platTag.fan {
-  color: var(--teal);
+  color: var(--mute);
   border: 1px solid var(--line);
 }
 .step button {
   color: var(--mute);
   font-size: 0.8125rem;
+  margin-left: auto;
   padding: 2px 6px;
   white-space: nowrap;
 }
@@ -415,6 +469,10 @@ summary small {
 #builder {
   align-items: start;
   gap: 22px 24px;
+}
+#builder .muted {
+  word-break: keep-all;
+  text-wrap: balance;
 }
 #themes {
   display: grid;
@@ -450,6 +508,7 @@ summary small {
 #selected li span {
   flex: 1;
   margin-left: 4px;
+  text-wrap: balance;
 }
 #selected button {
   width: 44px;
@@ -482,11 +541,16 @@ summary small {
   min-height: 44px;
   margin: 7px 0 13px;
   padding: 9px 14px;
+  text-overflow: ellipsis;
   border: 1px solid var(--line);
   color: var(--ink);
   border-radius: 999px;
   background: var(--paper);
   box-shadow: inset 0 2px 5px #1239431c;
+}
+#finder::placeholder {
+  color: var(--mute);
+  opacity: 1;
 }
 small {
   display: block;
@@ -502,6 +566,7 @@ small {
   justify-content: flex-start;
   flex: 1;
   min-width: 0;
+  min-height: 44px;
 }
 #shelf > div {
   padding: 14px 0;
@@ -518,21 +583,19 @@ small {
 }
 .bar {
   position: sticky;
-  bottom: 0;
-  background: var(--paper);
-  grid-column: 1/-1;
-  padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+  top: 12px;
+  background: var(--glass), var(--tint);
+  padding: 8px 16px;
   border-radius: 20px;
   box-shadow: var(--glass-edge);
 }
 dialog {
   max-height: 94dvh;
-  border: 1px solid var(--line);
-  background: var(--paper);
+  max-width: calc(100% - 24px);
+  border: 0;
   width: min(440px, 95%);
-  padding: 10px 16px 16px;
+  padding: 12px 18px 18px;
   color: var(--ink);
-  border-radius: 16px;
 }
 dialog::backdrop {
   background: rgba(12, 34, 34, 0.62);
@@ -549,6 +612,10 @@ dialog img {
 dialog .controls {
   margin: 6px 0 0;
   padding: 8px 0 0;
+}
+dialog .controls > * {
+  flex: 1;
+  padding-inline: 3px;
 }
 dialog p {
   font-size: 13px;
@@ -598,7 +665,29 @@ dialog p {
 #shelf a > span:last-child {
   overflow-wrap: anywhere;
 }
+@media (min-width: 801px) {
+  /* Keep the commit bar under the chosen scenes, clear of the longer picker. */
+  #builder {
+    grid-template-rows: auto 1fr;
+  }
+  #builder > div:nth-child(2) {
+    grid-area: 1 / 2 / 3;
+  }
+}
+@media (min-width: 960px) {
+  #themes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 @media (max-width: 800px) {
+  html:has(#builder:not([hidden])) {
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  .bar {
+    top: auto;
+    bottom: 0;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
   body {
     max-width: 630px;
   }
@@ -613,7 +702,7 @@ dialog p {
     padding: 13px;
   }
   .intro {
-    padding: 14px 12px;
+    padding: 14px 12px 8px;
   }
   header {
     gap: 10px;
@@ -645,15 +734,6 @@ dialog p {
 @media (max-width: 365px) {
   .controls {
     gap: 6px;
-  }
-  .solid,
-  .pillBtn {
-    padding-inline: 11px;
-    font-size: 13px;
-  }
-  .textBtn {
-    margin-left: 0;
-    font-size: 13px;
   }
   .logo img {
     width: 24px;

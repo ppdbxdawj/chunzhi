@@ -29,6 +29,7 @@ let id=Object.hasOwn(channels,params.get('via'))?params.get('via'):'wechat'
 let period=params.get('period')==='weekly'?'weekly':'daily'
 let issues,invites,loading=true,draft=''
 const repo='https://ppdbxdawj.github.io/chunzhi/news/'
+const reports='../../reports/'
 const inviteHost={feishu:['feishu.cn','larkoffice.com','larksuite.com'],douyin:['douyin.com'],wecom:['work.weixin.qq.com']}
 function invitation() {
   const invite=invites?.[id]
@@ -54,7 +55,7 @@ function renderInvite(){
   if(invite?.image){
     const owner=id
     $('#qr').onerror=()=>{if(id===owner){invites[owner]=null;renderInvite()}}
-    $('#qr').src=invite.image
+    $('#qr').src=new URL(invite.image,import.meta.url).href
     $('#qr').hidden=false
   }else if(invite?.url){
     $('#join').href=invite.url
@@ -94,10 +95,11 @@ function renderDraft(){
   $('#number').textContent=''
   $('#stamp').textContent=c.name+'群消息'
   $('#receipt').textContent=id==='douyin'?'抖音版不含外链，复制后由你自己转发。':'复制后由你自己转发。'
-  $('#full').href='../?discover=issues'
+  $('#full').href=reports
   $('#full').textContent='翻往期 →'
   if(issue && /^\d{4}-\d{2}-\d{2}$/.test(issue.start) && issue.url===repo+'?report='+(period==='daily'?'day':'week')+'&date='+issue.start){
     try{
+      const issueHref=reports+issue.url.slice(repo.length)
       draft=editionText(issue,c.target)
       const [head,...paras]=draft.split('\n\n')
       const [name,...sub]=head.split('\n')
@@ -107,15 +109,16 @@ function renderDraft(){
         const row=document.createElement('p')
         if(part==='打开小报 '+issue.url){
           const link=document.createElement('a')
-          link.href=issue.url
+          link.href=issueHref
           link.textContent='查看这期的所有原帖 ↗'
           row.append(link)
         }else row.textContent=part
         $('#preview').append(row)
       }
-      $('#full').href=issue.url
-      if(id==='douyin')$('#full').textContent='打开整期 →'
-      else {$('#full').href='../?discover=issues';$('#full').textContent='翻往期 →'}
+      if(id==='douyin'){
+        $('#full').href=issueHref
+        $('#full').textContent='打开整期 →'
+      }
     }catch{}
   }
   $('#copy').disabled=!draft
@@ -157,6 +160,6 @@ async function json(path){
   return fetchDataJson(path,{cache:'no-cache',referrerPolicy:'no-referrer'})
 }
 update()
-json('../issues.json').then(v=>{issues=v}).catch(()=>{}).finally(()=>{loading=false;renderDraft()})
-json('invites.json').then(v=>{invites=v;renderInvite()}).catch(()=>{})
+json('issues.json').then(v=>{issues=v}).catch(()=>{}).finally(()=>{loading=false;renderDraft()})
+json('agent/invites.json').then(v=>{invites=v;renderInvite()}).catch(()=>{})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderInvite()})

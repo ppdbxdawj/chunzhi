@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#d8f5f5" />
+    <title>同担片单 · 挑几段白小纯与青稚名场面发给朋友｜春至</title>
+    <meta
+      name="description"
+      content="从兔子和刺猬绘本、8.5 分、买菜蒜苗到雪山听歌，挑 1 至 4 组白小纯与青稚（纯稚）名场面原片与饭剪，生成分享链接或二维码安利卡。"
+    />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+    <link rel="canonical" href="https://ppdbxdawj.github.io/chunzhi/postcard/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="春至" />
+    <meta property="og:url" content="https://ppdbxdawj.github.io/chunzhi/postcard/" />
+    <meta property="og:title" content="有几段想和你一起看 · 春至纯稚片单" />
+    <meta property="og:description" content="挑几段白小纯与青稚的名场面原片与前后脉络，换张封面发给朋友。" />
+    <meta property="og:image" content="https://ppdbxdawj.github.io/chunzhi/news/og-cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://ppdbxdawj.github.io/chunzhi/news/og-cover.jpg" />
+    <link rel="icon" href="../news/mark.svg" />
+    <link rel="stylesheet" href="../news/postcard.css?v=6.1" />
+    <link rel="preload" href="../news/postcards.webp" as="image" />
+    <script src="../news/comfort.js"></script>
+    <script type="module" src="../news/postcard.js?v=4.2"></script>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="../">
+        <img src="../news/mark.svg" width="30" height="30" alt="" />
+        <svg class="brandName" role="img"><title>春至</title><use href="../news/icons.svg?v=5.1#chunzhi" /></svg>
+      </a>
+      <a href="../moments/">全部名场面<svg class="linkIcon" aria-hidden="true"><use href="../news/icons.svg?v=5.1#go" /></svg></a>
+      <button id="showSaved">我的片单</button>
+    </header>
+    <main>
+      <section id="reader" hidden>
+        <div class="paper">
+          <div class="image" id="hero" role="img"></div>
+          <div class="intro">
+            <div class="folio"><span>纯稚同担片单</span><span id="number"></span></div>
+            <h1 id="title"></h1>
+            <p id="blurb"></p>
+            <div class="controls">
+              <button id="startRead" class="solid">顺着看第 1 段 ↓</button
+              ><button id="save" class="pillBtn">收藏片单</button
+              ><button id="share" class="pillBtn">存图分享</button
+              ><button id="edit" class="textBtn">换几段</button>
+            </div>
+          </div>
+        </div>
+        <div class="listing">
+          <div class="section">
+            <h2>按这个顺序补</h2>
+            <button id="resume">接着未看的补 ↓</button>
+          </div>
+          <progress id="watched" aria-label="片单观看进度" hidden></progress>
+          <p class="muted" id="counts"></p>
+          <div id="cardContext" class="contextBox" hidden></div>
+          <div id="routes"></div>
+          <p class="muted">小卡插画为同人绘制。点开原帖后，记得把喜欢留给原作者；看完进度仅保存在当前设备。</p>
+          <div class="bottomBar">
+            <button id="copy" class="plain">复制片单链接</button>
+            <a class="plain" href="./?edit">我也挑几段做一张 ↗</a>
+          </div>
+        </div>
+      </section>
+      <section id="more" hidden>
+        <div class="section">
+          <h2>再挑一份同担片单</h2>
+          <a class="plain" href="./?edit">从头自选 ↗</a>
+        </div>
+        <div id="recommend"></div>
+      </section>
+      <section id="builder" hidden>
+        <div>
+          <h1>给同担挑几段</h1>
+          <p class="muted">先选一张封面。只换封面图，不会打乱已选顺序。</p>
+          <div id="themes"></div>
+          <div class="section">
+            <h2>按这个顺序看</h2>
+            <span id="amount"></span>
+          </div>
+          <ol id="selected"></ol>
+          <button id="preset" class="plain">恢复这张封面的推荐组合</button>
+        </div>
+        <div>
+          <div class="section">
+            <h2>挑名场面</h2>
+            <button id="useSaved" class="plain">从收藏里挑</button>
+          </div>
+          <input
+            id="finder"
+            type="search"
+            placeholder="搜半句梗或期数，如「蒜苗」「雪山」"
+            aria-label="搜索名场面"
+            maxlength="60"
+          />
+          <div id="picker"></div>
+        </div>
+        <div class="bar">
+          <button id="cancel">取消</button><button class="solid" id="done">生成片单</button>
+        </div>
+      </section>
+      <section id="album" hidden>
+        <div class="section">
+          <h1>我的片单</h1>
+          <button id="closeSaved">返回</button>
+        </div>
+        <p class="muted">保存在当前浏览器里，可通过首页「目录 → 我的收藏与备份」跨设备导出。</p>
+        <div id="shelf"></div>
+      </section>
+      <section id="loading" aria-live="polite">正在取片单…</section>
+      <div id="warning" role="status"></div>
+      <dialog id="preview">
+        <div class="section"><strong>存图发给同担</strong><button id="close">关闭 ×</button></div>
+        <div id="art"></div>
+        <p>长按存图，扫码就能按顺序看这份片单。</p>
+        <div class="controls">
+          <button class="solid" id="native" hidden>系统分享</button><a id="file" class="pillBtn" hidden>下载图片</a
+          ><button id="copyAgain" class="pillBtn">复制链接</button>
+        </div>
+      </dialog>
+      <p id="toast" role="status" hidden></p>
+    </main>
+    <footer>
+      <a href="../">去春至首页</a><a href="../highlights/">48h 双人速读</a><a href="../archive/">补片库</a
+      ><a href="../agent/push/">订阅小报</a>
+    </footer>
+  </body>
+</html>

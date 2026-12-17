@@ -1,9 +1,9 @@
-// Usage: node weibo-qa.cjs http://localhost:8080/news/  (or the public Pages URL).
+// Usage: node weibo-qa.cjs http://localhost:8080/  (or the public Pages URL).
 const { chromium } = require('playwright'),
   bin = require('@sparticuz/chromium'),
   assert = require('node:assert/strict')
 ;(async () => {
-  const base = process.argv[2],
+  const base = process.argv[2].replace(/\/news\/$/, '/'),
     live = base.startsWith('https:')
   const b = await chromium.launch({ args: bin.args, executablePath: await bin.executablePath() })
   try {
@@ -66,8 +66,9 @@ const { chromium } = require('playwright'),
     await go('')
     await p.waitForSelector('#list article')
     await width()
-    await p.click('a[href="milestones.html"]')
+    await p.click('a[href$="milestones/"]:visible')
     await p.waitForSelector('#tears')
+    assert.equal(p.url(), base + 'milestones/')
     await width()
     const days = await p.locator('.timeline time').evaluateAll((nodes) => nodes.map((n) => n.dateTime))
     assert.equal(days.length, 7)
@@ -77,13 +78,13 @@ const { chromium } = require('playwright'),
     assert.equal(await p.locator('.timeline article:not(:has(a))').count(), 0)
     await p.click('.jump a[href="#dumplings"]')
     assert.equal(new URL(p.url()).hash, '#dumplings')
-    await p.click('header a[href="watch.html"]')
+    await p.click('header a[href$="watch/"]')
     await p.waitForSelector('#gray')
     await width()
     for (const id of ['gray', 'tang', 'tree', 'study'])
       assert.ok(await p.locator('#' + id + ' a[href^="https:"]').count())
     console.log('PASS 四种宽度，四个入口，七个节点，原片章节和领嗑员')
-    await p.click('header a[href="hot.html"]')
+    await p.click('header a[href$="weibo/"]')
     await p.waitForSelector('#results[aria-busy="false"]', { state: 'attached' })
     await width()
     console.log(
@@ -99,6 +100,7 @@ const { chromium } = require('playwright'),
     await p.fill('#q', '庆波')
     await p.click('a.previous[href*="12-11"]')
     await p.waitForSelector('summary .top')
+    assert.equal(new URL(p.url()).pathname, new URL('weibo/', base).pathname)
     assert.equal(await p.locator('#results details').count(), 1)
     await p.click('#results summary')
     assert.match(await p.innerText('#results'), /第 1\D/)
@@ -106,7 +108,7 @@ const { chromium } = require('playwright'),
     await p.click('.outlets [href*="calling"]')
     await p.waitForSelector('#list [data-id="calling"] a')
     console.log('PASS 在别的日期搜庆波，回到热搜第一的那天，查看证据并打开切片')
-    await go('hot.html?date=2026-12-16&who=all')
+    await go('weibo/?date=2026-12-16&who=all')
     await p.waitForSelector('#results summary')
     assert.doesNotMatch(await p.innerText('#results'), /青稚远点三杀/)
     await p.uncheck('#shield')
@@ -122,21 +124,22 @@ const { chromium } = require('playwright'),
     assert.match(await p.innerText('#note'), /未能刷新|没有取到|更新较慢|暂无可用/)
     console.log('PASS 赛况遮挡、单人双人、无结果、安全输入与离线回退')
     for (const [q, href] of [
-      ['泪海', 'milestones.html#tears'],
-      ['原机云角', 'milestones.html#dumplings'],
-      ['火树', 'watch.html#tree'],
-      ['格瑞', 'watch.html#gray'],
-      ['微博热搜', 'hot.html'],
+      ['泪海', 'milestones/#tears'],
+      ['原机云角', 'milestones/#dumplings'],
+      ['火树', 'watch/#tree'],
+      ['格瑞', 'watch/#gray'],
+      ['微博热搜', 'weibo/'],
     ]) {
-      await go('?q=' + encodeURIComponent(q))
-      await p.waitForSelector('#sheet .readerPath[href="' + href + '"]')
+      await go('search/?q=' + encodeURIComponent(q))
+      const link = p.locator('#sheet .readerPath[href$="' + href + '"]').first()
+      assert.equal(await link.evaluate((a) => a.href), base + href)
     }
-    await go('?moment=weibo-hot')
-    await p.waitForSelector('#sheet .readerPath[href="hot.html"]')
-    await go('?moment=tears-to-snow')
+    await go('moments/?moment=weibo-hot')
+    await p.waitForSelector('#sheet .readerPath[href$="weibo/"]')
+    await go('moments/?moment=tears-to-snow')
     await p.waitForSelector('#sheet .momentPath li')
     assert.equal(await p.locator('#sheet .momentPath li').count(), 3)
-    await go('postcard.html?s=2.1wlntht.0elnmxb.07keyu8')
+    await go('news/postcard.html?s=2.1wlntht.0elnmxb.07keyu8')
     await p.waitForSelector('.row')
     const titles = await p.locator('h3').allTextContents()
     assert.equal(titles.length, 3)

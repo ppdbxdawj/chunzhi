@@ -1,4 +1,4 @@
-@import './cloud-materials.css?v=5.1';
+@import './cloud-materials.css?v=6.1';
 
 :root {
   --ink: var(--cloud-ink);
@@ -119,6 +119,7 @@ nav a,
 header a {
   color: var(--body);
   font-weight: 500;
+  justify-content: center;
 }
 .brand {
   gap: 6px;
@@ -130,21 +131,25 @@ header a {
   width: 32px;
   height: 32px;
 }
+main {
+  margin-top: 18px;
+  padding: 7px;
+  border-radius: 22px;
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+}
 .cover {
   display: grid;
   align-items: center;
-  gap: 16px;
-  padding: var(--pad);
-  margin: 18px 0;
-  background: var(--glass);
-  box-shadow: var(--glass-edge);
-  border-radius: 22px;
+  gap: 18px;
+  padding: 12px var(--pad) 22px;
 }
 .cover img {
   display: block;
   width: 100%;
   height: auto;
-  box-shadow: 0 0 0 1px #88acb4, 0 0 0 4px #ffffffad, 2px 5px 10px #12394329;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px #88acb4, -1px -1px 0 3px var(--rim), 0 0 0 4px #9ab7c284, 2px 6px 10px #12394336;
 }
 .eyebrow {
   font-size: 0.8125rem;
@@ -177,18 +182,20 @@ h1 span {
   font-size: 0.9375rem;
   font-weight: 400;
   line-height: 1.45;
-  color: var(--muted);
+  color: var(--body);
 }
 .letter {
   background: var(--paper);
-  border-radius: 20px 20px 0 0;
+  border-radius: 14px 14px 0 0;
   padding: var(--pad);
 }
 .letter p + p {
   margin-top: 0.6em;
+  text-wrap: pretty;
 }
 .letter p:first-child {
-  font-size: 1.07rem;
+  font-size: 1.125rem;
+  line-height: 1.65;
   color: var(--ink);
   font-weight: 500;
   text-wrap: balance;
@@ -209,7 +216,7 @@ nav {
   top: 0;
   z-index: 1;
   border-block: 1px solid var(--rule);
-  background: var(--paper);
+  background: linear-gradient(var(--paper), var(--paper)), var(--wash);
   font-size: 0.875rem;
 }
 nav a {
@@ -222,7 +229,8 @@ section {
   border-bottom: 1px solid var(--rule);
 }
 section:last-child {
-  border-radius: 0 0 20px 20px;
+  border-radius: 0 0 14px 14px;
+  border-bottom: 0;
 }
 h2 {
   display: flex;
@@ -392,9 +400,13 @@ section:target h2 {
   text-underline-offset: 5px;
 }
 fieldset {
+  margin-top: 16px;
   padding: 0;
   border: 0;
   min-width: 0;
+}
+#composer > label {
+  margin-top: 16px;
 }
 legend,
 #composer > label {
@@ -402,7 +414,7 @@ legend,
   font-size: 0.94rem;
   font-weight: 650;
   padding: 0;
-  margin: 17px 0 7px;
+  margin-bottom: 8px;
   color: var(--ink);
 }
 .options {
@@ -483,14 +495,15 @@ textarea {
   color: var(--teal);
   text-align: center;
 }
+.actions > * {
+  flex: 1 0 auto;
+}
 .actions a {
-  flex: 2 0 auto;
+  flex-grow: 2;
   background: var(--aqua);
   color: #073943;
-  box-shadow: inset 0 1px 2px #ffffffcf, 0 2px 4px #0a465033;
-}
-.actions button {
-  flex: 1;
+  border-color: #12657180;
+  box-shadow: var(--aqua-edge);
 }
 #copyStatus:not(:empty) {
   color: var(--teal);
@@ -533,7 +546,8 @@ footer {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  background: var(--paper);
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
   border-radius: 20px;
   margin-top: 18px;
   padding: var(--pad);
@@ -554,20 +568,20 @@ footer {
   }
   .cover {
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    padding-block: 20px 28px;
   }
   h1 {
     font-size: clamp(2.125rem, 5vw, 2.75rem);
   }
   .letter {
     display: grid;
-    grid-template-columns: 30% 1fr;
+    grid-template-columns: minmax(10rem, 30%) minmax(0, 1fr);
     column-gap: 5%;
   }
   .letter p:first-child {
     grid-row: 1 / 3;
     font-size: 1.38rem;
     line-height: 1.6;
-    padding-right: 1rem;
   }
   .letter p:nth-child(2) {
     margin: 0;
@@ -580,7 +594,7 @@ footer {
   }
   section {
     display: grid;
-    grid-template-columns: 30% 1fr;
+    grid-template-columns: minmax(10rem, 30%) minmax(0, 1fr);
     gap: 5%;
     align-items: start;
     padding-block: 38px;
@@ -626,7 +640,6 @@ footer {
   .actions a,
   .actions button {
     padding-inline: 8px;
-    font-size: 13px;
   }
 }
 @media (hover: hover) {

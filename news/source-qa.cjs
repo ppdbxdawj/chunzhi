@@ -1,9 +1,9 @@
-/* node source-qa.cjs http://127.0.0.1:8080/news/ */
+/* node source-qa.cjs http://127.0.0.1:8080/ */
 const { chromium } = require('playwright'),
   bin = require('@sparticuz/chromium'),
   assert = require('node:assert/strict')
 ;(async () => {
-  const base = process.argv[2],
+  const base = process.argv[2].replace(/\/news\/$/, '/'),
     live = base.startsWith('https:')
   const b = await chromium.launch({ args: bin.args, executablePath: await bin.executablePath() })
   try {
@@ -48,7 +48,7 @@ const { chromium } = require('playwright'),
     }
     await p.goto(base)
     await p.waitForSelector('#list article')
-    await p.locator('.hero img').evaluate((e) => e.decode())
+    await p.locator('.hero img').evaluateAll((images) => Promise.all(images.map((img) => img.decode())))
     for (let w of [320, 360, 375, 393, 430, 768, 1366]) {
       await size(w)
       await shot('home' + w)
@@ -59,8 +59,9 @@ const { chromium } = require('playwright'),
       )
     }
     console.log('PASS 1 首页 7 种宽度可读')
-    await p.locator('.quick .srcJump').click()
+    await p.locator('footer a[href$="sources/"]').click()
     await p.waitForSelector('[data-follow="qing"]')
+    assert.equal(p.url(), base + 'sources/')
     assert.equal(await p.locator('article').count(), 14)
     for (let w of [320, 360, 375, 393, 430, 768, 1366]) {
       await size(w)
@@ -97,8 +98,8 @@ const { chromium } = require('playwright'),
     assert.match(await p.inputValue('#prompt'), /青稚.*唐马鹿/)
     assert(!/白小纯 \(bai\)/.test(await p.inputValue('#prompt')))
     console.log('PASS 4 关注、重载、只复制所选作者')
-    await p.goto(base + '?page=mine')
-    await p.locator('#studio .srcJump').click()
+    await p.goto(base + 'following/')
+    await p.locator('#studio .srcJump[href$="sources/?mine=1"]').click()
     await p.waitForSelector('[data-follow=tang]')
     assert.equal(await p.locator('article').count(), 2)
     console.log('PASS 5 从我蹲的查看追更')

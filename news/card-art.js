@@ -30,7 +30,7 @@ function textBlock(c, text, x, center, width, height, size, weight) {
 
 export async function drawCard(cover, items) {
   const art = new Image()
-  art.src = './postcards.webp'
+  art.src = new URL('./postcards.webp', import.meta.url).href
   await art.decode()
   const q = qrMatrix(cardLink(cardKey(cover, items)))
   const canvas = document.createElement('canvas')

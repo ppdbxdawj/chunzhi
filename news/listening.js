@@ -1,61 +1,47 @@
+import { currentModule, isMusicHash, pathFor } from './routes.js'
+import { changeNames, playlistRounds, roundTitle } from './playlist.js'
+
 // Only report what the public page actually showed. An observation is not a save time.
 function latestRecord({ edition, stories }) {
   if (edition !== 1 || !Array.isArray(stories)) return
-  const notes = stories.filter((s) => s.observedAt && s.change !== 'omit')
-    .sort((a, b) => b.observedAt.localeCompare(a.observedAt))
-  const item = notes[0]
-  if (!item || !/^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\+08:00$/.test(item.observedAt) ||
-      !Number.isFinite(Date.parse(item.observedAt)) || typeof item.key !== 'string' || !/^[\w-]+$/.test(item.key) ||
-      typeof item.title !== 'string' || !item.title.trim()) return
-  const updates = notes.filter((s) => s.observedAt === item.observedAt)
-  const summary = {
-    at: item.observedAt,
-    title: updates.length === 1 ? `《${item.title}》` : `白小纯的歌单有 ${updates.length} 条记录`,
-    detail: updates.length > 1 ? '按记录时间回看每次变化' : '查看原页轨迹与单曲解读',
-    path: updates.length === 1 ? `../#journal/${item.key}` : '../#journal/bai',
+  const rounds = playlistRounds(stories)
+  const [round, next] = rounds
+  if (next?.latest) return {
+    at: round.at, who: `${round.who}、${next.who}`, title: '两份歌单都有记录',
+    detail: rounds.filter(r => r.latest).map(r => `${r.who} · ${roundTitle(r)}`).join('；'),
   }
-  if (updates.length !== 1) return summary
+  const { at, who, changes: updates } = round
+  if (round.feature) return { at, who, ...round.feature, compare: true }
+  if (updates.length !== 1) return { at, who, title: roundTitle(round), detail: '按记录时间回看每次变化' }
+  const [item] = updates
+  if (typeof item.key !== 'string' || !/^[\w-]+$/.test(item.key) ||
+      typeof item.title !== 'string' || !item.title.trim()) return
+  const summary = {
+    at, who, title: `《${item.title}》`, key: item.key,
+    detail: '查看原页轨迹与单曲解读',
+    badge: item.change !== 'clue' && changeNames[item.change],
+  }
   // Only a confirmed head insertion supports an across-the-board position change.
   const range = /此前可见的\s*(\d+)\s*项依次排在第\s*2\s*至\s*(\d+)\s*项。/.exec(item.fact)
   if (item.pagePosition !== 1 || !range || !['clue', 'added', 'returned'].includes(item.change) ||
       !Number.isSafeInteger(+range[2]) || +range[1] < 1 || +range[2] !== +range[1] + 1) return summary
   const before = /从《([^》]+)》开始/.exec(item.fact)?.[1]
-  if (!before || before === item.title || !notes.some((s) => s.observedAt < item.observedAt &&
-      s.title === before && s.pagePosition === 1)) return summary
-  const seen = notes.some((s) => s.observedAt < item.observedAt && s.title === item.title)
+  const prior = rounds.filter(r => r.who === who && r.at < at).flatMap(r => r.changes)
+  if (!before || before === item.title || !prior.some(s => s.title === before && s.pagePosition === 1)) return summary
+  const seen = prior.some(s => s.title === item.title && s.artist === item.artist)
   summary.badge = item.change === 'returned' ? '再次出现' : seen ? '位置变化' : '首次出现'
-  summary.title = `《${item.title}》 · 原页 #1`
   summary.detail = `《${before}》#1 → #2，原 1–${range[1]} 项顺延至 2–${range[2]}`
   summary.compare = true
+  summary.position = item.pagePosition
   return summary
 }
 
-// Qingzhi's dated entries live in the listening page, separate from the Bai export.
-const qingzhiRecord = {
-  at: '2026-12-18T01:11:38+08:00',
-  player: '青稚',
-  badge: '位置变化',
-  title: '《天亮以前说再见》本期未显示',
-  detail: '《命运》#3 → #2，原 3–86 项前移至 2–85',
-  playlist: '../#playlist/qingzhi',
-  path: '../#journal/qz-1218-2',
-  compare: true,
-}
-
-async function showRecord(panel) {
-  const response = await fetch('../edition.json', { cache: 'no-cache', credentials: 'omit', redirect: 'error' })
-  if (!response.ok) return
-  const data = await response.json()
-  if (data.edition !== 1 || !Array.isArray(data.stories)) return
-  const bai = latestRecord(data)
-  const record = !bai || bai.at < qingzhiRecord.at ? qingzhiRecord : bai
-  if (record.playlist) {
-    panel.querySelector('h2 a').href = record.playlist
-    panel.querySelector('.recordLinks a').href = record.playlist
-  }
+function showRecord(panel, data) {
+  const record = latestRecord(data)
+  if (!record) return
   const time = panel.querySelector('time')
   time.dateTime = record.at
-  time.textContent = `${record.player || '白小纯'} · ${record.at.slice(5, 10).replace('-', '.')} ${record.at.slice(11, 16)}`
+  time.textContent = `${record.who} · ${record.at.slice(5, 10).replace('-', '.')} ${record.at.slice(11, 16)}`
   time.hidden = false
   if (record.badge) {
     let badge = panel.querySelector('.recordBadge')
@@ -65,15 +51,117 @@ async function showRecord(panel) {
       time.before(badge)
     }
     badge.textContent = record.badge
+  } else panel.querySelector('.recordBadge')?.remove()
+  const title = panel.querySelector('.recordNote')
+  title.textContent = record.title
+  if (record.position) {
+    const position = document.createElement('span')
+    position.textContent = ` · 原页 #${record.position}`
+    title.append(position)
   }
-  panel.querySelector('.recordNote').textContent = record.title
   panel.querySelector('p').textContent = record.detail
-  panel.querySelector('.recordLinks a:last-child').href = record.path
-  if (record.compare) panel.querySelector('.recordLinks a').textContent = '看对照'
+  const read = panel.querySelector('[data-journal]')
+  if (record.key) {
+    read.dataset.note = record.key
+    read.textContent = '读这首歌'
+  } else {
+    delete read.dataset.note
+    read.textContent = '读解读'
+  }
+  panel.querySelector('.recordLinks a').textContent = record.compare ? '看对照' : '歌单轨迹'
   panel.classList.add('hasRecord')
 }
 
 // The two static links also work without JS or when the latest edition is unavailable.
 const panel = document.querySelector('.listening')
-if (panel) showRecord(panel).catch(() => {})
+if (panel && currentModule() !== 'music') {
+  fetch('../edition.json', { cache: 'no-cache', credentials: 'omit', redirect: 'error' })
+    .then(response => response.ok && response.json())
+    .then(data => { if (data && !reader) showRecord(panel, data) })
+    .catch(() => {})
+}
+
+// A shared entry index for the home reading sheet and global search. Loading
+// the home teaser never downloads the React reader or mounts a second header.
+let entries
+async function notes() {
+  if (!entries) {
+    entries = import('./music.js').then(m => m.musicEntries()).catch(error => {
+      entries = null
+      throw error
+    })
+  }
+  return entries
+}
+
+// Reuse the reader across page changes. Back restores the current tab, while
+// a deliberate tap on the homepage can request the newest snapshot again.
+let reader
+export function mountListening(host, tab) {
+  if (reader) {
+    if (tab) reader.then(() => host.shadowRoot?.dispatchEvent(new CustomEvent('music-tab', { detail: tab })))
+    return
+  }
+  let initial = tab || 'playlist'
+  if (currentModule() === 'music' && isMusicHash(location.hash)) {
+    initial = location.hash.slice(1)
+    history.replaceState(history.state, '', pathFor('music'))
+  }
+  host.innerHTML = '<p role="status">正在打开纯稚听歌记…</p>'
+  reader = import('./music.js').then(({ mountMusic }) => mountMusic(host, initial, stories => {
+    entries = null
+    if (panel) showRecord(panel, { edition: 1, stories })
+  })).catch(() => {
+    reader = null
+    host.innerHTML = '<p role="alert">暂时没能打开听歌记。<a href="../music/">重新打开</a></p>'
+  })
+}
+
+const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s《》]/g, '')
+export async function musicMatches(container, query, esc) {
+  const term = normalize(query)
+  if (!term || /https?:\/\//i.test(term)) return
+  let list
+  try {
+    list = await notes()
+  } catch {
+    return
+  }
+  if (!container?.isConnected) return
+  const matches = list.filter(n =>
+    [n.title, n.artist, n.who, n.group, n.lead, n.reading, n.fact,
+      n.pagePosition && n.pagePosition + n.title, n.previousPagePosition && n.previousPagePosition + n.title]
+      .some(s => s && normalize(String(s)).includes(term)))
+  if (!matches.length) return
+  matches.sort((a, b) => Number(normalize(b.title) === term) - Number(normalize(a.title) === term))
+  container.className = 'extraSearch'
+  container.innerHTML = `<h3>纯稚听歌记 · ${matches.length}</h3>` +
+    matches.map(n => `<button class="jump" data-note="${esc(n.key)}">《${esc(n.title)}》 · ${esc(n.who)}　${esc(n.artist)}</button>`).join('')
+  container.parentElement.querySelector('[data-empty-search]')?.remove()
+}
+
+export async function readNote(key, { openSheet, esc, fromSearch, active }) {
+  const back = fromSearch ? '<button class="prompt back" data-act="backMusicSearch">‹ 返回搜索结果</button>' : ''
+  openSheet('musicNote', '纯稚听歌记', back + '<p role="status">正在打开解读…</p>')
+  let item
+  try {
+    item = (await notes()).find(n => n.key === key)
+  } catch {
+    if (active()) openSheet('musicNote', '纯稚听歌记', back + `<button class="line" data-note="${esc(key)}">加载失败，点击重试</button>`)
+    return
+  }
+  if (!active()) return
+  if (!item) {
+    openSheet('musicNote', '纯稚听歌记', back + '<p>这篇解读暂不可用。</p><a href="../music/" data-route>查看歌单轨迹</a>')
+    return
+  }
+  const sources = (item.links || []).filter(([, url]) => /^https:\/\//i.test(url))
+    .map(([label, url]) => `<a class="jump" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join('')
+  const related = item.key === 'spring' ? '<a class="jump" href="../milestones/#cup">回看 2024 春决一起捧杯 →</a>' : ''
+  openSheet('musicNote', `《${item.title}》`, `${back}<article class="musicReading">
+    <p class="fine">${esc(item.who)} · ${esc(item.artist)} · ${esc(item.group)}</p>
+    <p><strong>${esc(item.lead)}</strong></p><p>${esc(item.reading)}</p>
+    <h3>公开记录</h3><p>${esc(item.fact)}</p><p class="fine">${esc(item.caveat)}</p>
+    ${sources}${related}<a class="jump" href="../music/" data-route>去纯稚听歌记看完整轨迹 →</a></article>`)
+}
 

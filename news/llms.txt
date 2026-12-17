@@ -6,17 +6,17 @@
 
 ## 速读
 
-调用 chunzhi_report 时用 period=day、week、month 或 24h。先读 highlights，双人话题至多 3、5、7 或 3 个。只给命中刊期的 links，不拿同一话题的其他日期当作本期新帖。日期按北京时间计算，周一开始。标明粉丝创作、回看和公开互动的区别。图册与活动另查 chunzhi_archive、chunzhi_calendar，默认隐藏赛果。分享链接用 https://ppdbxdawj.github.io/chunzhi/news/?report=week&date=2026-12-14 这样的格式，把 week 和日期换成本期类型与首日。
+调用 chunzhi_report 时用 period=day、week、month 或 24h。先读 highlights，双人话题至多 3、5、7 或 3 个。只给命中刊期的 links，不拿同一话题的其他日期当作本期新帖。日期按北京时间计算，周一开始。标明粉丝创作、回看和公开互动的区别。图册与活动另查 chunzhi_archive、chunzhi_calendar，默认隐藏赛果。分享链接用 https://ppdbxdawj.github.io/chunzhi/reports/?report=week&date=2026-12-14 这样的格式，把 week 和日期换成本期类型与首日。
 
 ## 大事记与微博热搜
 
-- [纯稚大事记](https://ppdbxdawj.github.io/chunzhi/news/milestones.html) 的七个节点依次为 #cup、#transfer、#reunion、#dumplings、#tears、#snow、#return。正片按播出日列，引用分秒要写期数和版本。只把「雪山告白」当作观众对这段谈心的称呼。《泪海》是二创配乐。
-- [领嗑员](https://ppdbxdawj.github.io/chunzhi/news/watch.html) 按作者和片段索引。陪看、切片和解读应注明作者或类型。
-- [微博热搜](https://ppdbxdawj.github.io/chunzhi/news/hot.html) 用 chunzhi_weibo。who 可选 all、both、bai、qing。默认近 48 小时，date 按北京时间指定日期，q 为词。items[].best 仅为读到的最好名次，records[].source 指向第三方样本。fast 和 hourly 分别是前 20 和整点前 50 的采集时间，单位为毫秒。页面快照会滚动更新。emptyCoverage 表示没有可用样本，count 为零也不能证明从未上榜。缺少工具时可用 [站内样本](https://ppdbxdawj.github.io/chunzhi/news/weibo-sample.json) 回看已存日期，先确认时间范围。不要把搜索词转述成事实。
+- [纯稚大事记](https://ppdbxdawj.github.io/chunzhi/milestones/) 的七个节点依次为 #cup、#transfer、#reunion、#dumplings、#tears、#snow、#return。正片按播出日列，引用分秒要写期数和版本。只把「雪山告白」当作观众对这段谈心的称呼。《泪海》是二创配乐。
+- [领嗑员](https://ppdbxdawj.github.io/chunzhi/watch/) 按作者和片段索引。陪看、切片和解读应注明作者或类型。
+- [微博热搜](https://ppdbxdawj.github.io/chunzhi/weibo/) 用 chunzhi_weibo。who 可选 all、both、bai、qing。默认近 48 小时，date 按北京时间指定日期，q 为词。items[].best 仅为读到的最好名次，records[].source 指向第三方样本。fast 和 hourly 分别是前 20 和整点前 50 的采集时间，单位为毫秒。页面快照会滚动更新。emptyCoverage 表示没有可用样本，count 为零也不能证明从未上榜。缺少工具时可用 [站内样本](https://ppdbxdawj.github.io/chunzhi/news/weibo-sample.json) 回看已存日期，先确认时间范围。不要把搜索词转述成事实。
 
 ## 名场面与订阅
 
-想把几段发给同担，先查 chunzhi_moments 获取编号，再单独传 card（用半角逗号隔开一至四个不同的编号，顺序即播放清单顺序）和可选的 cover（lake 雪山、court 球场、book 绘本、team 赛场）。例子为 card=little-white,one-point-five 和 cover=book。直接返回 postcard.url，不猜编号，不代发。也可以打开 https://ppdbxdawj.github.io/chunzhi/news/postcard.html?edit 手动选。分享链接不带本机收藏或观看记录。
+想把几段发给同担，先查 chunzhi_moments 获取编号，再单独传 card（用半角逗号隔开一至四个不同的编号，顺序即播放清单顺序）和可选的 cover（lake 雪山、court 球场、book 绘本、team 赛场）。例子为 card=little-white,one-point-five 和 cover=book。直接返回 postcard.url，不猜编号，不代发。也可以打开 https://ppdbxdawj.github.io/chunzhi/postcard/?edit 手动选。分享链接不带本机收藏或观看记录。
 
 日、周、月报的 highlights 若有 earlier，可用 earlier.url 翻到前一篇相关帖所在的日报，注明是前情，不计入本期新增。
 
@@ -35,7 +35,7 @@
 - [公开日历](https://ppdbxdawj.github.io/chunzhi/news/events.json) 查询比赛、活动和商务。只想看日程时，请用 [日历订阅](https://ppdbxdawj.github.io/chunzhi/news/calendar.ics) 获取已确认场次。
 - [资料库](https://ppdbxdawj.github.io/chunzhi/news/archive.json) 补视频、图册、时间线、采访、联创和看赛指南。topics 对应小报话题编号。
 - [OpenAPI](https://ppdbxdawj.github.io/chunzhi/news/openapi.json) 公开只读文件的结构。所有条件筛选在客户端完成。
-- [使用说明](https://ppdbxdawj.github.io/chunzhi/news/agent/) 可复制查询，CLI 与本机 stdio MCP 的 13 个只读工具。
+- [使用说明](https://ppdbxdawj.github.io/chunzhi/agent/) 可复制查询，CLI 与本机 stdio MCP 的 13 个只读工具。
 - [源码](https://github.com/ppdbxdawj/chunzhi/tree/main/news) 编辑、校验、归档与自动化测试。
 
 ## 速读
@@ -44,7 +44,7 @@
 
 1. 先按 links[].at 筛选，再按每个话题剩下的最新时间倒序。周一开始。at 是原帖发布或编辑时间。updated 是站内收录或修订时间。两者都不能证明事件发生日期。
 2. 想看今天的新糖时先找今天有原帖的 category=新糖。若只有二创，明确说这次没收到能确认有新互动的原帖，剪辑和个人赛况分开。旧片回看单列。索引只核过标题和文案，不能声称核实了画面。
-3. 一件事只说一次，写清看哪一段、为什么值得点开，每题至少给一个原链。可分享 https://ppdbxdawj.github.io/chunzhi/news/?id={id} 。新粉可以从 [天霸时间线](https://ppdbxdawj.github.io/chunzhi/news/?book=tianba) 或 [兔子和刺猬](https://ppdbxdawj.github.io/chunzhi/news/?book=bunny) 开始。
+3. 一件事只说一次，写清看哪一段、为什么值得点开，每题至少给一个原链。可分享 https://ppdbxdawj.github.io/chunzhi/?id={id} 。新粉可以从 [天霸时间线](https://ppdbxdawj.github.io/chunzhi/?book=tianba) 或 [兔子和刺猬](https://ppdbxdawj.github.io/chunzhi/?book=bunny) 开始。
 
 ## 订阅
 
@@ -52,6 +52,6 @@
 
 ## 查日程、补资料、蹲后续
 
-日程和资料各有 checked，单独说明核对时间，不能用小报更新时间代替。日程按北京时间的 date 和 end 查询，含首尾两天。资料只有月份、年份或日期不明时保留原始精度。who 为 bai、qing、both、league，单人查询也包含 both。不要把同场赛事等同于双人同框。除非明确要求查看赛果，stage 为 result 或带 score 的条目只报告对应日期和“赛果已隐藏”，不引用标题、出处文案、成绩或正文。单条链接为 https://ppdbxdawj.github.io/chunzhi/news/?event={id} 或 https://ppdbxdawj.github.io/chunzhi/news/?archive={id} 。
+日程和资料各有 checked，单独说明核对时间，不能用小报更新时间代替。日程按北京时间的 date 和 end 查询，含首尾两天。资料只有月份、年份或日期不明时保留原始精度。who 为 bai、qing、both、league，单人查询也包含 both。不要把同场赛事等同于双人同框。除非明确要求查看赛果，stage 为 result 或带 score 的条目只报告对应日期和“赛果已隐藏”，不引用标题、出处文案、成绩或正文。单条链接为 https://ppdbxdawj.github.io/chunzhi/calendar/?event={id} 或 https://ppdbxdawj.github.io/chunzhi/archive/?archive={id} 。
 
 助手可调用 chunzhi_calendar、chunzhi_archive、chunzhi_watch。关注串 watch 用英文逗号连接。e:编号:any 匹配同一事件所有版本，指定阶段时只取 stage 相等的记录。a:编号:any 蹲同一份资料。g:deal:any 匹配 kind 为商务且 who 为 both 的日程。g:gala:any 匹配 kind 为活动且标题或地点含“跨年”的日程。匹配同一事件多次只报一条。按订阅分开保存 seen，日程用 e:编号、资料用 a:编号 做键，值为送达的 rev。只有读者已收到的批次才能合并 batchVersions。hasMore 为真时用已合并的 seen 继续查询。不要在公开链接里拼入个人关注串。

@@ -24,8 +24,7 @@ html[data-theme='night']
     .bar .dark,
     .primary,
     #sheet .choice[aria-pressed='true'],
-    .quick button[aria-pressed='true'],
-    #up
+    .quick button[aria-pressed='true']
   ) {
   background: var(--select);
   border-color: var(--select);

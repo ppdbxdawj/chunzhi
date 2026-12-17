@@ -5,6 +5,7 @@ import { answer } from './agent.mjs'
 import { askWithin, selectStories, isPair } from './period.js'
 import { report, checkpoint, newLinks, checkDelta, shortDigest } from './reader.js'
 import { homeLead, storyUpdate, surprise, anniversary, teamStatus } from './home.js'
+import { modules, oldPages } from './routes.js'
 const current = JSON.parse(readFileSync(new URL('./feed.json', import.meta.url), 'utf8'))
 const now = Date.parse('2026-12-16T21:45+08:00')
 function sample(...ids) {
@@ -33,8 +34,8 @@ const call = (tool, args, when = now, feed = f) =>
   answer({ feed, via: 'file' }, 'chunzhi_' + tool, args, when)
 test('首页与关于页静态锁死站主心愿，动态导读不返回标题覆盖字段', () => {
   const wish = '但愿来年春至，同篇再写双星。'
-  const indexHtml = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
-  const aboutHtml = readFileSync(new URL('./about.html', import.meta.url), 'utf8')
+  const indexHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  const aboutHtml = readFileSync(new URL('../about/index.html', import.meta.url), 'utf8')
   const h1Match = indexHtml.match(/<h1 id="slogan">([\s\S]*?)<\/h1>/)
   assert.ok(h1Match, 'index.html 缺少 h1#slogan')
   assert.ok(indexHtml.indexOf('<h1 id="slogan">') < indexHtml.indexOf('<div id="notices"'), 'h1#slogan 必须独立于 #notices 动态区域外')
@@ -78,18 +79,9 @@ test('同队状态小板块默认显示暂时还没，仅有正式同队官宣�
   assert.match(reunited.note, /02\.01 官宣 · 春季赛大名单公布/)
 })
 test('全站公开页面具备完整 SEO 元信息、Canonical、OpenGraph、JSON-LD 与站点地图', () => {
-  const pages = [
-    ['./index.html', 'https://ppdbxdawj.github.io/chunzhi/news/'],
-    ['./milestones.html', 'https://ppdbxdawj.github.io/chunzhi/news/milestones.html'],
-    ['./watch.html', 'https://ppdbxdawj.github.io/chunzhi/news/watch.html'],
-    ['./hot.html', 'https://ppdbxdawj.github.io/chunzhi/news/hot.html'],
-    ['./sources.html', 'https://ppdbxdawj.github.io/chunzhi/news/sources.html'],
-    ['./postcard.html', 'https://ppdbxdawj.github.io/chunzhi/news/postcard.html'],
-    ['./about.html', 'https://ppdbxdawj.github.io/chunzhi/news/about.html'],
-    ['./agent/index.html', 'https://ppdbxdawj.github.io/chunzhi/news/agent/'],
-    ['./agent/push.html', 'https://ppdbxdawj.github.io/chunzhi/news/agent/push.html'],
-    ['../index.html', 'https://ppdbxdawj.github.io/chunzhi/'],
-  ]
+  const pages = [...Object.keys(modules), ...Object.values(oldPages)].map(path => [
+    `../${path}index.html`, `https://ppdbxdawj.github.io/chunzhi/${path}`,
+  ])
   const titles = new Set()
   for (const [rel, canonical] of pages) {
     const html = readFileSync(new URL(rel, import.meta.url), 'utf8')
@@ -111,7 +103,8 @@ test('全站公开页面具备完整 SEO 元信息、Canonical、OpenGraph、JSO
   const rootSitemap = readFileSync(new URL('../sitemap.xml', import.meta.url), 'utf8')
   const newsSitemap = readFileSync(new URL('./sitemap.xml', import.meta.url), 'utf8')
   for (const [, canonical] of pages) assert.ok(rootSitemap.includes(`<loc>${canonical}</loc>`), `根 sitemap 缺少 ${canonical}`)
-  assert.ok(newsSitemap.includes('<loc>https://ppdbxdawj.github.io/chunzhi/news/</loc>'))
+  assert.equal(newsSitemap, rootSitemap)
+  assert.ok(!newsSitemap.includes('<loc>https://ppdbxdawj.github.io/chunzhi/news/</loc>'))
   const rootLlms = readFileSync(new URL('../llms.txt', import.meta.url), 'utf8')
   assert.match(rootLlms, /但愿来年春至，同篇再写双星。/)
 })

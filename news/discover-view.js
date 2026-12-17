@@ -13,6 +13,7 @@ import {
 } from './discovery.js'
 import { openedKey } from './reader.js'
 import { fetchDataJson } from './data-client.js'
+import { currentModule } from './routes.js'
 
 export function discover({
   getFeed,
@@ -36,7 +37,8 @@ export function discover({
   const $ = (s) => document.querySelector(s),
     sheet = $('#sheet')
   const start = new URL(location.href).searchParams
-  let pending = start.has('moment') ? 'scene' : start.get('discover')
+  let pending = start.has('moment') ? 'scene' : start.get('discover') ||
+    (!start.has('report') && ['moments', 'hot', 'issues'].includes(currentModule()) ? currentModule() : '')
   let category = '',
     favorite = false,
     selected = '',
@@ -175,7 +177,7 @@ export function discover({
       'moments',
       '名场面',
       notice() +
-        `<a class="makeCard" href="postcard.html"><i></i><span>做一张纯稚片单<small>挑几段，换张封面，送给同担。</small></span>${icon('arrow')}</a>` +
+        `<a class="makeCard" href="../postcard/"><i></i><span>做一张纯稚片单<small>挑几段，换张封面，送给同担。</small></span>${icon('arrow')}</a>` +
         nav +
         (cols
           ? `<div class="sceneGrid">${cols}</div><button class="sceneAll" data-act="shelf" data-book="2">只找一段？翻名场面单篇选集 →</button>`
@@ -243,12 +245,12 @@ export function discover({
    <button data-scene-save ${select(placed(m.id))}>${icon('bookmark')}${placed(m.id) ? '已收藏' : '收藏这一组'}</button>
    <button data-scene-copy aria-label="分享整组，复制链接">${icon('share')}分享整组</button>
    <button data-scene-text>${icon('copy')}复制故事线</button>
-   <a class="printCard" href="postcard.html?pick=${m.id}">做成小卡${icon('up')}</a>
+   <a class="printCard" href="../postcard/?pick=${m.id}">做成小卡${icon('up')}</a>
  </div>
  ${extra.length ? '<div class="savedUpdate">收藏后，有 ' + extra.length + ' 段新增或更新 <button data-next-fresh>看变化 ↓</button>' + (complete(m) ? '<button data-note-scene>我知道了</button>' : '') + '</div>' : placed(m.id) ? '<p class="sceneFoot">下次有新片段或原帖补充，首页会提醒你。</p>' : ''}
- ${m.id === 'weibo-hot' ? '<a class="readerPath" href="hot.html">查最近的榜单，或翻到指定日期 →</a>' : ''}
- ${m.id === 'watch-along' ? '<a class="readerPath" href="watch.html">还有 Gray 老师、火树和春知网 →</a>' : ''}
- ${['snow-talk', 'tears-to-snow', 'sixteen-to-spring', 'after-the-transfer'].includes(m.id) ? '<a class="readerPath" href="milestones.html">看大事记 · 捧杯、转会、袁记云饺和雪山 →</a>' : ''}
+ ${m.id === 'weibo-hot' ? '<a class="readerPath" href="../weibo/">查最近的榜单，或翻到指定日期 →</a>' : ''}
+ ${m.id === 'watch-along' ? '<a class="readerPath" href="../watch/">还有 Gray 老师、火树和春知网 →</a>' : ''}
+ ${['snow-talk', 'tears-to-snow', 'sixteen-to-spring', 'after-the-transfer'].includes(m.id) ? '<a class="readerPath" href="../milestones/">看大事记 · 捧杯、转会、袁记云饺和雪山 →</a>' : ''}
  <div class="sceneFilters" role="group" aria-label="连看顺序"><button data-flow="story" ${select(ordering === 'story')}>推荐顺序</button><button data-flow="earliest" ${select(ordering === 'earliest')}>最早在前</button><button data-flow="latest" ${select(ordering === 'latest')}>最近在前</button></div>
  <p class="sceneFoot">看完回来勾选，打开原帖不计进度。旧片重剪显示发帖日期。</p>
  <div class="sceneProgress">

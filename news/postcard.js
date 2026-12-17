@@ -84,13 +84,13 @@ function openCard(s, replace = true) {
     key = null
     current = null
     screen('loading')
-    $('#loading').innerHTML = '这份片单已经找不到了。<a href="postcard.html">去挑一份 →</a>'
+    $('#loading').innerHTML = '这份片单已经找不到了。<a href="./">去挑一份 →</a>'
     return
   }
   key = s
   current = info
   const theme = covers[info.cover]
-  if (replace) history.replaceState(null, '', 'postcard.html?s=' + key)
+  if (replace) history.replaceState(null, '', './?s=' + key)
   document.title = cardTitle(info.entries) + ' · 春至纯稚片单'
   $('#hero').className = 'image art pos' + info.cover
   $('#hero').setAttribute('aria-label', theme.name + ' · 一只戴眼镜的兔子和一只刺猬')
@@ -154,8 +154,8 @@ function openCard(s, replace = true) {
             )
           })
           .join('') +
-        '<a class="plain groupLink" href="' +
-        esc(m.href) +
+        '<a class="plain groupLink" href="../moments/?moment=' +
+        encodeURIComponent(m.id) +
         '">在春至打开这组完整资料 →</a></details></section>',
     )
     .join('')
@@ -185,7 +185,7 @@ function refresh() {
       )
         return ''
       return (
-        '<a href="postcard.html?s=' +
+        '<a href="./?s=' +
         cardKey(i, items) +
         '"><span class="art pos' +
         i +
@@ -268,7 +268,7 @@ function shelf() {
       .map((s) => {
         const pack = readCard(s, db)
         return (
-          '<div><a href="postcard.html?s=' +
+          '<div><a href="./?s=' +
           s +
           '"><span class="art pos' +
           pack.cover +
@@ -283,7 +283,7 @@ function shelf() {
           '">移除</button></div>'
         )
       })
-      .join('') || '<p>还没有收藏片单。<a href="postcard.html">先看一张推荐片单 →</a></p>'
+      .join('') || '<p>还没有收藏片单。<a href="./">先看一张推荐片单 →</a></p>'
 }
 $('#shelf').onclick = (e) => {
   const s = e.target.dataset.remove
@@ -304,7 +304,7 @@ $('#showSaved').onclick = () => {
 $('#closeSaved').onclick = () => {
   screen(previousScreen)
   refresh()
-  if (new URLSearchParams(location.search).has('album')) history.replaceState(null, '', 'postcard.html')
+  if (new URLSearchParams(location.search).has('album')) history.replaceState(null, '', './')
   scrollTo(0, previousY)
 }
 function editor(blank = false) {
@@ -435,7 +435,7 @@ $('#share').onclick = async () => {
   $('#preview').showModal()
   $('#art').textContent = '正在排印片单小卡…'
   try {
-    const { drawCard } = await import('./card-art.js?v=3')
+    const { drawCard } = await import('./card-art.js?v=4')
     const blob = await drawCard(current.cover, current.entries)
     if (g !== drawing || !$('#preview').open) return
     url = URL.createObjectURL(blob)
@@ -503,6 +503,6 @@ try {
 } catch {
   screen('loading')
   $('#loading').innerHTML =
-    '片单没能加载。<button id="retry">重新打开</button> · <a href="./?discover=moments">先看名场面</a>'
+    '片单没能加载。<button id="retry">重新打开</button> · <a href="../moments/">先看名场面</a>'
   $('#retry').onclick = () => location.reload()
 }

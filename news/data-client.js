@@ -1,5 +1,5 @@
 // Unified data-plane client.
-// On Cloudflare Pages/Worker (same-origin) or local preview, resolves directly to ./<file>.
+// Published data stays alongside this module, even when the reader changes directories.
 // Optionally supports <meta name="chunzhi-data-base" content="https://.../news/"> with automatic local fallback.
 
 export function configuredDataBase(doc = typeof document !== 'undefined' ? document : null) {
@@ -18,9 +18,10 @@ export function configuredDataBase(doc = typeof document !== 'undefined' ? docum
 export function dataCandidates(relPath, doc) {
   const cleanName = String(relPath).replace(/^(?:\.\/|\.\.\/)+/, '')
   const base = configuredDataBase(doc)
-  if (!base) return [relPath]
+  const local = new URL(cleanName, import.meta.url).href
+  if (!base) return [local]
   const edgeUrl = base + cleanName
-  return edgeUrl === relPath ? [relPath] : [edgeUrl, relPath]
+  return edgeUrl === local ? [local] : [edgeUrl, local]
 }
 
 export async function fetchDataResponse(relPath, options = {}, request = fetch) {

@@ -21,7 +21,7 @@ description: 从春至查白小纯与青稚的双人节目、纯稚名场面、�
 
 ## 给同担选片
 
-想把几段发给同担，先查 chunzhi_moments 获取编号，再单独传 card（用半角逗号隔开一至四个不同的编号，顺序即播放清单顺序）和可选的 cover（lake 雪山、court 球场、book 绘本、team 赛场）。例子为 card=little-white,one-point-five 和 cover=book。直接返回 postcard.url，不猜编号，不代发。也可以打开 https://ppdbxdawj.github.io/chunzhi/news/postcard.html?edit 手动选。分享链接不带本机收藏或观看记录。
+想把几段发给同担，先查 chunzhi_moments 获取编号，再单独传 card（用半角逗号隔开一至四个不同的编号，顺序即播放清单顺序）和可选的 cover（lake 雪山、court 球场、book 绘本、team 赛场）。例子为 card=little-white,one-point-five 和 cover=book。直接返回 postcard.url，不猜编号，不代发。也可以打开 https://ppdbxdawj.github.io/chunzhi/postcard/?edit 手动选。分享链接不带本机收藏或观看记录。
 
 日、周、月报的 highlights 若有 earlier，可用 earlier.url 翻到前一篇相关帖所在的日报，注明是前情，不计入本期新增。
 

@@ -1,5 +1,6 @@
 // Precompile the two entrypoints for Pages. Content remains independent JSON.
 import { build } from 'esbuild'
+import { buildPages } from './build-pages.mjs'
 const shared = {
   bundle: true,
   minify: true,
@@ -9,7 +10,7 @@ const shared = {
   logLevel: 'info',
   sourcemap: false,
 }
-await build({ ...shared, entryPoints: ['app.js'], outfile: 'front.js', format: 'esm', external: ['./poster.js'] })
+await build({ ...shared, entryPoints: ['app.js'], outfile: 'front.js', format: 'esm', external: ['./poster.js', './music.js'] })
 await build({ ...shared, entryPoints: ['source-page.js'], outfile: 'source-view.js', format: 'esm' })
 await build({ ...shared, entryPoints: ['extras-live.js'], outfile: 'extras-view.js', format: 'esm' })
 await build({
@@ -24,3 +25,4 @@ await build({
   external: ['./postcards.webp', './window-sky.webp'],
   outfile: 'front.css',
 })
+await buildPages()

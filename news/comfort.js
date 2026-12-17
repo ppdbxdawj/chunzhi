@@ -1,5 +1,8 @@
 // Apply saved reading preferences before the first paint.
 ;(() => {
+  // Freeze the shell's relative asset base before pushState changes directory.
+  const base = document.querySelector('base[href]')
+  if (base) base.href = document.baseURI
   const el = document.documentElement
   function restore() {
     try {

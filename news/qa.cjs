@@ -682,9 +682,9 @@ async function main() {
           res.end(JSON.stringify(feed))
           return
         }
-        if (!path.startsWith('/news/')) throw Error('unexpected')
-        const file = resolve(root, path.slice(6) + (path.endsWith('/') ? 'index.html' : ''))
-        if (!file.startsWith(root + sep) || !statSync(file).isFile()) throw Error('unexpected')
+        const site = resolve(root, '..')
+        const file = resolve(site, path.slice(1) + (path.endsWith('/') ? 'index.html' : ''))
+        if (!file.startsWith(site + sep) || !statSync(file).isFile()) throw Error('unexpected')
         const asset = readFileSync(file)
         res.writeHead(200, {
           'Content-Type':
@@ -697,7 +697,7 @@ async function main() {
       }
     })
     await new Promise((done) => server.listen(0, '127.0.0.1', done))
-    const base = 'http://127.0.0.1:' + server.address().port + '/news/'
+    const base = 'http://127.0.0.1:' + server.address().port + '/'
     await prepareBrowser()
     async function pageCase(name, run, opt = {}) {
       await test(name, async () => {
@@ -746,22 +746,45 @@ async function main() {
     }
     await pageCase('首页无脚本也能读到站主的心愿', expectWish, { javaScriptEnabled: false, noReady: true })
     await pageCase('B00 云窗保留心愿、海边原画、首条原帖与固定底栏', async (p) => {
-      for (const width of [320, 390, 1360]) {
+      for (const width of [320, 360, 375, 390, 800, 801, 1360]) {
         await p.setViewportSize({ width, height: 844 })
         await p.locator('.hero .cloudPair').waitFor({ state: 'visible' })
         await expectWish(p)
         assert.match(await p.locator('#teamStatus').innerText(), /双子星今天同队了吗？[\s\S]*暂时还没/)
         assert.equal(await p.locator('.todayQuick > :visible').count(), 3)
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        const tabsFit = await p.locator('.left .tabs').evaluate((tabs) => {
+          const bounds = tabs.getBoundingClientRect()
+          return [...tabs.querySelectorAll('button')].every((button) => {
+            const box = button.getBoundingClientRect()
+            return !box.width || (box.left >= bounds.left - 1 && box.right <= bounds.right + 1)
+          })
+        })
+        assert.ok(tabsFit, `${width}px 的筛选和切换按钮应完整落在列表内`)
         if (width === 390) {
           const link = await p.locator('#list article a[data-open]').first().boundingBox()
           const nav = await p.locator('#primaryNav').boundingBox()
-          assert.ok(link.y + link.height < nav.y)
+          assert.ok(link.y + link.height < nav.y, `首条原帖底边 ${link.y + link.height}，底栏顶边 ${nav.y}`)
         }
       }
       await p.locator('.hero [data-act="panorama"]').click()
       assert.match(await p.locator('.panorama img').getAttribute('src'), /summer\.webp/)
       await p.keyboard.press('Escape')
+    })
+    await pageCase('B00e 窄屏返回键与四个栏目不相互遮挡，平板弹窗保留完整下沿', async (p) => {
+      await p.setViewportSize({ width: 320, height: 730 })
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+      await p.locator('#up').waitFor({ state: 'visible' })
+      const up = await p.locator('#up').boundingBox()
+      const last = await p.locator('#primaryNav a').last().boundingBox()
+      assert.ok(up.x >= last.x + last.width && up.width >= 44 && up.height >= 44)
+      await p.locator('#up').click()
+      await p.setViewportSize({ width: 768, height: 960 })
+      await act(p, 'filter')
+      assert.ok(await p.locator('#sheet').evaluate((sheet) =>
+        sheet.getBoundingClientRect().bottom < innerHeight &&
+        parseFloat(getComputedStyle(sheet).borderBottomLeftRadius) > 0,
+      ))
     })
     const rawEventsForQa = JSON.parse(readFileSync(resolve(root, 'events.json'), 'utf8'))
     await pageCase(
@@ -835,6 +858,7 @@ async function main() {
       await answer.waitFor()
       assert.equal(await p.locator('.search input').inputValue(), '蒜苗原片')
       await close(p)
+      await p.waitForURL(base)
       await p.reload()
       const resume = p.locator('#catchTab[data-scene-resume=kitchen]')
       await resume.waitFor()
@@ -856,6 +880,12 @@ async function main() {
       await act(p, 'apply')
       await p.reload()
       await p.locator('#list.brief').waitFor()
+      await p.setViewportSize({ width: 320, height: 730 })
+      assert.ok(await p.locator('#list.brief article .meta').first().evaluate((row) => {
+        const date = row.querySelector('.dateBtn').getBoundingClientRect()
+        const save = row.querySelector('[data-act="save"]').getBoundingClientRect()
+        return date.right <= save.left && save.right <= row.getBoundingClientRect().right + 1
+      }), '标题模式的原帖时间与收藏按钮不应重叠或溢出')
       await act(p, 'filter')
       await act(p, 'clear')
       assert.equal(await p.locator('#list.brief').count(), 0)

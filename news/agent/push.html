@@ -1,80 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#d8f5f5">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; img-src 'self'">
-  <title>纯稚小报群推送 · 微信、抖音、飞书与企业微信订阅｜春至</title>
-  <meta name="description" content="在微信、抖音群聊小助手、飞书或企业微信接收春至纯稚日报与周报，支持一键复制群消息与群主自托管 Webhook 配置。">
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-  <link rel="canonical" href="https://ppdbxdawj.github.io/chunzhi/news/agent/push.html">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="zh_CN">
-  <meta property="og:site_name" content="春至">
-  <meta property="og:url" content="https://ppdbxdawj.github.io/chunzhi/news/agent/push.html">
-  <meta property="og:title" content="纯稚小报群推送 · 微信、抖音、飞书与企业微信｜春至">
-  <meta property="og:description" content="预览并复制纯稚日报与周报到微信、抖音、飞书或企业微信群。">
-  <meta property="og:image" content="https://ppdbxdawj.github.io/chunzhi/news/og-cover.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://ppdbxdawj.github.io/chunzhi/news/og-cover.jpg">
-  <link rel="icon" href="../mark.svg">
-  <link rel="stylesheet" href="push.css?v=5.1">
-  <script src="../comfort.js"></script>
-  <script type="module" src="push.js?v=1.1"></script>
-</head>
-<body>
-  <header>
-    <a class="brand" href="../">
-      <img src="../mark.svg" alt="" width="29" height="29">
-      <svg class="brandName" role="img"><title>春至</title><use href="../icons.svg?v=5.1#chunzhi" /></svg>
-    </a>
-    <a href="./">其他订阅方式<svg class="linkIcon" aria-hidden="true"><use href="../icons.svg?v=5.1#go" /></svg></a>
-  </header>
-  <main>
-    <div class="mast"><div><small>纯稚小报</small><h1>在哪儿收？<svg width="49" height="41" viewBox="0 0 42 38" aria-hidden="true"><use href="../stickers.svg#bun"></use></svg></h1></div><a href="#setup" id="owner">我是群主 ↓</a></div>
-    <nav aria-label="收小报的平台">
-      <button data-channel="wechat" aria-pressed="true">微信</button>
-      <button data-channel="douyin" aria-pressed="false">抖音</button>
-      <button data-channel="feishu" aria-pressed="false">飞书</button>
-      <button data-channel="wecom" aria-pressed="false">企业微信</button>
-    </nav>
-    <section class="join" aria-live="polite">
-      <h2 id="joinTitle">查询订阅入口…</h2><p id="joinHint"></p>
-      <img hidden id="qr" width="178" height="178" alt="春至订阅邀请二维码">
-      <a hidden id="join" class="link" rel="noreferrer noopener" target="_blank">打开入群邀请 ↗</a>
-      <a id="fallback" class="link" href="./#rss-list">先用 RSS 收小报 →</a>
-    </section>
-    <div class="title"><h2>先看一份</h2>
-      <div class="switch" role="group" aria-label="小报周期"><button data-period="daily" aria-pressed="true">日报</button><button data-period="weekly" aria-pressed="false">周报</button></div>
-    </div>
-    <article id="letter" aria-live="polite"><div class="byline"><span id="stamp">春至小报</span><span id="number"></span></div>
-      <div id="preview">正在取最近一期…</div>
-    </article>
-    <div class="actions"><button id="copy" class="primary" disabled>复制群消息</button><a href="../?discover=issues" id="full">打开整期 →</a></div>
-    <p id="receipt" role="status">复制后由你自己转发。</p>
-    <noscript>打开脚本后可切换平台和复制群消息。也可以直接看<a href="../?discover=issues">往期小报</a>。</noscript>
-    <details id="setup">
-      <summary>我是群主，想定时发到群里</summary>
-      <p>仅需站主配置一次，群友不用安装。这里生成设置说明，不收任何口令。其他群主可以<a href="https://github.com/ppdbxdawj/chunzhi/blob/main/news/NOTIFY.md">用自己的仓库或电脑运行</a>。</p>
-      <h3>1　准备<span id="where"></span></h3>
-      <p id="how"></p><a class="link" id="docs" target="_blank" rel="noopener noreferrer"></a>
-      <h3>2　把下面几项填进仓库密钥</h3>
-      <p>一项建一个 Secret。点名称复制，值只填在 GitHub。</p>
-      <div id="keys"></div><a class="link" href="https://github.com/ppdbxdawj/chunzhi/settings/secrets/actions" target="_blank" rel="noreferrer noopener">打开 Actions 密钥设置 ↗</a>
-      <h3>3　先试收一条</h3>
-      <p>在「春至小报」里点 Run workflow，选 <b id="target"></b>，确认框填“试收一条”。会给这个目标发一条测试消息。选 preview 只预览。推送加要在后台看最终结果。</p>
-      <a class="link" href="https://github.com/ppdbxdawj/chunzhi/actions/workflows/chunzhi-push.yml" target="_blank" rel="noreferrer noopener">去试收 ↗</a>
-      <h3>4　收到后再定频率</h3>
-      <p>北京时间每天早上约 9 点 17 分发昨天的日报，周报在周一同一时间发上周的。没有内容就跳过。可同时选几个平台。</p>
-      <div id="schedule"></div>
-      <div id="config" hidden><p>在 Variables 里新建或修改 <code>CHUNZHI_ROUTES</code>，将下方整行设为值。已有平台也要勾上。</p><code id="value"></code><button id="copyRoutes" class="link">复制设置值</button></div>
-      <p id="off">还没选平台。要全部停止，删除 GitHub 上的 CHUNZHI_ROUTES 变量。</p>
-      <p id="ownerStatus" role="status"></p>
-      <a class="link" href="https://github.com/ppdbxdawj/chunzhi/settings/variables/actions" rel="noreferrer noopener" target="_blank">打开 Variables ↗</a>
-      <p>这里的选项只供生成设置值，无法查看已绑定的群。要邀请粉丝，另由站主发布公开入群邀请或订阅码。机器人地址永远不要当邀请链接发出去。</p>
-    </details>
-  </main>
-  <footer><a href="../?discover=issues">翻往期</a><a href="../about.html">关于春至</a><a href="../">回首页 ↑</a></footer>
-</body></html>
+<!-- 由 news/build.mjs 生成；主站模板见根目录 index.html。 -->
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';base-uri 'none'">
+<title>春至 · 正在打开新版页面</title>
+<link rel="canonical" href="https://ppdbxdawj.github.io/chunzhi/agent/push/">
+<script type="module" src="../../news/redirect.js"></script>
+</head><body><a href="../../agent/push/">打开春至新版页面</a></body></html>

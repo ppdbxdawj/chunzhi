@@ -1,0 +1,258 @@
+<!doctype html>
+<!-- 由 news/build.mjs 生成；主站模板见根目录 index.html。 -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#def5f7" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self';img-src 'self' blob:;object-src 'none';base-uri 'self';form-action 'none';frame-src 'none'"
+    />
+    <base href="../news/" />
+    <link rel="alternate" type="application/rss+xml" title="春至 · 日报" href="daily.xml" />
+    <link rel="alternate" type="application/rss+xml" title="春至 · 周报" href="weekly.xml" />
+    <link rel="alternate" type="application/rss+xml" title="春至 · 月报" href="monthly.xml" />
+    <title>春至 · 春至小报与今晚汇总</title>
+    <meta
+      name="description"
+      content="但愿来年春至，同篇再写双星。春至收录 PEL 选手白小纯与青稚（纯稚 / 双子星）的比赛赛历、《后会友期》名场面原片出处、同担剪辑、微博热搜与双子星同队状态。"
+    />
+    <meta
+      name="keywords"
+      content="春至,纯稚,白小纯,青稚,双子星,PEL双子星,庆波,纯仔,兔稚,后会友期,天霸双子星,TEC白小纯,湖南TEC,Tianba青稚,双子星今天同队了吗"
+    />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <link rel="canonical" href="https://ppdbxdawj.github.io/chunzhi/reports/" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="../sitemap.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="春至" />
+    <meta property="og:url" content="https://ppdbxdawj.github.io/chunzhi/reports/" />
+    <meta property="og:title" content="春至 · 春至小报与今晚汇总" />
+    <meta
+      property="og:description"
+      content="但愿来年春至，同篇再写双星。收录白小纯与青稚的比赛赛历、《后会友期》正片分秒、同担剪辑、微博热搜与双子星同队状态。"
+    />
+    <meta property="og:image" content="https://ppdbxdawj.github.io/chunzhi/news/og-cover.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="春至 · 白小纯 × 青稚：但愿来年春至，同篇再写双星。" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="春至 · 春至小报与今晚汇总" />
+    <meta
+      name="twitter:description"
+      content="但愿来年春至，同篇再写双星。收录白小纯与青稚的比赛赛历、《后会友期》名场面原片、微博热搜与双子星同队状态。"
+    />
+    <meta name="twitter:image" content="https://ppdbxdawj.github.io/chunzhi/news/og-cover.jpg" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"春至 · 春至小报与今晚汇总","url":"https://ppdbxdawj.github.io/chunzhi/reports/","inLanguage":"zh-CN","isPartOf":{"@id":"https://ppdbxdawj.github.io/chunzhi/#website"}}</script>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="front.css?v=6.1" />
+    <link rel="stylesheet" href="listening.css?v=6.1" />
+    <link rel="modulepreload" href="front.js?v=6.1" />
+    <link rel="preload" href="documents/designs/cloud-pair.webp" as="image" />
+    <link rel="alternate" type="text/calendar" href="calendar.ics" title="春至 · 公开日历" />
+    <script src="comfort.js?v=6.0"></script>
+    <link rel="alternate" type="application/rss+xml" href="rss.xml" title="春至 · 纯稚新糖速递" />
+    <link rel="alternate" type="application/json" href="feed.json" title="春至公开订阅" />
+    <script type="module" src="redirect.js"></script>
+    <script type="module" src="front.js?v=6.1"></script>
+  </head>
+  <body data-page="home">
+    <header>
+      <div class="container bar">
+        <a class="brand" href="../">
+          <img src="mark.svg" alt="" width="32" height="32" />
+          <svg class="brandName" role="img"><title>春至</title><use href="icons.svg?v=5.1#chunzhi" /></svg>
+          <span class="brandSub">白小纯 × 青稚</span>
+        </a>
+        <nav id="primaryNav" aria-label="站内栏目">
+          <a href="../" data-page="home" aria-current="page"><i data-i="today"></i>今日</a>
+          <a href="../calendar/" data-page="cal"><i data-i="calendar"></i>日历</a>
+          <a href="../archive/" data-page="archive"><i data-i="tape"></i>补片</a>
+          <a href="../following/" data-page="mine"
+            ><i data-i="watch"></i>我蹲的<span id="watchCount" hidden></span
+          ></a>
+        </nav>
+        <button class="searchBar" data-act="ask" aria-label="搜索全站话题、名场面、补片和听歌记">
+          <i data-i="search"></i>
+          <span class="searchPlaceholder">搜半句梗、歌名或贴原链</span>
+          <span class="searchPill">找原片</span>
+        </button>
+        <div class="right">
+          <button class="topLink eveningTop" data-act="evening">今晚汇总</button>
+          <button class="topLink" data-act="daily">小报</button>
+          <button class="mine" data-act="directory" aria-label="全站目录与阅读设置"><i data-i="directory"></i>目录</button>
+          <button class="porthole" data-act="theme" aria-label="夜间模式" aria-pressed="false">
+            <span><i data-i="moon"></i><i data-i="sun"></i></span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="container">
+      <div id="homePage">
+        <section class="hero cloudWindow" aria-labelledby="slogan">
+          <img class="cloudPair" src="documents/designs/cloud-pair.webp" width="1280" height="720"
+            fetchpriority="high" alt="青白云海上，白衣 1 号刺猬纯仔和戴圆黑框眼镜的青衣 8 号白兔兔稚坐在一起，爪间牵着一道红线。" />
+          <!-- 站主的心愿，独立于下方实时导读。修改前请看 AGENTS.md。 -->
+          <h1 id="slogan"><span>但愿来年春至，</span><span>同篇再写双星。<svg aria-hidden="true" viewBox="0 0 44 28"><path
+            d="M10 17Q24 22 34 9" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".65" /><path
+            d="M10 7Q11 16 19 17Q11 18 10 27Q9 18 1 17Q9 16 10 7ZM34 1Q35 8 41 9Q35 10 34 17Q33 10 27 9Q33 8 34 1Z"
+            fill="currentColor" stroke="none" /></svg></span></h1>
+          <div id="notices" aria-live="polite">
+            <div id="todayLead">
+              <div id="stamp">正在核对公开内容…</div>
+              <p id="leadNote"></p>
+              <div id="leadActions"></div>
+            </div>
+            <div class="statusLine"><button data-act="coverage" id="mobStatus" hidden>核对记录</button></div>
+          </div>
+          <button class="photoFrame" data-act="panorama" aria-label="打开海边原画，放大看红线牵着的挂件">
+            <img
+              src="summer.webp?v=face-to-face"
+              fetchpriority="low"
+              class="art"
+              alt="海边，白衣 1 号和稍矮些、戴黑框眼镜的青衣 8 号相视而笑。两人举着小刺猬和小兔子，红线在它们脚下弯成一道弧。"
+            />
+            <span><span>海边</span>原画<i data-i="up"></i></span>
+          </button>
+        </section>
+        <nav class="todayQuick" aria-label="快速阅读">
+          <button data-discover="hot">
+            <img width="88" height="80" src="glass-clock.webp" alt="" />
+            <span>48h 速读<small>最近两天的双人话题</small></span>
+            <i data-i="arrow"></i>
+          </button>
+          <button data-discover="moments">
+            <img width="88" height="80" src="glass-slate.webp" alt="" />
+            <span>名场面<small id="momentCount">原片和前后脉络</small></span>
+            <i data-i="arrow"></i>
+          </button>
+          <a href="../postcard/">
+            <img width="88" height="80" src="glass-postcards.webp" alt="" />
+            <span>同担片单<small>挑几段，发给朋友</small></span>
+            <i data-i="arrow"></i>
+          </a>
+        </nav>
+
+        <section class="listening" aria-label="纯稚听歌记">
+          <div class="recordDisc" aria-hidden="true"></div>
+          <div class="recordCopy">
+            <div class="recordMeta">
+              <h2><a href="../music/" data-route>纯稚听歌记</a></h2>
+              <time hidden></time>
+            </div>
+            <strong class="recordNote"></strong>
+            <p></p>
+          </div>
+          <div class="recordLinks">
+            <a href="../music/" data-route>歌单轨迹</a>
+            <a href="../music/" data-route data-journal>读解读</a>
+          </div>
+        </section>
+
+        <div id="nextEvent" hidden></div>
+        <div id="sceneUpdates" hidden></div>
+        <div id="resumeRow" hidden></div>
+        <div id="newerCheck" aria-live="polite"></div>
+        <div id="status" role="status"></div>
+
+        <div class="columns">
+          <section id="teamStatus" class="panel teamStatus" aria-label="双子星同队状态">
+            <button type="button" class="teamStatusBtn" data-act="teamStatus">
+              <span class="teamTop">
+                <span class="teamQuestion"><i class="teamDot" aria-hidden="true"></i>双子星今天同队了吗？</span>
+                <strong class="teamBadge">暂时还没</strong>
+                <span class="teamChevron" aria-hidden="true"><i data-i="arrow"></i></span>
+              </span>
+              <span class="teamMeta">现分列两张名单（TEC · 天霸），只认俱乐部与联赛官宣。</span>
+            </button>
+          </section>
+          <div class="left">
+            <div class="tabs">
+              <div class="tabbar" aria-label="内容分组">
+                <button data-tab="双人" aria-pressed="true">双人精选</button
+                ><button data-tab="全部" aria-pressed="false">全部动态</button
+                ><button data-tab="收藏" aria-pressed="false">收藏</button>
+              </div>
+              <div class="actions">
+                <button
+                  data-act="compact"
+                  class="compact"
+                  aria-label="只看标题"
+                  aria-pressed="false"
+                  title="只看标题"
+                >
+                  <i data-i="list"></i><span>只看标题</span></button
+                ><label class="switch"><input type="checkbox" id="unread" /><span></span>未读</label
+                ><button class="eveningPill" data-act="evening">今晚汇总</button
+                ><button class="filter" data-act="filter"><i data-i="filter"></i>筛选</button>
+              </div>
+            </div>
+            <div id="filters"></div>
+            <div id="collectionLinks" hidden></div>
+            <section id="list" aria-label="话题列表" aria-live="polite">
+              <p class="empty">正在打开春至…</p>
+            </section>
+            <noscript>
+              <div class="seoFallback">
+                <p>
+                  <strong>春至（纯稚新糖速递）</strong>整理 PEL 和平精英职业选手<strong>白小纯</strong>（湖南 TEC / 原苏州天霸 1 号，纯仔）与<strong>青稚</strong>（苏州天霸 8 号，兔稚）的公开比赛日程、《后会友期》名场面原片期数与分秒、同担二创剪辑、微博热搜记录与「双子星今天同队了吗？」实时状态。
+                </p>
+                <p>
+                  免脚本直读入口：<a href="../milestones/">纯稚大事记</a> ·
+                  <a href="../watch/">领嗑员陪看</a> · <a href="../weibo/">微博热搜</a> ·
+                  <a href="../postcard/">同担片单</a> · <a href="../sources/">追更名单</a> ·
+                  <a href="../about/">关于春至</a> · <a href="feed.json">公开话题 JSON</a> ·
+                  <a href="events.json">公开赛历 JSON</a> · <a href="rss.xml">RSS 订阅</a>
+                </p>
+              </div>
+            </noscript>
+          </div>
+          <aside>
+            <section class="panel" id="revisit" aria-label="我的阅读与私藏"></section>
+            <section class="panel" id="daily"></section>
+            <section class="panel shelfPanel" aria-label="按主题补课">
+              <div class="top"><h2>按主题补课</h2><a class="tiny" href="../milestones/">大事记<i data-i="up"></i></a></div>
+              <section class="shelves" id="shelves"></section>
+            </section>
+            <section class="panel">
+              <div id="coverage"></div>
+              <button class="prompt" data-act="coverage">查看每小时的检查记录 <i data-i="go"></i></button>
+            </section>
+          </aside>
+        </div>
+      </div>
+      <section id="studio" hidden></section>
+      <section id="musicPage" aria-label="纯稚听歌记" hidden></section>
+      <footer>
+        <div class="returnLinks">
+          <a href="../milestones/">纯稚大事记</a><a href="../weibo/">微博热搜</a
+          ><a href="../watch/">领嗑员陪看</a><a href="../postcard/">同担片单</a
+          ><a href="../sources/">追更名单</a><a href="calendar.ics">公开日历</a
+          ><a href="../music/" data-route>纯稚听歌记</a><a href="../pets/">互动桌宠</a><a href="../skins/">选手壁纸</a>
+        </div>
+        <div class="footerTools">
+          <button class="prompt" data-act="mine">我的私藏与备份</button>
+          <button class="prompt" data-act="agent">订阅与提醒</button>
+        </div>
+        <p><b>春至</b>　纯稚同担自制整理，与选手、俱乐部及节目组无关。<br />站内只收公开出处。喜欢哪一条，记得点进原帖给原作者点个赞。</p>
+        <div class="footerTools">
+          <a href="../agent/">订阅与助手说明</a><a href="feed.json">JSON</a><a href="rss.xml">RSS</a>
+          <a href="llms.txt">助手指南</a><a href="https://github.com/ppdbxdawj/chunzhi/tree/main/news">源码</a>
+          <a href="../about/">关于春至</a><a href="../about/#feedback">勘误与撤下</a>
+        </div>
+      </footer>
+    </main>
+    <button id="up" data-act="up" hidden aria-label="回到列表开头"><i data-i="arrow"></i></button>
+    <dialog id="sheet" aria-labelledby="topic">
+      <div class="top">
+        <h2 id="topic"></h2>
+        <button class="icon" data-act="close" aria-label="关闭"><i data-i="close"></i></button>
+      </div>
+      <div id="inside"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

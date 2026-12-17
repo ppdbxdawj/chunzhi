@@ -4,6 +4,8 @@ import { home, day } from './core.js'
 import { cleanSearchTerm } from './discovery.js'
 import { kinds, validateChannel, makeCalendar, watched, parseWatch } from './channels.js'
 import { fetchDataJson } from './data-client.js'
+import { currentModule, modules, pathFor, siteBase } from './routes.js'
+import { mountListening } from './listening.js'
 
 const stages = {
   any: '全部进展',
@@ -41,7 +43,7 @@ const pageOf = (t) => (isEvent(t) ? 'cal' : 'archive')
 const url = (t) => '?' + (isEvent(t) ? 'event' : 'archive') + '=' + t.id
 const openLink = (href, label) =>
   `<a href="${esc(href)}" target="_blank" rel="noreferrer noopener">${esc(label)}${icon('up')}</a>`
-const route = (t, label) => `<a class="jump" href="${url(t)}" data-route>${esc(label || t.title)}</a>`
+const route = (t, label) => `<a class="jump" href="${pathFor(pageOf(t)) + url(t)}" data-route>${esc(label || t.title)}</a>`
 const opt = (attr, value, label, chosen) =>
   `<button data-${attr}="${esc(value)}" aria-pressed="${value === chosen}">${esc(label)}</button>`
 const textOf = (t) =>
@@ -111,7 +113,7 @@ function read() {
 }
 export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChannels, scenesFor }) {
   const area = $('#studio')
-  const homeTitle = document.title
+  const homeTitle = '春至 · ' + modules[''][1]
   const state = { events: null, archive: null }
   const trouble = {}
   let follows = read(),
@@ -188,7 +190,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
         : ''
     }
   ${t.export ? `<button data-ics="${t.id}">存日历</button>` : ''}
-  <button data-share-entry="${id}">复制链接</button><button data-seek="${id}">求出处 / 补档</button><a class="sceneReport" href="about.html?kind=${id.startsWith('e:') ? 'event' : 'archive'}&topic=${t.id}">纠错或撤下</a></div>`
+  <button data-share-entry="${id}">复制链接</button><button data-seek="${id}">求出处 / 补档</button><a class="sceneReport" href="../about/?kind=${id.startsWith('e:') ? 'event' : 'archive'}&topic=${t.id}">纠错或撤下</a></div>`
   }
   function score(t) {
     if (!t.score?.length) return ''
@@ -373,7 +375,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
           .map((s) =>
             s.kind === 'story'
               ? `<button class="jump" data-act="detail" data-row="${esc(s.id)}">${esc(s.type)} · ${esc(s.title)} ›</button>`
-              : `<a class="jump" href="?${s.kind}=${esc(s.id)}" data-route>${esc(s.type)} · ${esc(s.title)} →</a>`,
+              : `<a class="jump" href="${pathFor(s.kind === 'event' ? 'cal' : 'archive')}?${s.kind}=${esc(s.id)}" data-route>${esc(s.type)} · ${esc(s.title)} →</a>`,
           )
           .join('')
         return `<div class="sceneBridge"><div class="bridgeHead"><span>连着看 · 所属名场面（第 ${stepIndex + 1} / ${total} 段）</span><button class="bridgeOpen" data-moment="${esc(scene.id)}">展开整组：${esc(scene.name)} ›</button></div>${siblings ? `<div class="bridgeSiblings">${siblings}</div>` : ''}</div>`
@@ -440,10 +442,10 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     return `<div class="deskGrid"><div>
    <div class="helper">${noStorage ? '当前浏览器不允许本机存储，关闭页面后关注会丢失。' : '关注存在这个浏览器里。回来时，这里会标出新进展。'}想让手机收到提醒，可以订阅日历，或把关注清单交给助手。</div>
    ${changed.length ? `<div class="newItems"><h2>有了新进展 · ${changed.length}</h2>${changed.map((t) => route(t)).join('')}<button data-ack>这些都看过了${icon('check')}</button></div>` : ''}
-   <a class="srcJump" href="postcard.html?album">我的纯稚片单${icon('go')}</a>
-   <a class="srcJump" href="sources.html${nAuthors ? '?mine=1' : ''}">我追的作者和栏目 · ${nAuthors}${icon('go')}</a>
+   <a class="srcJump" href="../postcard/?album">我的纯稚片单${icon('go')}</a>
+   <a class="srcJump" href="../sources/${nAuthors ? '?mine=1' : ''}">我追的作者和栏目 · ${nAuthors}${icon('go')}</a>
    <h3 class="partTitle">关注清单 · ${all.length}</h3>
-   ${rows || `<div class="vacant">还没有关注活动或补片。<a href="?page=cal" data-route>去看看日历${icon('go')}</a></div>`}
+   ${rows || `<div class="vacant">还没有关注活动或补片。<a href="../calendar/" data-route>去看看日历${icon('go')}</a></div>`}
    ${all.length ? `<div class="personal"><h3>让助手帮你蹲</h3><p>复制后发给你的助手，等它确认下次运行时间。更改关注后需要重新复制。</p><button class="solid2" data-watch-copy>复制给助手</button><button data-code-copy>复制关注串</button><details><summary>查看完整指令</summary><p>${esc(promptWatch())}</p></details></div>` : ''}
    <div class="controls2"><button data-act="catch">上回看到哪了</button><button data-act="daily">翻小报</button><button data-act="mine">收藏与已读</button><button data-act="agent">新糖订阅</button></div>
    </div><div>${waitlist()}${subscribe()}</div></div>`
@@ -474,37 +476,35 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     const host = $('#nextEvent')
     if (host)
       host.innerHTML = next
-        ? `<a href="${url(next)}" data-route><strong>${md(next.date)}${next.end && next.end !== next.date ? ' – ' + md(next.end) : ''}</strong><span>${next.relation === '节目预告' ? '节目预告' : '两人都在'}</span><b>${esc(next.place)}</b><i>↗</i></a>`
-        : '<a href="?page=cal" data-route><strong>赛历</strong><b>看比赛、活动和商务预告</b><i>↗</i></a>'
+        ? `<a href="../calendar/${url(next)}" data-route><strong>${md(next.date)}${next.end && next.end !== next.date ? ' – ' + md(next.end) : ''}</strong><span>${next.relation === '节目预告' ? '节目预告' : '两人都在'}</span><b>${esc(next.place)}</b><i>↗</i></a>`
+        : '<a href="../calendar/" data-route><strong>赛历</strong><b>看比赛、活动和商务预告</b><i>↗</i></a>'
   }
   const choice = () => {
-    const q = new URL(location.href).searchParams
-    return q.has('event')
-      ? 'cal'
-      : q.has('archive')
-        ? 'archive'
-        : ['home', 'cal', 'archive', 'mine'].includes(q.get('page'))
-          ? q.get('page')
-          : 'home'
+    const page = history.state?.background || currentModule()
+    return ['cal', 'archive', 'mine', 'music'].includes(page) ? page : 'home'
   }
-  function refresh() {
+  function refresh(musicTab) {
     ticker()
     const page = choice(),
       cal = page === 'cal'
     const atHome = page === 'home'
+    const music = page === 'music'
     document.body.dataset.page = page
     $('#homePage').hidden = !atHome
-    area.hidden = atHome
+    const reader = $('#musicPage')
+    reader.hidden = !music
+    if (music) mountListening(reader, musicTab)
+    else reader.shadowRoot?.querySelectorAll('dialog[open]').forEach(dialog => dialog.close())
+    area.hidden = atHome || music
     $('#primaryNav')
       .querySelectorAll('[data-page]')
       .forEach((el) => {
-        if (el.dataset.page === page) el.setAttribute('aria-current', 'page')
+        if (el.dataset.page === (music ? 'home' : page)) el.setAttribute('aria-current', 'page')
         else el.removeAttribute('aria-current')
       })
-    document.title = atHome
-      ? homeTitle
-      : '春至 · ' + { cal: '比赛和公开日历', archive: '纯稚补片', mine: '我蹲的' }[page]
-    if (atHome) {
+    const selected = modules[location.pathname.slice(siteBase.pathname.length)]
+    document.title = selected ? '春至 · ' + selected[1] : homeTitle
+    if (atHome || music) {
       area.innerHTML = ''
       return
     }
@@ -526,7 +526,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     else if (!data) body = trouble[doc] ? '' : '<p class="vacant">正在打开…</p>'
     else if (focus) {
       const t = data.items.find((x) => x.id === focus)
-      body = `<div class="solo"><a data-route href="?page=${page}">← 全部${cal ? '日程' : '补片'}</a>`
+      body = `<div class="solo"><a data-route href="${pathFor(page)}">← 全部${cal ? '日程' : '补片'}</a>`
       if (t) {
         document.title = t.title + ' · 春至'
         const related = cal
@@ -545,7 +545,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
             .map((x) => route(x))
             .join('')}`
         if (t.kind === '比赛')
-          body += `<a class="jump" href="?page=archive&kind=看赛指南" data-route>第一次看比赛？去看赛指南 →</a>`
+          body += `<a class="jump" href="../archive/?kind=看赛指南" data-route>第一次看比赛？去看赛指南 →</a>`
       } else body += '<p class="vacant">这条已撤下或地址有误。</p>'
       body += '</div>'
     } else if (cal)
@@ -553,7 +553,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
         selectors(true) +
         dateRail() +
         `<div class="deskGrid"><div id="channelList">${calList()}</div><div>${waitlist()}
-  <a class="guideJump" data-route href="?page=archive&kind=看赛指南"><img src="covers/guide.svg" alt="">看赛指南 ↗</a>${subscribe()}</div></div>`
+  <a class="guideJump" data-route href="../archive/?kind=看赛指南"><img src="covers/guide.svg" alt="">看赛指南 ↗</a>${subscribe()}</div></div>`
     else
       body =
         selectors(false) +
@@ -568,11 +568,11 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
       if (boxes.includes(d.dataset.stagebox)) d.open = true
     })
   }
-  function position() {
+  function position(musicTab) {
     const q = new URL(location.href).searchParams
     const page = choice(),
       k = q.get('kind')
-    filter = {
+    filter = history.state?.filters ? { ...history.state.filters } : {
       kind: kinds[page === 'cal' ? 'events' : 'archive'].includes(k) ? k : '',
       who: ['both', 'bai', 'qing'].includes(q.get('who')) ? q.get('who') : '',
       when: ['next', 'done', 'date'].includes(q.get('when')) ? q.get('when') : '',
@@ -580,18 +580,16 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
       q: (q.get('q') || '').slice(0, 100),
     }
     shown.clear()
-    refresh()
+    refresh(musicTab)
   }
   function remember() {
-    const q = new URLSearchParams({ page: choice() })
-    for (const [k, v] of Object.entries(filter)) if (v) q.set(k === 'date' ? 'on' : k, v)
-    history.replaceState(null, '', '?' + q.toString())
+    history.replaceState({ filters: { ...filter } }, '', pathFor(choice()))
   }
-  function go(href) {
+  function go(href, musicTab) {
     if ($('#sheet').open) $('#sheet').close()
     history.pushState(null, '', href)
     if (choice() === 'home') resetHome()
-    position()
+    position(musicTab)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
   function seek(t) {
@@ -634,10 +632,11 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     const el = e.target.closest('button,a')
     if (!el || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0) return
     const d = el.dataset
-    if (el.matches('[data-page],[data-route]')) {
+    if (el.matches('[data-page],[data-route]') && !d.note) {
       e.preventDefault()
       if (el.dataset.page === 'home' && choice() === 'home' && !location.search) window.scrollTo(0, 0)
-      else go(el.getAttribute('href'))
+      else if (el.pathname === pathFor('music')) go(el.href, 'journal' in d ? 'journal' : 'playlist')
+      else go(el.href)
     } else if (d.print) {
       const u = '../skins/assets/' + d.print + '.png'
       openSheet(
@@ -721,7 +720,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
       refresh()
       tip('已记下进度')
     } else if ('reload2' in d) load(true)
-    else if ('clear2' in d) go('?page=' + choice())
+    else if ('clear2' in d) go(pathFor(choice()))
     else if ('moreKind' in d) {
       filter.kind = d.moreKind
       remember()

@@ -1,6 +1,6 @@
 # 春至的采集工具
 
-只想追更，直接[看小报](https://ppdbxdawj.github.io/chunzhi/news/)或[交给自己的助手](https://ppdbxdawj.github.io/chunzhi/news/agent/)。读者不用配置采集。
+只想追更，直接[看小报](https://ppdbxdawj.github.io/chunzhi/reports/)或[交给自己的助手](https://ppdbxdawj.github.io/chunzhi/agent/)。读者不用配置采集。
 
 ## 现在能读到什么
 

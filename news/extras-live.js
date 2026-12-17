@@ -1,7 +1,8 @@
-// Progressive dynamic renderer for milestones.html and watch.html.
+// Progressive dynamic renderer for /milestones/ and /watch/.
 // Preserves static HTML for Wave-1 SEO & no-JS reading, and injects validated
 // extraMilestones / extraWatch entries from site-config.json without redeploying HTML.
 import { fetchDataJson } from './data-client.js'
+import { legacyTarget } from './routes.js'
 import { validateSiteConfig } from './site-config.js'
 
 const esc = (s) =>
@@ -38,13 +39,16 @@ export function formatBodyWithHighlights(body, highlights = []) {
   return parts.map((p) => (p.bold ? `<b>${esc(p.text)}</b>` : esc(p.text))).join('')
 }
 
+// Config links are relative to news/, not the page displaying the entry.
+const outletBase = new URL('./', import.meta.url)
 function renderOutlets(outlets) {
   return outlets
     .map(([label, href]) => {
       const external = href.startsWith('https://')
+      const target = legacyTarget(new URL(href, outletBase)) || href
       const suffix = /[↗→↓]$/.test(label) ? '' : external ? ' ↗' : ' →'
       const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : ''
-      return `<a href="${esc(href)}"${attrs}>${esc(label + suffix)}</a>`
+      return `<a href="${esc(target)}"${attrs}>${esc(label + suffix)}</a>`
     })
     .join('')
 }

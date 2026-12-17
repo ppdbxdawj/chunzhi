@@ -145,7 +145,7 @@ function show() {
   preview.append(head)
   if (digest) {
     const a = document.createElement('a')
-    a.href = '../?report=' + mode + '&date=' + periodWindow({ period: mode, date }).from.slice(0, 10)
+    a.href = '../reports/?report=' + mode + '&date=' + periodWindow({ period: mode, date }).from.slice(0, 10)
     a.textContent = '打开' + slot + '的完整' + (mode === 'week' ? '周报' : '日报') + ' ↗'
     preview.append(a)
   } else if (stories.length) {
@@ -235,12 +235,12 @@ async function load() {
   try {
     try {
       applySiteConfig(
-        await fetchDataJson('../site-config.json', { signal: AbortSignal.timeout?.(8000) }),
+        await fetchDataJson('site-config.json', { signal: AbortSignal.timeout?.(8000) }),
         { enforceClock: false },
       )
       syncBookOptions()
     } catch {}
-    const raw = await fetchDataJson('../feed.json', { signal: AbortSignal.timeout?.(10000) })
+    const raw = await fetchDataJson('feed.json', { signal: AbortSignal.timeout?.(10000) })
     feed = validate(raw)
     unavailable = false
   } catch {
@@ -259,7 +259,7 @@ document.addEventListener('visibilitychange', () => {
 async function prepareDownload() {
   const link = $('#readerDownload')
   if (!link) return
-  const response = await fetch('./reader.txt')
+  const response = await fetch(new URL('./reader.txt', import.meta.url))
   if (!response.ok) return
   const text = await response.text()
   const start = text.indexOf('---\nname: chunzhi-reader\n')

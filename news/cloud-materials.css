@@ -5,22 +5,27 @@
   -webkit-font-smoothing: antialiased;
   --cloud-ink: #123943;
   --cloud-copy: #244750;
-  --cloud-muted: #466570;
+  --cloud-muted: #3e5e6c;
   --cloud-accent: #00636d;
-  --cloud-line: #c8e1e5;
-  --sky-bg: linear-gradient(135deg, #ffffff24, #dfffff18 54%, #f9feffa8),
-    url('./window-sky.webp') center top no-repeat #def5f7;
+  --cloud-line: #c2dde3;
+  --sky-bg: linear-gradient(140deg, #fcffff26, #dfffff0a 54%, #f4fcff29),
+    url('./window-sky.webp?v=6.1') center top no-repeat #c7edf2;
   /* Resolve the sky here, relative to this sheet, even when imported from agent/. */
   background: var(--sky-bg);
   background-attachment: fixed;
   background-size: cover;
-  --glass: linear-gradient(112deg, #ffffffed, #f1fcffab 48%, #e4f5f8bf 84%, #ffffffdf);
-  --reader: rgb(250 254 255 / 96%);
-  --glass-edge: inset 1px 1px 1px white, inset -1px -1px 1px #739ba84a,
-    inset 0 -3px 3px #ffffffce, 0 2px 4px #30586a19, 0 12px 28px #29687913;
-  --aqua: linear-gradient(#e0ffff, #91f0ed 13%, #66dedf 47%, #49cbce 73%, #8aebe9);
-  --aqua-edge: inset 0 1px 2px white, inset 0 -1px 1px #18778777, 0 1px 2px #266a7340,
-    0 5px 14px #208da52e;
+  /* Ice at the perimeter, not across the type. The quiet centre transmits
+     colour from the same sky as its neighbours, even without backdrop blur. */
+  --rim: #ffffffda;
+  --glass: linear-gradient(114deg, #ffffffec, #f6fdffab 27%, #def7fc75 63%, #fcffffc4),
+    linear-gradient(176deg, #fbffff63, transparent 42%, #afdce632);
+  --reader: rgb(250 254 255 / 94%);
+  --glass-edge: inset 1px 1px 1px #fff, inset -1px -1px 1px #648d9e75,
+    inset 0 -3px 2px #ffffffd9, inset 3px 4px 8px #ffffff94,
+    0 1px 0 #739ba866, 0 3px 6px #2855691c, 1px 12px 24px #2e72851c;
+  --aqua: linear-gradient(#eeffff, #a5f6f4 12%, #72e2e3 43%, #49cacc 74%, #90efed);
+  --aqua-edge: inset 0 1px 2px white, inset 0 -2px 2px #18778752, 0 1px 2px #266a7340,
+    0 4px 10px #208da52b;
   --silver: linear-gradient(122deg, #94b2b9, #fff 13%, #acc3c9 30%, #f7ffff 52%, #fff 64%, #7996a2 87%, #ecffff);
 }
 html[data-theme='night'] {
@@ -30,12 +35,13 @@ html[data-theme='night'] {
   --cloud-muted: #aecad1;
   --cloud-accent: #8be5e2;
   --cloud-line: #365f69;
-  --sky-bg: linear-gradient(150deg, #06232ff5, #083644e8 46%, #071f2af7),
-    url('./window-sky.webp') center top no-repeat #092c36;
-  --glass: linear-gradient(115deg, #245560ed, #113c4ae3 73%, #285662e6);
-  --reader: rgb(15 54 65 / 97%);
-  --glass-edge: inset 1px 1px 1px #edffff54, inset -1px -1px 1px #aed9e421,
-    inset 0 -3px 3px #a2dce712, 0 4px 18px #00121c38;
+  --sky-bg: linear-gradient(150deg, #031f2ae6, #043240cc 46%, #041e2ae8),
+    url('./window-sky.webp?v=6.1') center top no-repeat #092c36;
+  --rim: #d9faff47;
+  --glass: linear-gradient(115deg, #2f606bc4, #0f3846c7 68%, #285662c9);
+  --reader: rgb(14 52 63 / 95%);
+  --glass-edge: inset 1px 1px 1px #edffff47, inset -1px -1px 1px #011f29a6,
+    inset 0 -3px 3px #a2dce721, 0 1px 2px #011f293b, 0 8px 20px #00121c38;
   --aqua: linear-gradient(#cdfaf8, #8be5e2 32%, #5eced3 78%, #9be7e8);
 }
 header .brandName {
