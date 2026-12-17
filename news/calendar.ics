@@ -153,4 +153,20 @@ DESCRIPTION:春至 · 双人 · 活动\n芒果 TV 把「青稚白小纯共
  wj.github.io/chunzhi/news/?event=show-cook
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=show-cook
 END:VEVENT
+BEGIN:VEVENT
+UID:cup-carnival@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261217T064000Z
+LAST-MODIFIED:20261217T064000Z
+SEQUENCE:0
+DTSTART;VALUE=DATE:20261225
+DTEND;VALUE=DATE:20261228
+SUMMARY:刺激杯嘉年华在南京，逛展和看比赛用哪张票？
+LOCATION:南京国际博览中心三期 11 号馆
+DESCRIPTION:春至 · 赛事 · 活动\n12 月 25 日至 27 日每天 13:00
+  到 18:00 开放。25 日凭盛典票入场，26、27 日持当天总决
+ 赛票即可逛展。只逛后两天的嘉年华，12 月 21 日 14:00 开
+ 售的 1 元票不含内场观赛。\nhttps://ppdbxdawj.github.io/chunzhi/
+ news/?event=cup-carnival
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=cup-carnival
+END:VEVENT
 END:VCALENDAR
