@@ -21,18 +21,18 @@ URL:https://ppdbxdawj.github.io/chunzhi/news/?event=meet
 END:VEVENT
 BEGIN:VEVENT
 UID:next@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261217T133900Z
-LAST-MODIFIED:20261217T133900Z
-SEQUENCE:2
+DTSTAMP:20261217T143400Z
+LAST-MODIFIED:20261217T143400Z
+SEQUENCE:3
 DTSTART;VALUE=DATE:20261217
 DTEND;VALUE=DATE:20261219
-SUMMARY:刺激杯次轮，第四场回顾和积分榜已发布
+SUMMARY:刺激杯次轮首日，第四、第五局海岛战报
 LOCATION:成都 · 刺激杯
-DESCRIPTION:春至 · 赛事 · 比赛\n12 月 17 日的四人赛从 18:00 
- 开打。想补第四场，联赛把局内回顾和打完这场的总积
- 分榜分成了两条，点开都会看到赛果。小纯对凌杀的单
- 挑另列，四人赛次轮还有 18 日的比赛。\nhttps://ppdbxdawj.gi
- thub.io/chunzhi/news/?event=next
+DESCRIPTION:春至 · 赛事 · 比赛\n12 月 17 日的四人赛连打了
+ 两局海岛。想对照着看，先翻联赛的第四场回顾，再看
+ 宜春童家堡分两局发的战报。这里附的联赛积分榜统计
+ 到第四场，次轮 18 日还有比赛。点开战报和榜单会看到
+ 赛果。\nhttps://ppdbxdawj.github.io/chunzhi/news/?event=next
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=next
 END:VEVENT
 BEGIN:VEVENT
