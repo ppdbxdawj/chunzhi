@@ -68,16 +68,16 @@ URL:https://ppdbxdawj.github.io/chunzhi/news/?event=tea
 END:VEVENT
 BEGIN:VEVENT
 UID:duel-bai@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261216T141900Z
-LAST-MODIFIED:20261216T141900Z
-SEQUENCE:0
+DTSTAMP:20261217T083300Z
+LAST-MODIFIED:20261217T083300Z
+SEQUENCE:1
 DTSTART:20261217T091500Z
 SUMMARY:白小纯对凌杀，下午五点一刻开打
 LOCATION:成都 · 单挑王 32 进 16
-DESCRIPTION:春至 · 白小纯 · 比赛\n想看小纯单挑，记得早
- 点来。对面是杭州 LGD 的凌杀，谁先赢下六个回合，谁就
- 进下一轮。开场时间和转播安排看当天联赛通知。\nhttps:
- //ppdbxdawj.github.io/chunzhi/news/?event=duel-bai
+DESCRIPTION:春至 · 白小纯 · 比赛\n12 月 17 日的线下单挑从 
+ 16:50 开始。想看小纯，认准第二场，湖南 TEC 的白小纯对
+ 杭州 LGD 的凌杀。联赛和战队给出的时间都是 17:15。\nhttp
+ s://ppdbxdawj.github.io/chunzhi/news/?event=duel-bai
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=duel-bai
 END:VEVENT
 BEGIN:VEVENT
