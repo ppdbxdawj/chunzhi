@@ -1,0 +1,17 @@
+---
+description: 《春至》仓库的构建单向流、视觉基准、性能隔离与显式发布闸门
+alwaysApply: true
+---
+
+# 春至工程与视觉硬护栏
+
+1. **显式 Git / 部署闸门**：除非站主明确要求，严禁执行 `git commit`、`git push`、`git rebase` 或任何线上发布动作。改动停在本地通过构建与全量验证即可。
+2. **只改源码，严禁手改构建产物**：改完后必须在 `news/` 执行 `npm run build`（即 `node build.mjs`）。严禁直接手改 `news/front.js`、`news/front.css`、`news/music-view.js`、`news/source-view.js`、`news/extras-view.js`、由 `build-pages.mjs` 生成的栏目 `*/index.html`、旧页跳转页和 `sitemap.xml`。
+3. **视觉基准与三大原画资产**：改任何页面样式、插画、SVG 或 Canvas 前，必须先看 `news/documents/designs/soft-altitude.jpg` 与 `news/documents/designs/soft-altitude_design_system.md`，保持青白配色。保护首页 `cloud-pair.webp` + `summer.webp` 银边相框、`/music/` 顶部 `listening-coast.webp` 冰透玻璃头图与原画放大弹窗、`/postcard/` 四格原画；交付前必查 390 / 桌面 / 320 / 夜间 / 大字 / 无模糊降级并与原图并排对照。
+4. **性能与资源分层不可回退**：
+   - 首页、搜索与单篇解读只加载 `news/music-data.js`，严禁提前拉取 `music-view.js`、`music-react.js` 或 `playlist.js`。
+   - 预览一律使用派生图档（`summer-frame/preview/cover`、`listening-coast-sm/preview`、`postcard-0..3/postcards-preview`）；原画仅在点击原画弹窗或绘制分享图时加载，首页绝不加载任何 `listening-coast*.webp`。
+   - 直达 `/calendar/`、`/archive/`、`/following/`、`/music/` 时，不得预加载首页图片，也不得提前构建隐藏 `#list` DOM。
+   - 所有路径必须兼容 `/chunzhi/` 项目子路径（通过 `<base>`、`news/routes.js` 或 `import.meta.url` 解析），不得写死根路径 `/news/...`。
+5. **交付前必跑门禁**：在 `news/` 运行 `npm run build`、`npm test`、`npm run check:channels`，以及浏览器回归 `node qa.cjs` 和 `node routes-qa.cjs`（可用 `CZ_QA_CHROME` 指定本机 Chrome），确保全绿且 `git diff --check` 零告警。
+6. **细节速查**：完整架构、数据面热配（`site-config.json`）、稀疏检出（`skins/`、`pets/`）与接手清单见根目录 `AGENTS.md` 和 `HANDOFF.md`。

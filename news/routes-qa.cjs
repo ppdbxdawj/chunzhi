@@ -46,6 +46,8 @@ async function main() {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
       assert.ok(overflow <= 1, `${page.url()} overflow ${overflow}`)
     }
+    const assets = () => page.evaluate(() => performance.getEntriesByType('resource')
+      .map(entry => new URL(entry.name).pathname.split('/').at(-1)))
     const open = async (path, final = path) => {
       await page.goto(base + path)
       await page.waitForURL(base + final)
@@ -55,10 +57,28 @@ async function main() {
     }
     for (const path of [...Object.keys(modules), ...Object.values(oldPages)]) {
       await open(path)
+      const files = await assets()
       if (!path) {
-        assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
-          .some(entry => entry.name.endsWith('/music-react.js'))), false)
+        assert.ok(!files.some(file => ['playlist.js', 'music-react.js', 'music-data.js', 'music-view.js', 'summer.webp', 'listening-coast.webp', 'listening-coast-preview.webp', 'listening-coast-sm.webp'].includes(file)))
+        assert.ok(files.includes('summer-frame.webp'))
         await shot('home-mobile')
+      }
+      if (path === 'music/') {
+        assert.ok(!files.includes('listening-coast.webp'))
+        assert.ok(files.some(file => /^listening-coast-(?:sm|preview)\.webp$/.test(file)))
+      }
+      if (['music/', 'calendar/', 'archive/', 'following/'].includes(path)) {
+        assert.ok(!files.some(file => /^(cloud-pair|summer.*|glass-.*)\.webp$/.test(file)), path)
+        assert.equal(await page.locator('#list article').count(), 0, path)
+        await page.locator('#primaryNav [data-page=home]').click()
+        await page.locator('#list article').first().waitFor()
+        await page.locator('.cloudPair').evaluate(image => image.decode())
+        await page.goBack()
+        await page.waitForURL(base + path)
+      }
+      if (['milestones/', 'watch/', 'weibo/', 'postcard/'].includes(path)) {
+        assert.ok(!files.includes('postcards.webp'), path)
+        assert.ok(files.some(file => /^postcard-\d\.webp$/.test(file)), path)
       }
       if (Object.hasOwn(modules, path)) {
         assert.equal(await page.locator('#primaryNav [data-page]').count(), 4)
@@ -79,9 +99,19 @@ async function main() {
     await open('news/postcard.html?s=2.1wlntht.0elnmxb.07keyu8', 'postcard/?s=2.1wlntht.0elnmxb.07keyu8')
     await open('news/?report=week&date=2026-12-14', 'reports/?report=week&date=2026-12-14')
     await page.locator('[data-period=week][aria-pressed=true]').waitFor()
+    // An unavailable edition must not block the feed, or poison the next request.
+    await page.route('**/edition.json', route => route.abort(), { times: 1 })
+    await open('')
+    await page.locator('#list article').first().waitFor()
+    assert.equal(await page.locator('.listening.hasRecord').count(), 0)
     await open('news/', '')
+    await page.route('**/edition.json', route => route.abort(), { times: 1 })
     await page.locator('.listening [data-note]').click()
+    await page.locator('#inside [data-note]').filter({ hasText: '点击重试' }).click()
     await page.locator('#inside .musicReading').waitFor()
+    const readingFiles = await assets()
+    assert.ok(readingFiles.includes('music-data.js'))
+    assert.ok(!readingFiles.includes('music-react.js') && !readingFiles.includes('music-view.js'))
     assert.equal(page.url(), base)
     await page.locator('[data-act=close]').click()
     const header = await page.locator('header').elementHandle()
@@ -91,6 +121,12 @@ async function main() {
     assert.ok(await header.evaluate(node => node === document.querySelector('header')), '栏目切换应保留主站表头')
     await page.waitForLoadState('networkidle')
     await shot('music-mobile')
+    await music.locator('.artOpen').click()
+    await music.locator('dialog.artDialog[open] .artScene img').waitFor()
+    assert.match(await music.locator('.artScene img').getAttribute('src'), /listening-coast\.webp$/)
+    await music.locator('.artZoom').click()
+    assert.equal(await music.locator('.artZoom').getAttribute('aria-pressed'), 'true')
+    await music.locator('dialog.artDialog[open] .dtop button[aria-label="关闭"]').click()
     await music.locator('#journal-tab').click()
     await music.locator('.echoHub').waitFor()
     assert.equal(page.url(), base + 'music/')
@@ -238,6 +274,16 @@ async function main() {
     await music.locator('.goTraj').click()
     await fits()
     assert.equal(page.url(), base + 'music/')
+    // A corrected title at the same observation time must still reach both views.
+    newest.title = '同一期更正'
+    await page.evaluate(() => {
+      const now = Date.now()
+      Date.now = () => now + 61000
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await music.locator('.singleUpdate').filter({ hasText: newest.title }).waitFor()
+    assert.match(await page.locator('.listening .recordNote').textContent(), /同一期更正/)
+    newest.title = '模拟曲目'
     fixture.stories.push({ ...newest, who: 'bai', key: 'qa-bai', title: '另一份歌单' })
     await open('')
     assert.match(await page.locator('.listening time').innerText(), /白小纯、青稚/)

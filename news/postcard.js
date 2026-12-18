@@ -162,9 +162,9 @@ function openCard(s, replace = true) {
   screen('reader')
   refresh()
 }
-function progressText(items) {
+function progressText(items, watchedSteps) {
   const keys = [...new Set(items.flatMap((m) => m.steps.map(stepKey)))]
-  const seen = keys.filter((id) => prog.steps.includes(id)).length
+  const seen = keys.filter((id) => watchedSteps.has(id)).length
   if (!keys.length) return ''
   return seen === keys.length
     ? '已看完 · ' + seen + ' 段'
@@ -176,6 +176,7 @@ function refresh() {
   readLocal()
   if (!current) return
   const saved = album.includes(key)
+  const watchedSteps = new Set(prog.steps)
   $('#recommend').innerHTML = covers
     .map((c, i) => {
       const items = preset(i)
@@ -194,7 +195,7 @@ function refresh() {
         '</strong><small>' +
         esc(items[0].group) +
         ' · ' +
-        progressText(items) +
+        progressText(items, watchedSteps) +
         '</small></span></a>'
       )
     })
@@ -205,13 +206,13 @@ function refresh() {
   const buttons = [...document.querySelectorAll('[data-check]')],
     seen = new Set()
   for (const b of buttons) {
-    const hit = prog.steps.includes(b.dataset.check)
+    const hit = watchedSteps.has(b.dataset.check)
     b.textContent = hit ? '✓ 已看完' : '○ 记为看完'
     b.setAttribute('aria-pressed', hit)
     b.closest('.step').classList.toggle('done', hit)
     seen.add(b.dataset.check)
   }
-  const n = [...seen].filter((x) => prog.steps.includes(x)).length
+  const n = [...seen].filter((x) => watchedSteps.has(x)).length
   const watched = $('#watched')
   watched.hidden = !seen.size
   watched.max = seen.size || 1
@@ -262,6 +263,7 @@ $('#save').onclick = () => {
 }
 function shelf() {
   readLocal()
+  const watchedSteps = new Set(prog.steps)
   screen('album')
   $('#shelf').innerHTML =
     album
@@ -277,7 +279,7 @@ function shelf() {
           '</strong><small>' +
           esc(pack.entries.map((t) => t.name).join(' / ') || '暂时无法加载') +
           '</small><em>' +
-          progressText(pack.entries) +
+          progressText(pack.entries, watchedSteps) +
           '</em></span></a><button aria-label="移出片单" data-remove="' +
           s +
           '">移除</button></div>'
@@ -461,7 +463,8 @@ $('#native').onclick = async () => {
     if (e.name !== 'AbortError') toast('可以先下载图片，再转发。')
   }
 }
-window.addEventListener('storage', () => {
+window.addEventListener('storage', ({ key }) => {
+  if (key !== null && key !== 'cz1.scenes' && key !== 'cz1.cards') return
   refresh()
   if (!$('#album').hidden) shelf()
 })

@@ -233,15 +233,18 @@ for (const radio of document.querySelectorAll('input[name="mode"]')) {
 }
 async function load() {
   try {
-    try {
-      applySiteConfig(
-        await fetchDataJson('site-config.json', { signal: AbortSignal.timeout?.(8000) }),
-        { enforceClock: false },
-      )
-      syncBookOptions()
-    } catch {}
-    const raw = await fetchDataJson('feed.json', { signal: AbortSignal.timeout?.(10000) })
-    feed = validate(raw)
+    const [snapshot, config] = await Promise.allSettled([
+      fetchDataJson('feed.json', { signal: AbortSignal.timeout?.(10000) }),
+      fetchDataJson('site-config.json', { signal: AbortSignal.timeout?.(8000) }),
+    ])
+    if (config.status === 'fulfilled') {
+      try {
+        applySiteConfig(config.value, { enforceClock: false })
+        syncBookOptions()
+      } catch {}
+    }
+    if (snapshot.status === 'rejected') throw snapshot.reason
+    feed = validate(snapshot.value)
     unavailable = false
   } catch {
     unavailable = true

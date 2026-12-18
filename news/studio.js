@@ -60,16 +60,20 @@ const textOf = (t) =>
   ]
     .join(' ')
     .toLowerCase()
-const match = (t, q) => {
+// A channel refresh replaces its items. Old search fields can be collected with them.
+const searchText = new WeakMap()
+function matcher(q) {
   const raw = String(q || '').trim().toLowerCase()
-  if (!raw) return true
-  const hay = textOf(t)
+  if (!raw) return () => true
   const rawParts = raw.split(/\s+/).filter(Boolean)
-  if (rawParts.every((s) => hay.includes(s))) return true
   const cleanParts = rawParts
     .map((s) => cleanSearchTerm(s).toLowerCase())
     .filter(Boolean)
-  return cleanParts.length > 0 && cleanParts.every((s) => hay.includes(s))
+  return item => {
+    if (!searchText.has(item)) searchText.set(item, textOf(item))
+    const hay = searchText.get(item)
+    return rawParts.every(s => hay.includes(s)) || (cleanParts.length > 0 && cleanParts.every(s => hay.includes(s)))
+  }
 }
 const validKey = (k) => {
   try {
@@ -111,7 +115,7 @@ function read() {
   } catch {}
   return {}
 }
-export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChannels, scenesFor }) {
+export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onHome, onChannels, scenesFor }) {
   const area = $('#studio')
   const homeTitle = '春至 · ' + modules[''][1]
   const state = { events: null, archive: null }
@@ -263,15 +267,17 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     .join('')}</div>
   ${cal ? dateTools() : `<input type="search" placeholder="搜片段、年份、队名…" maxlength="100" aria-label="搜索补片" id="findArchive" value="${esc(filter.q)}">`}</div>`
   }
-  const relevant = (t) =>
-    (!filter.kind || t.kind === filter.kind) &&
-    (!filter.who || filter.who === t.who || (filter.who !== 'both' && t.who === 'both')) &&
-    match(t, filter.q)
+  function relevantItems(items) {
+    const match = matcher(filter.q)
+    return items.filter(t =>
+      (!filter.kind || t.kind === filter.kind) &&
+      (!filter.who || filter.who === t.who || (filter.who !== 'both' && t.who === 'both')) &&
+      match(t))
+  }
 
   function dateRail() {
-    const events = docs().events.items.filter(
+    const events = relevantItems(docs().events.items).filter(
       (t) =>
-        relevant(t) &&
         (filter.when === 'done'
           ? t.stage === 'result'
           : filter.when !== 'next' || (t.export && t.stage !== 'result')),
@@ -326,9 +332,8 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
   }
 
   function calList() {
-    const found = docs().events.items.filter(
+    const found = relevantItems(docs().events.items).filter(
       (t) =>
-        relevant(t) &&
         (!filter.date || onDate(t, filter.date)) &&
         (filter.when !== 'next' || (t.export && (t.end || t.date) >= today && t.stage !== 'result')) &&
         (filter.when !== 'done' || (t.stage === 'result' && t.score?.length)),
@@ -336,7 +341,8 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     const future = found
       .filter((t) => t.export && (t.end || t.date) >= today && t.stage !== 'result')
       .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')))
-    const previous = found.filter((t) => !future.includes(t)).sort((a, b) => b.date.localeCompare(a.date))
+    const upcoming = new Set(future)
+    const previous = found.filter((t) => !upcoming.has(t)).sort((a, b) => b.date.localeCompare(a.date))
     const bothDeal = filter.who === 'both' && filter.kind === '商务'
     const blank =
       bothDeal && !docs().events.items.some((t) => t.who === 'both' && t.kind === '商务')
@@ -395,7 +401,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
    <h2>${route(t)}</h2><p>${esc(t.body)}</p>${references(t)}${sceneBridge(t, showCover)}${relate(t)}${controls(t)}</div></section>`
   }
   function archiveList() {
-    let items = docs().archive.items.filter(relevant)
+    const items = relevantItems(docs().archive.items)
     const selected = filter.kind
     if (!items.length)
       return `<div class="vacant">没找到相符的内容。<button data-clear2>清除筛选</button><button data-seek="custom">求出处</button></div>`
@@ -483,7 +489,8 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     const page = history.state?.background || currentModule()
     return ['cal', 'archive', 'mine', 'music'].includes(page) ? page : 'home'
   }
-  function refresh(musicTab) {
+  let lastPageMarkup
+  function refresh(musicTab, fromFeed = false) {
     ticker()
     const page = choice(),
       cal = page === 'cal'
@@ -505,7 +512,9 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     const selected = modules[location.pathname.slice(siteBase.pathname.length)]
     document.title = selected ? '春至 · ' + selected[1] : homeTitle
     if (atHome || music) {
-      area.innerHTML = ''
+      if (area.firstChild) area.replaceChildren()
+      lastPageMarkup = undefined
+      if (atHome) onHome?.()
       return
     }
     const boxes = [...area.querySelectorAll('details[open][data-stagebox]')].map((el) => el.dataset.stagebox)
@@ -558,7 +567,10 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
       body =
         selectors(false) +
         `<div id="channelList">${archiveList()}</div><button class="missing2" data-seek="custom">还没找到？求个出处 ↗</button>`
-    area.innerHTML = head + err + body
+    const markup = head + err + body
+    if (fromFeed && markup === lastPageMarkup) return
+    area.innerHTML = markup
+    lastPageMarkup = markup
     for (const el of area.querySelectorAll('.rail .here, .kinds [aria-pressed=true]')) {
       const parent = el.parentElement
       parent.scrollLeft =
@@ -751,6 +763,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     if (e.target.id === 'findArchive') {
       filter.q = e.target.value
       remember()
+      lastPageMarkup = undefined
       $('#channelList').innerHTML = archiveList()
     }
   })
@@ -848,7 +861,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     },
     search(q) {
       if (!q.trim()) return ''
-      const items = entries().filter((t) => match(t, q))
+      const items = entries().filter(matcher(q))
       return items.length
         ? `<div class="extraSearch"><h3>日历与补片 · ${items.length}</h3>${items
             .slice(0, 12)
@@ -862,7 +875,7 @@ export function startStudio({ openSheet, tip, copy, getFeed, resetHome, onChanne
     },
     onFeed() {
       if ((choice() === 'archive' || choice() === 'cal') && document.activeElement?.id !== 'findArchive')
-        refresh()
+        refresh(undefined, true)
     },
     go,
     exportData: () => follows,

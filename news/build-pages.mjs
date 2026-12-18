@@ -30,12 +30,19 @@ export async function buildPages() {
         .replace('<body data-page="home">', `<body data-page="${name}">`)
         .replace('<div id="homePage">', '<div id="homePage" hidden>')
         .replace(/    <link rel="preload" href="documents\/designs\/cloud-pair.webp".*\n/, '')
+        // Keep the shared homepage available on Back, without eagerly decoding its five images.
+        .replace(/<div id="homePage" hidden>[\s\S]*?(?=<section id="studio")/, home =>
+          home.replace(/<img\b/g, '<img loading="lazy"').replace('fetchpriority="high"', 'fetchpriority="auto"'))
         .replace('data-page="home" aria-current="page"', 'data-page="home"')
       const selected = name === 'music' ? 'home' : name
       html = html.replace(new RegExp(`(<a [^>]*data-page="${selected}")`), '$1 aria-current="page"')
     }
     if (name === 'music') {
       html = html
+        .replace('</head>', `<link rel="modulepreload" href="music-view.js" />
+    <link rel="modulepreload" href="music-react.js" />
+    <link rel="preload" href="music.css" as="style" />
+  </head>`)
         .replace('aria-label="纯稚听歌记" hidden></section>', 'aria-label="纯稚听歌记"><p>正在打开纯稚听歌记…</p></section>')
         .replace(/((?:name="description"|property="og:description"|name="twitter:description")\s+content=")[^"]*"/g,
           '$1从白小纯与青稚的公开歌单回看每次顺延，读双人歌单呼应、单曲解读与原始出处。"')

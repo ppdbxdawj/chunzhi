@@ -119,16 +119,20 @@ function draw() {
 }
 async function load() {
   try {
-    try {
-      applySiteConfig(
-        await fetchDataJson('site-config.json', { cache: 'no-cache', signal: AbortSignal.timeout(8000) }),
-        { enforceClock: false },
-      )
-    } catch {}
-    const raw = await fetchDataJson('sources.json', { cache: 'no-cache', signal: AbortSignal.timeout(12000) })
-    const doc = sourceReport(raw)
-    if (rows.length && doc.items.some((s) => rows.find((o) => o.id === s.id)?.checked > s.checked))
-      throw Error()
+    // Fetch concurrently but apply optional configuration before interpreting the directory.
+    const [directory, config] = await Promise.allSettled([
+      fetchDataJson('sources.json', { cache: 'no-cache', signal: AbortSignal.timeout(12000) }),
+      fetchDataJson('site-config.json', { cache: 'no-cache', signal: AbortSignal.timeout(8000) }),
+    ])
+    if (config.status === 'fulfilled') {
+      try {
+        applySiteConfig(config.value, { enforceClock: false })
+      } catch {}
+    }
+    if (directory.status === 'rejected') throw directory.reason
+    const doc = sourceReport(directory.value)
+    const previous = new Map(rows.map((row) => [row.id, row.checked]))
+    if (doc.items.some((item) => previous.get(item.id) > item.checked)) throw Error()
     rows = doc.items
     read(rows.map((s) => s.id))
     if (rows.some((s) => saved[s.id] > s.rev)) {

@@ -8,7 +8,7 @@
 
 ## 一、首次开通（仅需执行一次，约 3 分钟）
 
-在 `/Users/bytedance/Desktop/tt/chunzhi/news/edge` 目录执行：
+在仓库的 `news/edge` 目录执行：
 
 ```bash
 # 1. 登录 Cloudflare 账号
@@ -31,7 +31,7 @@ npx wrangler deploy
 
 ## 二、首次灌入现有快照 & 日常自动采集发布
 
-回到 `/Users/bytedance/Desktop/tt/chunzhi/news` 目录：
+回到仓库的 `news` 目录：
 
 ```bash
 # 1. 本地预演校验（无需网络与密钥，验证全部 JSON + 自动派生 RSS/刊期/日历无误）
@@ -60,6 +60,6 @@ node publish-edge.mjs feed.json checks.json sources.json events.json
    - 在 `collections` 增删话题 `ids`、修改导语或新增第五个主题书架；
    - 若未来俱乐部/PEL 官宣两人同队，既可在 `events.json` 录入 `who: "both", relation: "同队"` 赛历，也可直接在 `site-config.json` 填写带官宣链接 `refs` 的 `teamReunion` 对象，首页「双子星今天同队了吗？」自动切换为「同队了！」，且 `h1#slogan` 永远保持「但愿来年春至，同篇再写双星。」不变。
 3. **新增追更源（新 UP 主陪看合集 / 新豆列 / 新俱乐部微博）**：
-   - 在 `site-config.json` 的 `extraSources` 加入符合白名单域名的源描述，运行 `node round.mjs` 与 `publish-edge.mjs site-config.json sources.json`，`sources.html` 与 MCP 自动展示并支持追更。
+   - 在 `site-config.json` 的 `extraSources` 加入符合白名单域名的源描述，运行 `node round.mjs` 与 `publish-edge.mjs site-config.json sources.json`，`sources/`（含旧入口 `sources.html` 跳转）与 MCP 自动展示并支持追更。
 4. **纯稚大事记 / 领嗑员新增条目**：
-   - 在 `extraMilestones`（自动按日期排序插入时间线、更新「八个日子」计数与顶部锚点）或 `extraWatch` 追加节点即可，无需手改 `milestones.html` 或 `watch.html`。
+   - 在 `extraMilestones`（自动按日期排序插入时间线、更新「八个日子」计数与顶部锚点）或 `extraWatch` 追加节点即可，无需手改 `milestones/index.html` 或 `watch/index.html`。

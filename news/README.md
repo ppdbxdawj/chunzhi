@@ -12,7 +12,7 @@
 
 ## 改样式前必须参考
 
-先看 [Soft Altitude 原图](documents/designs/soft-altitude.jpg) 和 [青白云景视觉规范](documents/designs/soft-altitude_design_system.md)，再按 [项目维护约定](AGENTS.md) 对照验收。全站沿用图中的云海纵深、银边透明外壳、乳白阅读面和立体物件，整体必须是**青白配色**。独立页面和分享图同样适用。
+先看 [Soft Altitude 原图](documents/designs/soft-altitude.jpg) 和 [青白云景视觉规范](documents/designs/soft-altitude_design_system.md)，再按 [根目录总纲](../AGENTS.md) 与 [`news/` 维护约定](AGENTS.md) 对照验收（完整架构与交接手册见 [HANDOFF.md](../HANDOFF.md)）。全站沿用图中的云海纵深、银边透明外壳、乳白阅读面和立体物件，整体必须是**青白配色**。独立页面和分享图同样适用。
 
 ## 想从头看，或找一句上过热搜的话
 
@@ -71,7 +71,7 @@
 
 - 首页小报栏可打开[日报](https://ppdbxdawj.github.io/chunzhi/reports/?report=day)、[周报](https://ppdbxdawj.github.io/chunzhi/reports/?report=week)、[月报](https://ppdbxdawj.github.io/chunzhi/reports/?report=month)。分别先讲最多 3、5、7 个双人话题。每条可以直接点原帖，点介绍能看完整上下文。复制摘要可分享给朋友，复制链接会保留刊期。
 - 按各条原帖的北京时间归期，周一开始。先筛时间，再按话题合并多条原帖。旧帖补录后会出现在原日期。图册和活动按各自的日期另列，赛果折叠。「近 24 小时」随打开时间滚动，只计算带具体时间的帖子。
-- [早间日报](https://ppdbxdawj.github.io/chunzhi/news/agent/?mode=day)和[周一周报](https://ppdbxdawj.github.io/chunzhi/news/agent/?mode=week)可复制指令给自己的助手，默认北京时间早上九点回顾昨天或上周。需由助手确认定时成功。网站不会自动开启提醒。
+- [早间日报](https://ppdbxdawj.github.io/chunzhi/agent/?mode=day)和[周一周报](https://ppdbxdawj.github.io/chunzhi/agent/?mode=week)可复制指令给自己的助手，默认北京时间早上九点回顾昨天或上周。需由助手确认定时成功。网站不会自动开启提醒。
 - 「接着看」从第一次加载或上次点「记到这里」算起，区分新增、补充、旧帖和撤回。已读按版本判断，收藏按话题保存。点开过的原帖单独做记号。浏览器之间可以导出和导入已读及收藏。
 - 「我的」可切换字号和夜间阅读。分享图片在浏览器里生成，扫码回到这条话题。二维码算法与许可见 [qr.js](qr.js)。
 - 面向助手的 [llms.txt](llms.txt) 和 [OpenAPI 描述](openapi.json) 都可直接读取。接口提供公开静态文件，筛选在客户端完成。RSS 保留最近 40 个话题，完整增量与撤回请读取 JSON。读者可在自己的助手中取消提醒，或从阅读器移除 RSS。
@@ -93,7 +93,7 @@
 
 ## 运行与测试
 
-需要 Node.js 20 或更高版本，无 npm 运行依赖。克隆仓库后在仓库根目录用 `python3 -m http.server 8080` 预览，打开 http://localhost:8080/news/ 。直接双击 HTML 会受到浏览器的本地文件限制。以下示例在 news 目录执行。
+需要 Node.js 20 或更高版本，无 npm 运行依赖。克隆仓库后在仓库根目录用 `python3 -m http.server 8080` 预览，打开 http://127.0.0.1:8080/ 。直接双击 HTML 会受到浏览器的本地文件限制。以下示例在 news 目录执行。
 
 ~~~sh
 npm test
@@ -212,9 +212,11 @@ node collector.mjs check /tmp/chunzhi-edition/feed.json > /dev/null
 
 根目录 `index.html` 是首页，也是主站各栏目的共享模板。`routes.js` 定义固定入口和旧地址映射。`build-pages.mjs` 生成主站栏目目录的 `index.html`、旧入口跳转页和站点地图；单独维护的专题页（如 `../sources/index.html`）直接改对应目录。`news/` 下的订阅、JSON 和根目录的 `edition.json` 保持原址。旧歌单锚点仅在首次打开时用于定位，不再生成新锚点。
 
-歌单新增记录沿用 `edition.json` 的 `stories`，每篇 `key` 全站唯一。用 `who: "qing"` 标明青稚，`who: "bai"` 标明白小纯，旧版省略 `who` 的记录按白小纯处理。同一人同一次核对使用相同的 `observedAt`（北京时间，含秒及 `+08:00`），不是收藏时间。只改解读用 `change: "omit"`，不推到轨迹顶部。青稚 12 月 15 日和 18 日的解读分别在 `music.js` 和 `qing-1218.js` 归档，不重复写入。
+歌单新增记录沿用 `edition.json` 的 `stories`，每篇 `key` 全站唯一。用 `who: "qing"` 标明青稚，`who: "bai"` 标明白小纯，旧版省略 `who` 的记录按白小纯处理。同一人同一次核对使用相同的 `observedAt`（北京时间，含秒及 `+08:00`），不是收藏时间。只改解读用 `change: "omit"`，不推到轨迹顶部。青稚 12 月 15 日和 18 日的解读分别在 `music-data.js` 和 `qing-1218.js` 归档，不重复写入。
 
-改网页源文件后在 `news/` 目录重建，随源码保留构建产物；不要手改 `front.js`、`front.css`、`source-view.js`、`extras-view.js` 或生成的 HTML。只更新公开数据时不需要打包。
+改网页源文件后在 `news/` 目录重建，随源码保留构建产物；不要手改 `front.js`、`front.css`、`music-view.js`、`source-view.js`、`extras-view.js` 或生成的 HTML。只更新公开数据时不需要打包。首页搜索和单篇阅读只加载 `music-data.js` 与归档数据，打开听歌记时才需要 `music.js` 构建的界面和 React。
+
+换插画时保留 `summer.webp`（原画弹窗）、`listening-coast.webp`（听歌记背影原画弹窗）和 `postcards.webp`（分享图绘制）。网页预览由原图另存：海边的 `summer-frame`、`summer-preview`、`summer-cover` 分别等比缩到 432、648、1080 像素宽；听歌记头图的 `listening-coast-sm`、`listening-coast-preview` 分别等比缩到 780、1200 像素宽；片单把四格按从左到右、从上到下裁成 `postcard-0.webp` 至 `postcard-3.webp`，每格 768 × 512，选择器用整图缩到 576 × 384 的 `postcards-preview.webp`。普通构建不会重压图片。
 
 ```sh
 npm ci

@@ -48,15 +48,14 @@
     <meta name="twitter:image" content="https://ppdbxdawj.github.io/chunzhi/news/og-cover.jpg" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"春至 · 我蹲的 · 关注与进展","url":"https://ppdbxdawj.github.io/chunzhi/following/","inLanguage":"zh-CN","isPartOf":{"@id":"https://ppdbxdawj.github.io/chunzhi/#website"}}</script>
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="front.css?v=6.1" />
+    <link rel="stylesheet" href="front.css?v=6.2" />
     <link rel="stylesheet" href="listening.css?v=6.1" />
-    <link rel="modulepreload" href="front.js?v=6.1" />
+    <link rel="modulepreload" href="front.js?v=6.2" />
     <link rel="alternate" type="text/calendar" href="calendar.ics" title="春至 · 公开日历" />
     <script src="comfort.js?v=6.0"></script>
     <link rel="alternate" type="application/rss+xml" href="rss.xml" title="春至 · 纯稚新糖速递" />
     <link rel="alternate" type="application/json" href="feed.json" title="春至公开订阅" />
-    <script type="module" src="redirect.js"></script>
-    <script type="module" src="front.js?v=6.1"></script>
+    <script type="module" src="front.js?v=6.2"></script>
   </head>
   <body data-page="mine">
     <header>
@@ -92,8 +91,8 @@
     <main class="container">
       <div id="homePage" hidden>
         <section class="hero cloudWindow" aria-labelledby="slogan">
-          <img class="cloudPair" src="documents/designs/cloud-pair.webp" width="1280" height="720"
-            fetchpriority="high" alt="青白云海上，白衣 1 号刺猬纯仔和戴圆黑框眼镜的青衣 8 号白兔兔稚坐在一起，爪间牵着一道红线。" />
+          <img loading="lazy" class="cloudPair" src="documents/designs/cloud-pair.webp" width="1280" height="720"
+            fetchpriority="auto" alt="青白云海上，白衣 1 号刺猬纯仔和戴圆黑框眼镜的青衣 8 号白兔兔稚坐在一起，爪间牵着一道红线。" />
           <!-- 站主的心愿，独立于下方实时导读。修改前请看 AGENTS.md。 -->
           <h1 id="slogan"><span>但愿来年春至，</span><span>同篇再写双星。<svg aria-hidden="true" viewBox="0 0 44 28"><path
             d="M10 17Q24 22 34 9" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".65" /><path
@@ -108,8 +107,10 @@
             <div class="statusLine"><button data-act="coverage" id="mobStatus" hidden>核对记录</button></div>
           </div>
           <button class="photoFrame" data-act="panorama" aria-label="打开海边原画，放大看红线牵着的挂件">
-            <img
+            <img loading="lazy"
               src="summer.webp?v=face-to-face"
+              srcset="summer-frame.webp 432w, summer-preview.webp 648w"
+              sizes="(max-width: 760px) 160px, 216px"
               fetchpriority="low"
               class="art"
               alt="海边，白衣 1 号和稍矮些、戴黑框眼镜的青衣 8 号相视而笑。两人举着小刺猬和小兔子，红线在它们脚下弯成一道弧。"
@@ -119,17 +120,17 @@
         </section>
         <nav class="todayQuick" aria-label="快速阅读">
           <button data-discover="hot">
-            <img width="88" height="80" src="glass-clock.webp" alt="" />
+            <img loading="lazy" width="88" height="80" src="glass-clock.webp" alt="" />
             <span>48h 速读<small>最近两天的双人话题</small></span>
             <i data-i="arrow"></i>
           </button>
           <button data-discover="moments">
-            <img width="88" height="80" src="glass-slate.webp" alt="" />
+            <img loading="lazy" width="88" height="80" src="glass-slate.webp" alt="" />
             <span>名场面<small id="momentCount">原片和前后脉络</small></span>
             <i data-i="arrow"></i>
           </button>
           <a href="../postcard/">
-            <img width="88" height="80" src="glass-postcards.webp" alt="" />
+            <img loading="lazy" width="88" height="80" src="glass-postcards.webp" alt="" />
             <span>同担片单<small>挑几段，发给朋友</small></span>
             <i data-i="arrow"></i>
           </a>

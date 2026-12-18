@@ -177,15 +177,15 @@ main {
 .drawing {
   aspect-ratio: 3 / 2;
   width: 100%;
-  background: url(postcards.webp) 100% 100% / 200% 200% no-repeat;
+  background: url(postcard-3.webp) center / 100% 100% no-repeat;
   border-radius: 10px;
   box-shadow: 0 0 0 1px #88acb4, -1px -1px 0 3px var(--rim), 0 0 0 4px #9ab7c284, 2px 6px 10px #12394336;
 }
 .history .drawing {
-  background-position: 0 0;
+  background-image: url(postcard-0.webp);
 }
 .guide .drawing {
-  background-position: 100% 0;
+  background-image: url(postcard-1.webp);
 }
 .jump,
 .dates {

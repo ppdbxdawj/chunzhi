@@ -9,6 +9,24 @@ export const changeNames = {
   moved: '调序', cover: '封面变化', omit: '仅更新解读',
 }
 
+// Only coalesce overlapping reads. A later visit or refresh must still revalidate.
+let pending
+export function requestEdition() {
+  if (pending) return pending
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 14500)
+  pending = fetch(new URL('../edition.json', import.meta.url), {
+    cache: 'no-cache', signal: controller.signal, redirect: 'error', credentials: 'omit',
+  }).then(response => {
+    if (!response.ok) throw new Error('未能载入歌单轨迹')
+    return response.json()
+  }).finally(() => {
+    clearTimeout(timeout)
+    pending = undefined
+  })
+  return pending
+}
+
 export function playlistOwner({ who }) {
   if (who == null || who === 'bai' || who === BAI) return BAI
   if (who === 'qing' || who === 'qingzhi' || who === QING) return QING

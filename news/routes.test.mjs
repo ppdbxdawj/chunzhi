@@ -3,7 +3,25 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { legacyTarget, modules, oldPages } from './routes.js'
 import { snapshots } from './music.js'
-import { BAI, QING, playlistRounds } from './playlist.js'
+import { BAI, QING, playlistRounds, requestEdition } from './playlist.js'
+
+test('歌单仅合并并发请求，失败可重试，后续访问仍核对最新版', async t => {
+  let calls = 0
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.match(url.pathname, /\/edition\.json$/)
+    assert.equal(options.cache, 'no-cache')
+    const attempt = ++calls
+    if (attempt === 1) return { ok: false }
+    return { ok: true, json: async () => ({ attempt }) }
+  })
+  const failed = requestEdition()
+  assert.equal(requestEdition(), failed)
+  await assert.rejects(failed, /未能载入/)
+  const retry = requestEdition()
+  assert.equal(requestEdition(), retry)
+  assert.deepEqual(await retry, { attempt: 2 })
+  assert.deepEqual(await requestEdition(), { attempt: 3 })
+})
 
 test('旧地址只在明确的页面入口跳转，根路径和项目子路径均不丢参数', () => {
   for (const base of ['https://example.test/', 'https://example.test/chunzhi/']) {

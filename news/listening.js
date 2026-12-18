@@ -1,5 +1,5 @@
 import { currentModule, isMusicHash, pathFor } from './routes.js'
-import { changeNames, playlistRounds, roundTitle } from './playlist.js'
+import { changeNames, playlistRounds, requestEdition, roundTitle } from './playlist.js'
 
 // Only report what the public page actually showed. An observation is not a save time.
 function latestRecord({ edition, stories }) {
@@ -75,8 +75,7 @@ function showRecord(panel, data) {
 // The two static links also work without JS or when the latest edition is unavailable.
 const panel = document.querySelector('.listening')
 if (panel && currentModule() !== 'music') {
-  fetch('../edition.json', { cache: 'no-cache', credentials: 'omit', redirect: 'error' })
-    .then(response => response.ok && response.json())
+  requestEdition()
     .then(data => { if (data && !reader) showRecord(panel, data) })
     .catch(() => {})
 }
@@ -86,10 +85,10 @@ if (panel && currentModule() !== 'music') {
 let entries
 async function notes() {
   if (!entries) {
-    entries = import('./music.js').then(m => m.musicEntries()).catch(error => {
-      entries = null
-      throw error
-    })
+    const request = Promise.all([import('./music-data.js'), requestEdition()])
+      .then(([data, raw]) => data.musicEntries(raw))
+    entries = request
+    request.catch(() => { if (entries === request) entries = null })
   }
   return entries
 }
@@ -108,16 +107,33 @@ export function mountListening(host, tab) {
     history.replaceState(history.state, '', pathFor('music'))
   }
   host.innerHTML = '<p role="status">正在打开纯稚听歌记…</p>'
-  reader = import('./music.js').then(({ mountMusic }) => mountMusic(host, initial, stories => {
+  const onEdition = stories => {
     entries = null
     if (panel) showRecord(panel, { edition: 1, stories })
-  })).catch(() => {
-    reader = null
-    host.innerHTML = '<p role="alert">暂时没能打开听歌记。<a href="../music/">重新打开</a></p>'
-  })
+  }
+  reader = Promise.all([import('./music-view.js'), requestEdition()])
+    .then(([{ mountMusic }, raw]) => mountMusic(host, initial, onEdition, { raw, request: requestEdition }))
+    .catch(() => {
+      reader = null
+      host.innerHTML = '<p role="alert">暂时没能打开听歌记。<a href="../music/">重新打开</a></p>'
+    })
 }
 
 const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\s《》]/g, '')
+// Keep field boundaries: the end of one field must not match the start of the next.
+const searchFields = new WeakMap()
+function fieldsFor(note) {
+  let fields = searchFields.get(note)
+  if (!fields) {
+    fields = [note.title, note.artist, note.who, note.group, note.lead, note.reading, note.fact,
+      note.pagePosition && note.pagePosition + note.title,
+      note.previousPagePosition && note.previousPagePosition + note.title]
+      .map(value => value ? normalize(String(value)) : '')
+    searchFields.set(note, fields)
+  }
+  return fields
+}
+
 export async function musicMatches(container, query, esc) {
   const term = normalize(query)
   if (!term || /https?:\/\//i.test(term)) return
@@ -128,12 +144,9 @@ export async function musicMatches(container, query, esc) {
     return
   }
   if (!container?.isConnected) return
-  const matches = list.filter(n =>
-    [n.title, n.artist, n.who, n.group, n.lead, n.reading, n.fact,
-      n.pagePosition && n.pagePosition + n.title, n.previousPagePosition && n.previousPagePosition + n.title]
-      .some(s => s && normalize(String(s)).includes(term)))
+  const matches = list.filter(n => fieldsFor(n).some(field => field.includes(term)))
   if (!matches.length) return
-  matches.sort((a, b) => Number(normalize(b.title) === term) - Number(normalize(a.title) === term))
+  matches.sort((a, b) => Number(fieldsFor(b)[0] === term) - Number(fieldsFor(a)[0] === term))
   container.className = 'extraSearch'
   container.innerHTML = `<h3>纯稚听歌记 · ${matches.length}</h3>` +
     matches.map(n => `<button class="jump" data-note="${esc(n.key)}">《${esc(n.title)}》 · ${esc(n.who)}　${esc(n.artist)}</button>`).join('')

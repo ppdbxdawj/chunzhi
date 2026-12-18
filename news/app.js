@@ -1,3 +1,4 @@
+import './redirect.js'
 import { previousDay } from './story-log.js'
 import { icon } from './ui-icons.js'
 import { currentModule, legacyTarget, modules, pathFor, siteBase } from './routes.js'
@@ -121,7 +122,7 @@ function savePlace() {
     save('readingSpot', readingSpot)
   }
 }
-function offerPlace() {
+function offerPlace(stories) {
   const item = feed?.items.find((x) => x.id === readingSpot?.id)
   const host = $('#resumeRow')
   if (!host) return
@@ -129,7 +130,7 @@ function offerPlace() {
     !item ||
     !!focusId ||
     !['双人', '全部'].includes(activeTab) ||
-    !currentTabStories().some((x) => item?.id === x.id) ||
+    !stories.some((x) => item.id === x.id) ||
     $('#unread').checked
   if (!host.hidden)
     host.innerHTML = `<button data-act="resumeSpot">上次看到　<strong>${esc(item.title)}</strong></button><button data-act="noSpot" aria-label="关闭续读提示">×</button>`
@@ -960,15 +961,20 @@ function card(t, n, expanded = false) {
   const change = storyUpdate(t, checkpointData, read[t.id], feed.checked)
   const b = badgeMeta(t)
   const allIndex = t.links.every((l) => l.basis === '索引')
-  const platNames = [...new Set(t.links.map((l) => source(l.url)))].join('、')
+  const platforms = new Set()
   const sc = !expanded && typeof discovery !== 'undefined' ? discovery.firstSceneOfStory(t.id) : null
   const links = t.links
     .map((l) => {
       const p = source(l.url)
+      platforms.add(p)
+      const key = openedKey(l)
+      const visited = opened[key]
+      const stamp = dt(l.at)
       const basisNote = l.basis === '索引' ? '仅核公开文案' : l.basis === '编辑' ? '帖内编辑时间' : '原帖可读'
-      return `<a href="${l.url}" class="source p${p}${opened[openedKey(l)] ? ' visited' : ''}" data-key="${openedKey(l)}" target="_blank" rel="noreferrer noopener" data-open="${t.id}" title="${p} · ${dt(l.at)} · ${basisNote}" aria-label="${p} · ${esc(l.label)} · ${dt(l.at)} · ${basisNote}"><b aria-hidden="true">${p === '抖音' ? '♪' : p === '豆瓣' ? '豆' : '红'}</b>${extraLinks.includes(l) ? '<span class="fresh">新补</span>' : ''}${esc(l.label)}${icon(opened[openedKey(l)] ? 'check' : 'up')}</a>`
+      return `<a href="${l.url}" class="source p${p}${visited ? ' visited' : ''}" data-key="${key}" target="_blank" rel="noreferrer noopener" data-open="${t.id}" title="${p} · ${stamp} · ${basisNote}" aria-label="${p} · ${esc(l.label)} · ${stamp} · ${basisNote}"><b aria-hidden="true">${p === '抖音' ? '♪' : p === '豆瓣' ? '豆' : '红'}</b>${extraLinks.includes(l) ? '<span class="fresh">新补</span>' : ''}${esc(l.label)}${icon(visited ? 'check' : 'up')}</a>`
     })
     .join('')
+  const platNames = [...platforms].join('、')
   return `<article data-id="${t.id}" class="${done ? 'read' : ''}"><div class="meta"><span class="pageNo">${String(n + 1).padStart(2, '0')}</span>
   <span class="badge ${b.cls}">${b.label}</span>
   <button class="dateBtn" data-act="sources" title="查看原帖发布时间"><time datetime="${latest(t)}">${dt(latest(t))}</time></button><i></i><span class="metaOrigin" title="${allIndex ? '仅核对公开搜索页文案，完整画面请点进原帖查看' : '点击时间查看每条原帖的核对依据'}">${platNames}${t.links.length > 1 ? ' ' + t.links.length + ' 条' : ''}${allIndex ? ' · 仅核文案' : ''}</span>
@@ -995,8 +1001,16 @@ function unfocus() {
     history.replaceState(null, '', location.pathname)
   }
 }
-function render() {
+// Feed, channels and scene links can settle in any order. Keep their state current
+// but don't build a hidden article list or replace an identical one.
+let listPending = false
+let listMarkup
+function render(force = false) {
   if (!feed) return
+  listPending = !force && $('#homePage').hidden
+  if (listPending) return
+  const stories = focusId ? feed.items.filter(t => t.id === focusId) : currentTabStories()
+  const unread = $('#unread').checked
   $('#list').classList.toggle('brief', compact && !focusId)
   $('.compact').setAttribute('aria-pressed', String(compact))
   $('.compact').title = compact ? '展开正文' : '只看标题'
@@ -1004,7 +1018,7 @@ function render() {
   $('.compact span').textContent = $('.compact').title
   $('.compact').hidden = !!focusId
   collectionLinks()
-  offerPlace()
+  offerPlace(stories)
   const filtered = !!filterLabel(filter)
   $('.filter').classList.toggle('active', filtered || compact || $('#unread').checked)
   document
@@ -1015,11 +1029,7 @@ function render() {
     : filtered
       ? `<span>已筛：${esc(filterLabel(filter))}</span><button data-act="clear">清除筛选 ${icon('close')}</button>`
       : ''
-  const list = focusId
-    ? feed.items.filter((t) => t.id === focusId)
-    : currentTabStories().filter(
-        (t) => !$('#unread').checked || unreadPinned.has(t.id) || !(read[t.id] >= t.rev),
-      )
+  const list = focusId || !unread ? stories : stories.filter(t => unreadPinned.has(t.id) || !(read[t.id] >= t.rev))
   const tabLabels = { 双人: '双人精选', 全部: '全部动态', 收藏: '收藏' }
   for (const b of document.querySelectorAll('.tabbar button')) {
     const on = b.dataset.tab === activeTab && !focusId
@@ -1027,6 +1037,7 @@ function render() {
     b.innerHTML = baseName + (on ? ' <small>' + list.length + '</small>' : '')
   }
   if (!feed.items.length && !focusId) {
+    listMarkup = undefined
     $('#list').innerHTML =
       '<div class="empty">还没有收录话题。<br><button class="line" data-act="refresh">稍后再查</button></div>'
     return
@@ -1042,15 +1053,17 @@ function render() {
           : activeTab === '收藏'
             ? '点话题右上角的书签图标，把想重看的糖收在这里。'
             : '暂时没有可展示的话题。'
-  $('#list').innerHTML = list.length
+  const now = Date.now()
+  const todayLabel = day(now), yesterdayLabel = day(now - 86400000)
+  const markup = list.length
     ? list
         .slice(0, compact ? list.length : size)
         .map((t, i) => {
           const d = latest(t).slice(0, 10)
           const label =
-            d === day()
+            d === todayLabel
               ? '今天'
-              : d === day(Date.now() - 86400000)
+              : d === yesterdayLabel
                 ? '昨天'
                 : Number(d.slice(5, 7)) + ' 月 ' + Number(d.slice(8, 10)) + ' 日'
           const divider =
@@ -1064,6 +1077,10 @@ function render() {
         ? `<button class="line more" data-act="more">再看 ${Math.min(12, list.length - size)} 条 ${icon('add')}</button>`
         : `<div class="fine footlinks">当前展示 ${list.length} 个话题（共 ${count(list)} 条原链）${activeTab === '双人' && !focusId ? ' · <button class="prompt" data-tab="全部">含单人赛况点「全部动态」' + icon('go') + '</button>' : ''}</div>`)
     : `<div class="empty">${empty}<br><button class="line" data-act="reset">看全部动态</button>${filter.platform === '小红书' ? '<div class="chips emptyKeys"><a class="line" target="_blank" rel="noreferrer" href="https://www.xiaohongshu.com/search_result?keyword=%E7%BA%AF%E7%A8%9A">搜小红书</a><button class="line" data-act="copyWord">复制关键词</button></div>' : ''}</div>`
+  if (markup !== listMarkup) {
+    $('#list').innerHTML = markup
+    listMarkup = markup
+  }
 }
 function today() {
   const stamp = day(),
@@ -1118,14 +1135,15 @@ let byRelevance = false
 function search(q, limit = 8) {
   searchSize = limit
   question = q || ''
+  const recent = recentSearch()
   openSheet(
     'ask',
     '搜话题、原片与听歌记',
     `<div class="fine">搜半句梗、歌名、歌手，或直接粘贴抖音、豆瓣、小红书作品长链接。</div>
     <form class="search"><input maxlength="400" aria-label="搜索话题" placeholder="试试「蒜苗原片」「雪山」「8.5」或贴原帖链接" type="search" value="${esc(question)}"><button class="primary" aria-label="查找">${icon('search')}</button></form>
     <div class="recentSearch">${
-      recentSearch().length
-        ? `<div>最近搜过 <button data-act="forgetSearch">清空记录</button></div><div class="chips">${recentSearch()
+      recent.length
+        ? `<div>最近搜过 <button data-act="forgetSearch">清空记录</button></div><div class="chips">${recent
             .map((item) => `<button class="choice" data-q="${esc(item)}">${esc(item)}</button>`)
             .join('')}</div>`
         : ''
@@ -1216,7 +1234,10 @@ function results() {
       (n, v, i) => n + (v.toLowerCase().replace(/\s/g, '').includes(stem || clean) ? [10, 4][i] || 1 : 0),
       0,
     )
-  if (byRelevance) a.items.sort((l, r) => rank(r) - rank(l))
+  if (byRelevance) {
+    const ranks = new Map(a.items.map(item => [item, rank(item)]))
+    a.items.sort((l, r) => ranks.get(r) - ranks.get(l))
+  }
   const searchTools = `<div class="searchTools">${a.items.length > 1 ? `<button data-act="sortSearch">${byRelevance ? '按相关度 ↓' : '按时间 ↓'}</button>` : ''}${question && !/https?:|[?&#=]/i.test(question) && question.length <= 55 ? '<button data-act="shareSearch">复制搜索链接</button>' : ''}</div>`
   const hint = a.alternatives?.length ? `<h3>双人剪辑</h3>${rows(a.alternatives)}` : ''
   const isTodayEmpty =
@@ -1381,10 +1402,16 @@ function start() {
   }
 }
 function show() {
-  const current = Array.from(document.querySelectorAll('#list article')).find(
-    (el) => el.getBoundingClientRect().bottom > 75,
-  )
-  const y = current?.getBoundingClientRect().top
+  let current, y
+  if (scrollY > 400 && !$('#homePage').hidden) {
+    for (const article of document.querySelectorAll('#list article')) {
+      const rect = article.getBoundingClientRect()
+      if (rect.bottom <= 75) continue
+      current = article
+      y = rect.top
+      break
+    }
+  }
   sidebar()
   discovery.update()
   render()
@@ -1607,6 +1634,7 @@ document.addEventListener('click', async (e) => {
   const { tab, act, field, option, preset, q, row, open } = b.dataset
   if (open) {
     syncReading()
+    listMarkup = undefined // The visited icon below is patched directly in the DOM.
     opened[b.dataset.key] = Date.now()
     save('opened', opened)
     for (const el of document.querySelectorAll('a[data-key]'))
@@ -1731,7 +1759,7 @@ document.addEventListener('click', async (e) => {
     case 'noSpot':
       readingSpot = null
       save('readingSpot', null)
-      offerPlace()
+      offerPlace([])
       break
     case 'resumeSpot': {
       const i = currentTabStories().findIndex((x) => x.id === readingSpot?.id)
@@ -1777,6 +1805,7 @@ document.addEventListener('click', async (e) => {
       $('.tabs').scrollIntoView()
       break
     case 'markAll': {
+      if (listPending) render(true)
       const ts = Array.from(document.querySelectorAll('#list article')).map((el) => el.dataset.id)
       if (!ts.length) {
         tip('列表还是空的')
@@ -2083,9 +2112,20 @@ function placeReturn() {
   }
   up.classList.toggle('keepClear', covered)
 }
-window.addEventListener('scroll', placeReturn, { passive: true })
-window.addEventListener('resize', placeReturn)
+let returnFrame
+function scheduleReturn() {
+  if (returnFrame) return
+  returnFrame = requestAnimationFrame(() => {
+    returnFrame = undefined
+    placeReturn()
+  })
+}
+window.addEventListener('scroll', scheduleReturn, { passive: true })
+window.addEventListener('resize', scheduleReturn)
 const studio = startStudio({
+  onHome() {
+    if (listPending) render()
+  },
   scenesFor: (kind, entryId) => (typeof discovery !== 'undefined' ? discovery.forItem(kind, entryId) : []),
   onChannels() {
     renderTeamStatus()

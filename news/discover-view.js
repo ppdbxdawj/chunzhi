@@ -54,6 +54,25 @@ export function discover({
     query = '',
     lastTry = 0
   let progress = cleanProgress(get('scenes', {}))
+  // Look up all appearances in catalog order, including the step offset for the archive.
+  const appearances = new Map()
+  const forItem = (kind, id) => appearances.get(`${kind}:${id}`) || []
+  let indexed = {}
+  function indexScenes(feed) {
+    const { events, archive } = docs()
+    if (indexed.feed === feed && indexed.catalog === catalog &&
+        indexed.events === events && indexed.archive === archive) return
+    table = sceneIndex(catalog, feed, { events, archive })
+    indexed = { feed, catalog, events, archive }
+    appearances.clear()
+    for (const scene of table) {
+      scene.steps.forEach(({ kind, id }, stepIndex) => {
+        const key = `${kind}:${id}`
+        if (!appearances.has(key)) appearances.set(key, [])
+        appearances.get(key).push({ scene, stepIndex, total: scene.steps.length })
+      })
+    }
+  }
   let lastMarked = '',
     reported
   const sync = () => {
@@ -340,10 +359,10 @@ export function discover({
   function update() {
     const f = getFeed()
     if (!f) return
-    if (catalog) table = sceneIndex(catalog, f, docs())
+    if (catalog) indexScenes(f)
     point()
-    const t = recentPicks(f)[0]
-    if ($('#hotTease')) $('#hotTease').textContent = t?.title || '翻翻之前的名场面'
+    const tease = $('#hotTease')
+    if (tease) tease.textContent = recentPicks(f)[0]?.title || '翻翻之前的名场面'
     if (pending && !sheet.open) {
       const page = pending
       pending = null
@@ -528,19 +547,8 @@ export function discover({
       return progress
     },
     matches: (q, excludeId) => findScenes(table, q).filter((m) => m.id !== excludeId).slice(0, 4).map(jump).join(''),
-    related: (id) =>
-      table
-        .filter((m) => m.steps.some((s) => s.kind === 'story' && s.id === id))
-        .map(jump)
-        .join(''),
-    firstSceneOfStory: (id) =>
-      table.find((m) => m.steps.some((s) => s.kind === 'story' && s.id === id)) || null,
-    forItem: (kind, id) =>
-      table
-        .map((m) => {
-          const idx = m.steps.findIndex((s) => s.kind === kind && s.id === id)
-          return idx < 0 ? null : { scene: m, stepIndex: idx, total: m.steps.length }
-        })
-        .filter(Boolean),
+    related: id => forItem('story', id).map(({ scene }) => jump(scene)).join(''),
+    firstSceneOfStory: id => forItem('story', id)[0]?.scene || null,
+    forItem,
   }
 }

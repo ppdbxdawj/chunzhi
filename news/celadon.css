@@ -579,7 +579,7 @@ header .mine svg { width: 17px; height: 17px; color: var(--green); }
 .cornerPicture {
   display: block;
   aspect-ratio: 3 / 2;
-  background: url('./postcards.webp') top left / 200% 200%;
+  background: url('./postcard-0.webp') center / 100% 100% no-repeat;
   border-radius: 15px;
 }
 .cornerNote {

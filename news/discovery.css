@@ -756,7 +756,7 @@ html[data-size='large'] .sceneGrid .sceneCard em {
   margin: 14px 0;
 }
 .makeCard i {
-  background: url('./postcards.webp') 0.6% 0.6% /202% 202%;
+  background: url('./postcard-0.webp') 61.2% 61.2% / 101% 101%;
   aspect-ratio: 1.5;
   border-radius: 10px;
   box-shadow: 0 0 0 1px var(--rim), 0 2px 5px #08283833;

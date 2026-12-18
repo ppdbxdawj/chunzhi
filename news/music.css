@@ -20,13 +20,13 @@
   --edge: clamp(4px, .6vw, 7px);
   --inset: 14px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   color: var(--copy);
   background: color-mix(in srgb, var(--rim) 22%, transparent);
   border: 1px solid var(--rim, #ffffffce);
   box-shadow: var(--glass-edge, inset 1px 1px 1px white, 0 4px 16px #30586a20);
   border-radius: calc(var(--inset) + var(--edge) + 1px);
-  padding: 0 var(--edge) var(--edge);
+  padding: var(--edge);
   margin: 0 auto;
   max-width: 1176px;
   overflow-wrap: anywhere;
@@ -40,12 +40,12 @@
   color-scheme: dark;
 }
 .music[data-size='large'] { font-size: 1.1875rem; }
-/* Keep the reflection the size of the title band, even on a long timeline. */
+/* Keep the reflection the size of the hero band, even on a long timeline. */
 .music::before {
   content: '';
-  grid-area: 1 / 1 / 2 / -1;
-  margin-inline: calc(-1 * var(--edge));
-  margin-bottom: calc(-1 * var(--inset));
+  grid-area: 1 / 1;
+  margin: calc(-1 * var(--edge));
+  margin-bottom: 0;
   border-radius: inherit;
   background: var(--glass);
   opacity: .7;
@@ -59,8 +59,6 @@
 }
 .music > [role='tabpanel'] {
   z-index: 0;
-  border-radius: var(--inset) var(--inset) 0 0;
-  box-shadow: inset 0 1px 0 var(--rim), 0 -1px 0 #45798921;
 }
 h1, h2, h3, p, blockquote { margin: 0; }
 h1, h2, h3, b, strong { font-weight: 600; }
@@ -110,13 +108,94 @@ svg { flex: none; }
   justify-content: space-between;
 }
 .musicTitle, .trackTop { align-items: baseline; }
-.musicTitle, .tabbar { z-index: 0; }
-.musicTitle {
+.musicHero {
   grid-area: 1 / 1;
-  align-self: center;
-  padding: 20px 0 20px var(--pad);
+  position: relative;
+  z-index: 0;
+  min-width: 0;
+  overflow: clip;
+  border-radius: var(--inset) var(--inset) 0 0;
+  box-shadow: inset 0 1px 0 var(--rim), 0 -1px 0 #45798921;
+}
+.heroScene {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: clamp(168px, 16.5vw, 214px);
+  display: flex;
+  align-items: center;
+  background: linear-gradient(125deg, #f3fcfe 0%, #e7f8fb 42%, #d4f1f6 100%);
+}
+.heroScene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #f7fdfee6 0%, #f3fcfecc 28%, #eef9fb40 48%, transparent 66%),
+    linear-gradient(0deg, #f6fdfec2 0%, transparent 18%);
+  box-shadow: inset 0 1px 0 #ffffffeb;
+}
+.heroArt {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  z-index: 0;
+  cursor: zoom-in;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 10%, #000 34%);
+  mask-image: linear-gradient(90deg, transparent 0%, transparent 10%, #000 34%);
+}
+.music[data-theme='night'] .heroScene {
+  background: linear-gradient(128deg, #0d333d 0%, #103b46 52%, #134652 100%);
+}
+.music[data-theme='night'] .heroArt {
+  filter: brightness(.78) saturate(.92) contrast(1.05);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 16%, #0000004d 34%, #000000cc 52%, #000 66%);
+  mask-image: linear-gradient(90deg, transparent 0%, transparent 16%, #0000004d 34%, #000000cc 52%, #000 66%);
+}
+.music[data-theme='night'] .heroScene::after {
+  background:
+    linear-gradient(90deg, #0d333de0 0%, #0e3640a8 32%, #0f3a4526 58%, transparent 78%),
+    linear-gradient(0deg, #123e48d8 0%, transparent 22%);
+  box-shadow: inset 0 1px 0 #d4f4f833;
+}
+.musicTitle {
+  position: relative;
+  z-index: 1;
+  padding: 20px var(--pad);
+  max-width: min(56%, 34em);
   line-height: 1.4;
 }
+.heroLead {
+  flex-basis: 100%;
+  font-size: .88em;
+  color: var(--copy);
+  margin-top: 2px;
+}
+.heroDock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  padding: 0 var(--pad);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--wash) 55%, var(--sheet)), var(--reader, var(--sheet)));
+  border-top: 1px solid color-mix(in srgb, var(--rim) 85%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+.artOpen {
+  font-size: .86em;
+  font-weight: 500;
+  color: var(--teal);
+  gap: 0;
+  padding-inline: 8px;
+  border-radius: 999px;
+}
+.artOpen:hover { text-decoration: underline; text-underline-offset: 4px; }
 .musicTitle span, .playWhen, .countLine, .moveDate, .editionTop, .playExplain, .editionHelp,
 .playEnd, .qingNote, .qingCaption, .slotGuide, .updated, .editionKicker, .sheetFoot, .dayArchive, .muted,
 .positionMeta, .shareSheet section > div:last-child {
@@ -124,10 +203,7 @@ svg { flex: none; }
   color: var(--hint);
 }
 .tabbar {
-  grid-area: 1 / 2;
-  align-self: center;
   gap: clamp(18px, 2.2vw, 28px);
-  margin-inline: 8px var(--pad);
 }
 .tabbar button { position: relative; font-weight: 500; color: var(--copy); }
 .tabbar button[aria-selected='true'] { color: var(--teal); font-weight: 600; }
@@ -547,6 +623,48 @@ blockquote { background: var(--wash); border-left: 3px solid var(--teal); margin
 .shareSheet { width: min(25em, calc(100vw - 24px)); text-align: left; }
 .shareSheet input { display: block; width: 100%; margin-block: 12px; }
 .shareSheet section > div:last-child { margin-top: 8px; }
+dialog.artDialog { width: min(94vw, 1100px); }
+.artDialog .inside { padding: clamp(10px, 1.8vw, 18px); }
+.artScene {
+  overflow: auto;
+  max-height: 64dvh;
+  border-radius: 12px;
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.artScene img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  cursor: zoom-in;
+}
+.artScene img.near {
+  width: max(185%, 1080px);
+  cursor: zoom-out;
+}
+.artControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+.artCaption { font-size: .88em; color: var(--hint); }
+.artZoom {
+  padding: 0 16px;
+  border-radius: 24px;
+  background: var(--wash);
+  font-size: .9em;
+  font-weight: 500;
+}
+.artZoom[aria-pressed='true'] {
+  background: var(--selected);
+  color: var(--ink);
+}
 footer { justify-content: center; gap: 0 18px; border-top: 1px solid var(--line); padding-block: 8px; font-size: .88em; border-radius: 0 0 var(--inset) var(--inset); }
 
 @media (min-width: 761px) {
@@ -589,8 +707,40 @@ footer { justify-content: center; gap: 0 18px; border-top: 1px solid var(--line)
   [role='tabpanel'] :is(button, a, select, summary, input) { scroll-margin-bottom: 68px; }
 }
 @media (max-width: 760px) {
-  .musicTitle { padding-block: 12px; }
+  .heroScene { min-height: clamp(132px, 37vw, 168px); }
+  .heroArt {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 86% 50%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 14%, #000 44%);
+    mask-image: linear-gradient(90deg, transparent 0%, transparent 14%, #000 44%);
+  }
+  .music[data-theme='night'] .heroArt {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 22%, #00000073 42%, #000 62%);
+    mask-image: linear-gradient(90deg, transparent 0%, transparent 22%, #00000073 42%, #000 62%);
+  }
+  .heroScene::after {
+    background:
+      linear-gradient(90deg, #f7fdfeed 0%, #f3fcfed9 32%, #eef9fb4d 50%, transparent 66%),
+      linear-gradient(0deg, #f6fdfec7 0%, transparent 20%);
+  }
+  .music[data-theme='night'] .heroScene::after {
+    background:
+      linear-gradient(90deg, #0d333df2 0%, #0e3640d6 34%, #0f3a454d 54%, transparent 74%),
+      linear-gradient(0deg, #123e48dc 0%, transparent 22%);
+  }
+  .musicTitle {
+    max-width: 55%;
+    padding-block: 14px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .heroLead { display: none; }
   h1 { font-size: 1.55em; }
+  dialog.artDialog { width: calc(100vw - 16px); }
   .playSearch { width: 100%; }
   .playWhen { gap: 0 10px; padding-top: 0; }
   .round { padding-left: 18px; }
@@ -666,8 +816,8 @@ footer { justify-content: center; gap: 0 18px; border-top: 1px solid var(--line)
   .storyHunt button { padding-inline: 6px; }
 }
 @media (max-width: 480px) {
-  .music[data-size='large'] .musicTitle { flex-direction: column; gap: 2px; }
-  .tabbar { gap: 12px; }
+  .artOpen span { display: none; }
+  .tabbar { gap: 14px; }
   .music[data-size='large'] .roundMeta time { flex-basis: 100%; }
   .story { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; }
   .story .copy { display: contents; }
@@ -685,9 +835,12 @@ footer { justify-content: center; gap: 0 18px; border-top: 1px solid var(--line)
   .slotFold { padding-inline: 8px; }
 }
 @media (max-width: 375px) {
-  .musicTitle { flex-direction: column; gap: 2px; }
-  .tabbar { gap: 8px; font-size: .93em; }
-  h1 { font-size: min(1.5em, 8vw); }
+  .heroScene { min-height: 126px; }
+  .heroArt { object-position: 84% 50%; }
+  .musicTitle { max-width: 53%; flex-direction: column; gap: 2px; }
+  .tabbar { gap: 10px; font-size: .93em; }
+  h1 { font-size: min(1.38em, 6.4vw); }
+  .music[data-size='large'] .musicTitle h1 { font-size: 1.16em; }
   .music[data-size='large'] .whenIntro svg, .music[data-size='large'] .playSelect svg:first-child { display: none; }
   .whoTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .playMode button { padding-inline: 4px; font-size: .84em; }

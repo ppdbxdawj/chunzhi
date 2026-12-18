@@ -156,7 +156,7 @@ footer {
 }
 .art {
   display: block;
-  background-image: url('postcards.webp');
+  background-image: url('postcards-preview.webp');
   background-size: 200% 200%;
   background-position: 0 0;
   background-repeat: no-repeat;
@@ -164,10 +164,15 @@ footer {
   border-radius: 8px;
   box-shadow: 0 0 0 1px #88acb4, 0 0 0 3px var(--rim), 1px 3px 6px #12394326;
 }
-#hero {
+#hero.art {
+  background-size: 100% 100%;
+  background-image: url('postcard-0.webp');
   border-radius: 10px;
   box-shadow: 0 0 0 1px #88acb4, -1px -1px 0 3px var(--rim), 0 0 0 4px #9ab7c284, 2px 6px 10px #12394336;
 }
+#hero.pos1 { background-image: url('postcard-1.webp'); }
+#hero.pos2 { background-image: url('postcard-2.webp'); }
+#hero.pos3 { background-image: url('postcard-3.webp'); }
 .pos1 {
   background-position: 100% 0;
 }
