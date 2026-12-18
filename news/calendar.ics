@@ -21,18 +21,18 @@ URL:https://ppdbxdawj.github.io/chunzhi/news/?event=meet
 END:VEVENT
 BEGIN:VEVENT
 UID:final@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261216T141900Z
-LAST-MODIFIED:20261216T141900Z
-SEQUENCE:0
+DTSTAMP:20261218T134300Z
+LAST-MODIFIED:20261218T134300Z
+SEQUENCE:1
 DTSTART;VALUE=DATE:20261226
 DTEND;VALUE=DATE:20261228
-SUMMARY:刺激杯总决赛，周末在南京打两天
+SUMMARY:南京刺激杯总决赛，联赛公布了开票安排
 LOCATION:南京 · 刺激杯
-DESCRIPTION:春至 · 赛事 · 比赛\n比赛在南京国际博览中心
- 三期举行。25 日先比单挑王，26 日和 27 日才是四人赛。
- 想查哪支队已经拿到名额，翻 16 日的首轮赛果。具体谁
- 上场，等俱乐部的首发名单。\nhttps://ppdbxdawj.github.io/chunz
- hi/news/?event=final
+DESCRIPTION:春至 · 赛事 · 比赛\n12 月 26 日和 27 日在南京国
+ 际博览中心三期打四人赛，25 日的单挑王另算。联赛公
+ 告写明 12 月 18 日 14 点开票，指定购票渠道为同程旅行
+ 。现场嘉年华的入场规则另看活动说明。\nhttps://ppdbxdawj.
+ github.io/chunzhi/news/?event=final
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=final
 END:VEVENT
 BEGIN:VEVENT
@@ -52,17 +52,18 @@ URL:https://ppdbxdawj.github.io/chunzhi/news/?event=tea
 END:VEVENT
 BEGIN:VEVENT
 UID:duel-online@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261216T141900Z
-LAST-MODIFIED:20261216T141900Z
-SEQUENCE:0
+DTSTAMP:20261218T134300Z
+LAST-MODIFIED:20261218T134300Z
+SEQUENCE:1
 DTSTART;VALUE=DATE:20261219
 DTEND;VALUE=DATE:20261222
-SUMMARY:单挑王接下来三天，去选手自己的直播间看
+SUMMARY:单挑王线上赛对阵图出了，先看第一组和第五组
 LOCATION:单挑王 · 选手直播间
-DESCRIPTION:春至 · 赛事 · 比赛\n19 日十六进八，20 日八进
- 四，21 日打半决赛。联赛说这三天都在线上比，具体对
- 阵和开播时间等当天的赛程。\nhttps://ppdbxdawj.github.io/chunz
- hi/news/?event=duel-online
+DESCRIPTION:春至 · 赛事 · 比赛\n12 月 19 日打十六进八，20 
+ 日八进四，21 日半决赛，都在选手个人直播间看。想知
+ 道对手怎么定的，可以对着分组图看选人环节。具体开
+ 播时间等联赛通知。\nhttps://ppdbxdawj.github.io/chunzhi/news/?eve
+ nt=duel-online
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=duel-online
 END:VEVENT
 BEGIN:VEVENT
@@ -139,5 +140,20 @@ DESCRIPTION:春至 · 双人 · 活动\n芒果 TV 的下期预告点到了
  这段先看预告，12 月 24 日的正片还没播。\nhttps://ppdbxdawj
  .github.io/chunzhi/news/?event=show-dec24
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=show-dec24
+END:VEVENT
+BEGIN:VEVENT
+UID:bai-hunan-ny@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261218T134300Z
+LAST-MODIFIED:20261218T134300Z
+SEQUENCE:0
+DTSTART:20261231T113000Z
+SUMMARY:白小纯确认参加湖南卫视跨年演唱会
+LOCATION:广州南沙 · 湖南卫视跨年演唱会
+DESCRIPTION:春至 · 白小纯 · 活动\n湖南卫视公布的首批阵
+ 容里有白小纯。他在自己的微博里提到《后会友期》，
+ 也和大家约好 12 月 31 日在广州南沙见。19:30 是晚会开播
+ 时间，小纯几点出场还要等节目单。\nhttps://ppdbxdawj.github
+ .io/chunzhi/news/?event=bai-hunan-ny
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=bai-hunan-ny
 END:VEVENT
 END:VCALENDAR
