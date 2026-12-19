@@ -1,5 +1,9 @@
 // Shared by the reader, the publisher and the local agent. No network calls.
-export const home = 'https://ppdbxdawj.github.io/chunzhi/news/'
+// Canonical public site root for human-facing pages.
+export const siteUrl = 'https://ppdbxdawj.github.io/chunzhi/'
+// Long-lived machine data / feed / asset base (/news/). Exported as `home` for backward compatibility.
+export const dataBase = 'https://ppdbxdawj.github.io/chunzhi/news/'
+export const home = dataBase
 export const platforms = ['抖音', '豆瓣', '小红书']
 export const categories = ['新糖', '动态', '二创', '补课']
 export const status = ['原帖可读', '公开索引', '暂时受限', '未检出', '未完成']
@@ -99,7 +103,20 @@ export function changed(f, seen = {}) {
     removed: f.removed.filter((t) => seen[t.id] && t.rev > seen[t.id]),
   }
 }
-export const linkFor = (t) => home + '?id=' + encodeURIComponent(t.id)
+export const pageUrl = (path = '') => siteUrl + String(path).replace(/^\/+/, '')
+export const linkFor = (t) => siteUrl + '?id=' + encodeURIComponent(t.id)
+// Preserved strictly for existing RSS <guid isPermaLink="true"> stability so readers never re-deliver.
+export const legacyTopicGuid = (t) => dataBase + '?id=' + encodeURIComponent(t.id)
+export const legacyReportGuid = (period, date) =>
+  dataBase + '?report=' + encodeURIComponent(period) + '&date=' + encodeURIComponent(date)
+export const reportUrl = (period, date) =>
+  siteUrl + 'reports/?report=' + encodeURIComponent(period) + (date ? '&date=' + encodeURIComponent(date) : '')
+export const eventUrl = (id) => siteUrl + 'calendar/?event=' + encodeURIComponent(id)
+export const archiveUrl = (id) => siteUrl + 'archive/?archive=' + encodeURIComponent(id)
+export const momentUrl = (id) => siteUrl + 'moments/?moment=' + encodeURIComponent(id)
+export const bookUrl = (slug) => siteUrl + '?book=' + encodeURIComponent(slug)
+export const searchUrl = (q) => siteUrl + 'search/?q=' + encodeURIComponent(q)
+export const highlightsUrl = (hours) => siteUrl + 'highlights/?hours=' + encodeURIComponent(hours)
 // Search aliases are kept here so the web page, CLI and MCP resolve the same phrases.
 export const defaultAliases = {
   'team-mic': '白小纯 青稚 哄 安慰 白小纯被哄 队内语音 天霸麦霸 十二期 第12期',

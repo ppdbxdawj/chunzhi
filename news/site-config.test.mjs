@@ -13,8 +13,9 @@ import {
   getSiteConfig,
   getDynamicReaderPaths,
   resetSiteConfig,
+  safeOutletHref,
 } from './site-config.js'
-import { applyExtrasToDom, chineseCount, formatBodyWithHighlights } from './extras-live.js'
+import { applyExtrasToDom, chineseCount, formatBodyWithHighlights } from '../src/features/extras/extras-live.js'
 
 const seedConfig = JSON.parse(readFileSync(new URL('./site-config.json', import.meta.url), 'utf8'))
 const feedDoc = JSON.parse(readFileSync(new URL('./feed.json', import.meta.url), 'utf8'))
@@ -296,4 +297,14 @@ test('模块 4：大事记与领嗑员增量 DOM 注入保持日期升序、更�
     shelf.children.map((c) => c.id),
     ['new-reactor', 'others'],
   )
+  assert.match(timeline.children[1].innerHTML, /moments\/\?moment=snow-talk/)
+  assert.equal(safeOutletHref('milestones/#snow'), true)
+  assert.equal(safeOutletHref('calendar/?event=cup'), true)
+  assert.equal(safeOutletHref('agent/push/#setup'), true)
+  assert.equal(safeOutletHref('milestones.html#snow'), true)
+  assert.equal(safeOutletHref('./?moment=snow-talk'), true)
+  assert.equal(safeOutletHref('../milestones/#snow'), false)
+  assert.equal(safeOutletHref('unknown-dir/#x'), false)
+  assert.equal(safeOutletHref('javascript:alert(1)'), false)
+  assert.equal(safeOutletHref('calendar/?token=abc'), false)
 })

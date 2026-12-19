@@ -1,0 +1,59 @@
+{
+  "schema": 2,
+  "id": "2026-12-15T23:11:47",
+  "safeId": "2026-12-15T23-11-47",
+  "playlistId": "bai",
+  "who": "白小纯",
+  "month": "2026-12",
+  "observedAt": "2026-12-15T23:11:47+08:00",
+  "previousSnapshotId": "2026-12-14T19:48:06",
+  "previousAt": "2026-12-14T19:48:06+08:00",
+  "kind": "update",
+  "coverage": "partial",
+  "substantive": true,
+  "metaChanged": false,
+  "snapshotPath": null,
+  "counts": {
+    "added": 1,
+    "missing": 0,
+    "windowEvicted": 0,
+    "moved": 0,
+    "shifted": 98,
+    "shifts": 1,
+    "metadataChanges": 0
+  },
+  "diff": {
+    "headline": "《坦荡赤子书》 · #1",
+    "badge": "首次出现",
+    "detail": "《过度理解》#1 → #2，原 1–98 项顺延至 2–99",
+    "summary": "《过度理解》从第 1 项移到第 2 项，原第 1–98 项整体顺延一位。",
+    "focusKey": "note-b32af7e0-1219-42b7-90b0-3f396766cb5f",
+    "focusTitle": "《坦荡赤子书》",
+    "focusPos": 1,
+    "added": [
+      {
+        "title": "坦荡赤子书",
+        "artist": "可问春风（页面署名，白小纯个人曲）",
+        "pos": 1,
+        "kind": "video",
+        "noteKey": "note-b32af7e0-1219-42b7-90b0-3f396766cb5f"
+      }
+    ],
+    "missing": [],
+    "windowEvicted": [],
+    "moved": [],
+    "shifts": [
+      {
+        "fromStart": 1,
+        "fromEnd": 98,
+        "toStart": 2,
+        "toEnd": 99,
+        "delta": 1,
+        "anchorTitle": "过度理解",
+        "anchorFrom": 1,
+        "anchorTo": 2
+      }
+    ]
+  },
+  "shiftedMoves": []
+}

@@ -5,7 +5,8 @@ import { mkdtemp, readdir, readFile, rm, stat, utimes, writeFile } from 'node:fs
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { makeIssues, renderIssues } from './issues.mjs'
-import { home, validate } from './core.js'
+import { deriveAll } from './derive-data.mjs'
+import { dataBase, home, legacyReportGuid, reportUrl, siteUrl, validate } from './core.js'
 
 const checked = '2025-02-18T10:00+08:00'
 const now = '2025-02-18T11:10+08:00'
@@ -34,7 +35,7 @@ const doc = (items = []) => ({
   removed: [],
 })
 const dates = (rows) => rows.map((i) => i.start)
-const urlFor = (period, start) => home + '?report=' + period + '&date=' + start
+const urlFor = (period, start) => reportUrl(period, start)
 
 test('跨年周按周一归档，今日、本周、本月还没结束，不提前刊发', () => {
   const feed = doc([
@@ -109,20 +110,23 @@ test('公开动态、仅有索引的线索和回看不混在一起。标题和�
   for (const contents of Object.values(files)) assert.doesNotMatch(contents, /6 比 0|冠军|甲队赢了/)
 })
 
-test('RSS 使用稳定的站内链接、刊号与原帖地址，描述中的 HTML 与 XML 分别编码', () => {
+test('RSS 使用正式页面链接与锁定历史 GUID，描述中的 HTML 与 XML 分别编码', () => {
   const original = post(5, '2025-02-02')
   const feed = doc([story(5, [original], { title: 'A & B 的 “&lt;script&gt;” 和 "引号" 🐇' })])
   const files = renderIssues(validate(feed), now)
   const xml = files['daily.xml']
-  const encoded = home + '?report=day&amp;date=2025-02-02'
-  assert.ok(xml.includes('<guid isPermaLink="true">' + encoded + '</guid>'))
-  assert.ok(xml.includes('<link>' + encoded + '</link>'))
+  const canonicalEncoded = siteUrl + 'reports/?report=day&amp;date=2025-02-02'
+  const guidEncoded = legacyReportGuid('day', '2025-02-02').replaceAll('&', '&amp;')
+  assert.ok(xml.includes('<link>' + siteUrl + '</link>'))
+  assert.ok(xml.includes('<atom:link href="' + dataBase + 'daily.xml" rel="self" type="application/rss+xml" />'))
+  assert.ok(xml.includes('<guid isPermaLink="true">' + guidEncoded + '</guid>'))
+  assert.ok(xml.includes('<link>' + canonicalEncoded + '</link>'))
   assert.ok(xml.includes('<pubDate>Sun, 02 Feb 2025 15:59:59 GMT</pubDate>'))
   assert.ok(xml.includes('A &amp;amp; B'))
   assert.ok(xml.includes('&amp;amp;lt;script&amp;amp;gt;'))
   assert.ok(xml.includes('🐇'))
   assert.ok(xml.includes('href=&quot;' + original.url + '&quot;'))
-  assert.ok(xml.includes('href=&quot;' + home + '?report=day&amp;amp;date=2025-02-02&quot;'))
+  assert.ok(xml.includes('href=&quot;' + siteUrl + 'reports/?report=day&amp;amp;date=2025-02-02&quot;'))
   assert.doesNotMatch(xml, /<script|<a href=|<li>/)
   assert.deepEqual(JSON.parse(files['issues.json']), makeIssues(feed, now))
   const bad = structuredClone(feed)
@@ -217,4 +221,186 @@ test('订阅读者先看双人剪辑。跨日的同一话题只介绍本日那�
   assert.doesNotMatch(JSON.stringify(older), /互相照应|7719643796125124708/)
   const rss = renderIssues(feed, now)['daily.xml']
   assert.ok(rss.indexOf('互相照应') >= 0 && rss.indexOf('互相照应') < rss.indexOf('单人公开动态'))
+})
+
+test('derive-data.mjs 锚定已有刊期与核对时间，不因时钟或旧 checked 丢失已同步日报且锁定 GUID', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'derive-test-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const feed = doc([story(1, [post(1, '2025-02-17')])])
+  // Simulate feed.checked earlier than the closed 2025-02-17 daily issue already synced to issues.json
+  const earlierFeed = { ...feed, checked: '2025-02-17T22:00+08:00', items: [{ ...feed.items[0], updated: '2025-02-17T22:00+08:00' }] }
+  await writeFile(join(root, 'feed.json'), JSON.stringify(earlierFeed))
+  const synced = renderIssues(earlierFeed, '2025-02-18T01:00+08:00')
+  for (const [k, v] of Object.entries(synced)) await writeFile(join(root, k), v)
+  const checkRes = await deriveAll({ dir: root, targets: ['rss', 'issues'], write: true })
+  assert.ok(checkRes.unchanged.includes('news/issues.json'))
+  assert.ok(checkRes.unchanged.includes('news/daily.xml'))
+  assert.equal(JSON.parse(await readFile(join(root, 'issues.json'), 'utf8')).daily[0].start, '2025-02-17')
+  // Second run is strictly idempotent
+  const second = await deriveAll({ dir: root, targets: ['rss', 'issues'], write: false })
+  assert.deepEqual(second.changed, [])
+  // Passing an older explicit --now that would drop 2025-02-17 must be rejected
+  await assert.rejects(() => deriveAll({ dir: root, targets: ['issues'], now: '2025-02-17T18:00+08:00', write: false }), /减少|丢失/)
+})
+
+test('derive-data.mjs 允许 RSS 满 40 条正常滚动，仍拦截未满缩减、非尾部删除与换 ID', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'derive-rss-roll-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const makeItems = (count, startIdx = 1) =>
+    Array.from({ length: count }, (_, idx) => {
+      const n = startIdx + idx
+      const date = new Date(Date.UTC(2025, 0, 1) + n * 86400000).toISOString().slice(0, 10)
+      return story(n, [post(n, date, '12:00')])
+    })
+  const base40 = doc(makeItems(40, 1))
+  base40.checked = '2025-03-01T12:00+08:00'
+  await writeFile(join(root, 'feed.json'), JSON.stringify(base40))
+  const first = await deriveAll({ dir: root, targets: ['rss'], write: true })
+  assert.deepEqual(first.changed, ['news/rss.xml'])
+  // Idempotent second run
+  assert.deepEqual((await deriveAll({ dir: root, targets: ['rss'], write: false })).changed, [])
+
+  // Normal rolling: adding 2 newer topics evicts the 2 oldest tail items (t1, t2) while keeping cap 40
+  const rolled = doc(makeItems(42, 1))
+  rolled.checked = '2025-03-05T12:00+08:00'
+  await writeFile(join(root, 'feed.json'), JSON.stringify(rolled))
+  const rollRes = await deriveAll({ dir: root, targets: ['rss'], write: true })
+  assert.deepEqual(rollRes.changed, ['news/rss.xml'])
+  const rolledXml = await readFile(join(root, 'rss.xml'), 'utf8')
+  assert.ok(rolledXml.includes('https://ppdbxdawj.github.io/chunzhi/news/?id=paper-test-42'))
+  assert.ok(!rolledXml.includes('https://ppdbxdawj.github.io/chunzhi/news/?id=paper-test-1<'))
+
+  // Regression guard 1: renaming a middle topic ID (paper-test-25 -> paper-test-25renamed) must be rejected
+  const renamedMid = structuredClone(rolled)
+  renamedMid.items.find((x) => x.id === 'paper-test-25').id = 'paper-test-25renamed'
+  await writeFile(join(root, 'feed.json'), JSON.stringify(renamedMid))
+  await assert.rejects(() => deriveAll({ dir: root, targets: ['rss'], write: false }), /非尾部滚动|换 ID|缺失/)
+
+  // Regression guard 2: renaming the oldest tail topic in-place (same pubDate, no newer item) must be rejected
+  const renamedTail = structuredClone(rolled)
+  renamedTail.items.find((x) => x.id === 'paper-test-3').id = 'paper-test-3renamed'
+  await writeFile(join(root, 'feed.json'), JSON.stringify(renamedTail))
+  await assert.rejects(() => deriveAll({ dir: root, targets: ['rss'], write: false }), /无足够更新条目|缺失/)
+
+  // Regression guard 3: shrinking below 40 must be rejected
+  const shrunk = doc(makeItems(38, 5))
+  shrunk.checked = '2025-03-06T12:00+08:00'
+  await writeFile(join(root, 'feed.json'), JSON.stringify(shrunk))
+  await assert.rejects(() => deriveAll({ dir: root, targets: ['rss'], write: false }), /数量意外减少/)
+})
+
+test('derive-data.mjs 允许日/周/月报满 30/12/12 期正常滚动，仍拦截回退丢最新期与删中间期', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'derive-issues-roll-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  // Build 40 distinct months/weeks/days (15th of each month from 2021-01 to 2024-04) so daily=30, weekly=12, monthly=12 are all at cap
+  const baseChecked = '2024-05-02T01:00+08:00'
+  const items40 = Array.from({ length: 40 }, (_, i) => {
+    const date = new Date(Date.UTC(2021, i, 15)).toISOString().slice(0, 10)
+    return story(i + 1, [post(i + 1, date, '12:00')], { updated: baseChecked })
+  })
+  const baseFeed = { ...doc(items40), checked: baseChecked }
+  await writeFile(join(root, 'feed.json'), JSON.stringify(baseFeed))
+  await deriveAll({ dir: root, targets: ['issues'], write: true })
+  const snap1 = JSON.parse(await readFile(join(root, 'issues.json'), 'utf8'))
+  assert.equal(snap1.daily.length, 30)
+  assert.equal(snap1.weekly.length, 12)
+  assert.equal(snap1.monthly.length, 12)
+  assert.deepEqual((await deriveAll({ dir: root, targets: ['issues'], write: false })).changed, [])
+
+  // Normal rolling: add 2024-05-15 post and advance checked past 2024-06-01 -> all 3 series roll forward by 1
+  const nextChecked = '2024-06-02T01:00+08:00'
+  const items41 = [...items40, story(41, [post(41, '2024-05-15', '12:00')], { updated: nextChecked })]
+  const nextFeed = { ...doc(items41), checked: nextChecked }
+  await writeFile(join(root, 'feed.json'), JSON.stringify(nextFeed))
+  const rollRes = await deriveAll({ dir: root, targets: ['issues'], write: true })
+  assert.equal(rollRes.changed.length, 4)
+  const snap2 = JSON.parse(await readFile(join(root, 'issues.json'), 'utf8'))
+  assert.equal(snap2.daily[0].start, '2024-05-15')
+  assert.equal(snap2.monthly[0].start, '2024-05-01')
+  assert.equal(snap2.daily.length, 30)
+  assert.equal(snap2.weekly.length, 12)
+  assert.equal(snap2.monthly.length, 12)
+
+  // Regression guard 1: older --now dropping newest closed issue (2024-05-15) while oldest re-enters (still len 30!) must be rejected
+  await assert.rejects(
+    () => deriveAll({ dir: root, targets: ['issues'], now: '2024-05-15T18:00+08:00', write: false }),
+    /非尾部滚动丢失既有刊期/,
+  )
+
+  // Regression guard 2: deleting a middle issue (2024-01-15) even though older day backfills cap to 30 must be rejected
+  const missingMid = { ...doc(items41.filter((x) => !x.links[0].at.startsWith('2024-01-15'))), checked: nextChecked }
+  await writeFile(join(root, 'feed.json'), JSON.stringify(missingMid))
+  await assert.rejects(() => deriveAll({ dir: root, targets: ['issues'], write: false }), /非尾部滚动丢失既有刊期/)
+})
+
+test('derive-data.mjs 允许日历新增与既有 UID 升版前进，仍拦截 SEQUENCE/DTSTAMP 回退与 UID 换 ID', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'derive-cal-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const baseEvents = {
+    schema: 1,
+    checked: '2025-02-10T10:00+08:00',
+    items: [
+      {
+        id: 'meet-a',
+        kind: '活动',
+        who: 'both',
+        tag: '名单已公布',
+        place: '上海',
+        title: '线下见面会',
+        body: '公开官宣场次。',
+        hint: '等具体时间表',
+        refs: [['官博公告', 'https://www.sina.cn/news/detail/5376426396354766.html']],
+        export: true,
+        date: '2025-03-01',
+        time: '14:00',
+        rev: 1,
+        stage: 'lineup',
+        relation: '同一活动',
+        updated: '2025-02-10T10:00+08:00',
+      },
+    ],
+  }
+  await writeFile(join(root, 'events.json'), JSON.stringify(baseEvents))
+  const first = await deriveAll({ dir: root, targets: ['calendar'], write: true })
+  assert.deepEqual(first.changed, ['news/calendar.ics'])
+  assert.deepEqual((await deriveAll({ dir: root, targets: ['calendar'], write: false })).changed, [])
+
+  // Normal revision + new event: rev 1 -> 2 (SEQUENCE 0 -> 1), updated moves forward, plus new event meet-b
+  const revised = structuredClone(baseEvents)
+  revised.checked = '2025-02-12T10:00+08:00'
+  revised.items[0].rev = 2
+  revised.items[0].place = '上海梅奔'
+  revised.items[0].updated = '2025-02-12T10:00+08:00'
+  revised.items.push({
+    ...structuredClone(baseEvents.items[0]),
+    id: 'meet-b',
+    title: '第二场活动',
+    date: '2025-03-10',
+    rev: 1,
+    updated: '2025-02-12T10:00+08:00',
+  })
+  await writeFile(join(root, 'events.json'), JSON.stringify(revised))
+  const revRes = await deriveAll({ dir: root, targets: ['calendar'], write: true })
+  assert.deepEqual(revRes.changed, ['news/calendar.ics'])
+  const ics = await readFile(join(root, 'calendar.ics'), 'utf8')
+  assert.match(ics, /UID:meet-a@chunzhi\.ppdbxdawj\.github\.io[\s\S]*SEQUENCE:1/)
+  assert.match(ics, /UID:meet-b@chunzhi\.ppdbxdawj\.github\.io/)
+
+  // Regression guard 1: SEQUENCE rollback (rev 2 -> 1) must be rejected
+  const seqBack = structuredClone(revised)
+  seqBack.items[0].rev = 1
+  await writeFile(join(root, 'events.json'), JSON.stringify(seqBack))
+  await assert.rejects(() => deriveAll({ dir: root, targets: ['calendar'], write: false }), /SEQUENCE 回退/)
+
+  // Regression guard 2: DTSTAMP rollback (updated earlier) must be rejected
+  const tsBack = structuredClone(revised)
+  tsBack.items[0].updated = '2025-02-11T10:00+08:00'
+  await writeFile(join(root, 'events.json'), JSON.stringify(tsBack))
+  await assert.rejects(() => deriveAll({ dir: root, targets: ['calendar'], write: false }), /DTSTAMP 回退/)
+
+  // Regression guard 3: renaming UID (meet-b -> meet-c) must be rejected
+  const renamed = structuredClone(revised)
+  renamed.items[1].id = 'meet-c'
+  await writeFile(join(root, 'events.json'), JSON.stringify(renamed))
+  await assert.rejects(() => deriveAll({ dir: root, targets: ['calendar'], write: false }), /UID 丢失或换 ID/)
 })

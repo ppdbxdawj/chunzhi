@@ -1,0 +1,168 @@
+name: 春至独立静态站构建与 GitHub Pages 部署
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '执行模式（check 仅构建并校验 dist/；deploy 仍需仓库变量 CHUNZHI_PAGES_ACTIONS=1 才会部署）'
+        type: choice
+        options: [check, deploy]
+        default: check
+      sync_source:
+        description: '边缘 R2 数据覆盖来源（auto 跟随 CHUNZHI_MUSIC_WATCH / CHUNZHI_WEIBO_WATCH；none 仅用 Git 基线）'
+        type: choice
+        options: [auto, none, music, weibo, both]
+        default: auto
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: deploy
+      include_music:
+        type: boolean
+        default: false
+      include_weibo:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chunzhi-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 构建并校验独立静态站 dist/
+    # Explicit switch default OFF: only deploy/auto-run when CHUNZHI_PAGES_ACTIONS == '1';
+    # workflow_dispatch remains available for safe check-only dry runs without touching live legacy Pages.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.CHUNZHI_PAGES_ACTIONS == '1')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: 完整检出仓库（含 skins/ 与 pets/）
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: 配置 Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'news/package-lock.json'
+
+      - name: 安装依赖、构建前端并执行门禁校验
+        working-directory: news
+        run: npm ci && npm run build && npm run verify
+
+      - name: 按需从 Edge 严格拉取已发布数据至临时覆盖目录（绝不覆写仓库源数据）
+        id: stage_data
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          MODE: ${{ inputs.mode }}
+          SYNC_SOURCE: ${{ inputs.sync_source }}
+          INCLUDE_MUSIC: ${{ inputs.include_music }}
+          INCLUDE_WEIBO: ${{ inputs.include_weibo }}
+          CHUNZHI_MUSIC_WATCH: ${{ vars.CHUNZHI_MUSIC_WATCH }}
+          CHUNZHI_WEIBO_WATCH: ${{ vars.CHUNZHI_WEIBO_WATCH }}
+          CHUNZHI_EDGE_URL: ${{ vars.CHUNZHI_EDGE_URL }}
+        run: |
+          set -euo pipefail
+          SYNC_MUSIC=0
+          SYNC_WEIBO=0
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "${SYNC_SOURCE:-}" ] && [ "$SYNC_SOURCE" != "auto" ]; then
+            if [ "$MODE" = "deploy" ]; then
+              echo "::error::部署必须使用 auto，不能用手动检查的旧副本覆盖已发布数据。"
+              exit 1
+            fi
+            case "$SYNC_SOURCE" in
+              none)  SYNC_MUSIC=0; SYNC_WEIBO=0 ;;
+              music) SYNC_MUSIC=1; SYNC_WEIBO=0 ;;
+              weibo) SYNC_MUSIC=0; SYNC_WEIBO=1 ;;
+              both)  SYNC_MUSIC=1; SYNC_WEIBO=1 ;;
+              *)
+                echo "::error::不支持的 sync_source: $SYNC_SOURCE"
+                exit 1
+                ;;
+            esac
+          else
+            if [ "$INCLUDE_MUSIC" = "true" ] || [ "${CHUNZHI_MUSIC_WATCH:-}" = "1" ] || [ "${CHUNZHI_MUSIC_WATCH:-}" = "true" ]; then
+              SYNC_MUSIC=1
+            fi
+            if [ "$INCLUDE_WEIBO" = "true" ] || [ "${CHUNZHI_WEIBO_WATCH:-}" = "1" ] || [ "${CHUNZHI_WEIBO_WATCH:-}" = "true" ]; then
+              SYNC_WEIBO=1
+            fi
+          fi
+
+          if [ "$SYNC_MUSIC" != "1" ] && [ "$SYNC_WEIBO" != "1" ]; then
+            echo "CHUNZHI_MUSIC_WATCH 与 CHUNZHI_WEIBO_WATCH 均未开启，使用 Git 基线构建 Pages 产物。"
+            echo "data_dir=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ -z "${CHUNZHI_EDGE_URL:-}" ]; then
+            echo "::error::已启用边缘数据同步（music=$SYNC_MUSIC weibo=$SYNC_WEIBO），但未配置仓库变量 CHUNZHI_EDGE_URL，停止切换。"
+            exit 1
+          fi
+
+          STAGE_OUT="$RUNNER_TEMP/chunzhi-pages-data"
+          if [ "$SYNC_MUSIC" = "1" ] && [ "$SYNC_WEIBO" = "1" ]; then
+            node scripts/stage-pages-data.mjs --out "$STAGE_OUT" --weibo
+          elif [ "$SYNC_MUSIC" = "1" ]; then
+            node scripts/stage-pages-data.mjs --out "$STAGE_OUT"
+          else
+            node scripts/stage-pages-data.mjs --out "$STAGE_OUT" --weibo-only
+          fi
+          echo "data_dir=$STAGE_OUT" >> "$GITHUB_OUTPUT"
+
+      - name: 打包独立静态站并执行发布白名单与完整性检查
+        env:
+          DATA_DIR: ${{ steps.stage_data.outputs.data_dir }}
+        run: |
+          set -euo pipefail
+          if [ -n "${DATA_DIR:-}" ]; then
+            node scripts/build-site.mjs --out dist --data-dir "$DATA_DIR"
+            node scripts/build-site.mjs --check --out dist --data-dir "$DATA_DIR"
+          else
+            node scripts/build-site.mjs --out dist
+            node scripts/build-site.mjs --check --out dist
+          fi
+
+      - name: 上传 GitHub Pages 产物（仅授权部署时）
+        if: >-
+          vars.CHUNZHI_PAGES_ACTIONS == '1' &&
+          (github.event_name != 'workflow_dispatch' || inputs.mode == 'deploy')
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    name: 部署至 GitHub Pages
+    needs: build
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      vars.CHUNZHI_PAGES_ACTIONS == '1' &&
+      (github.event_name != 'workflow_dispatch' || inputs.mode == 'deploy')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 读取 GitHub Pages 配置（不修改既有 legacy main 设置）
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: 发布 Pages 静态产物
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

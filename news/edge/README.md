@@ -1,12 +1,12 @@
 # 春至边缘数据层部署与日常自动更新指南（Cloudflare Workers + R2）
 
 本目录实现 **UI 层（静态页面）与数据层（JSON / RSS / ICS）彻底解耦**：
-- **日常自动采集 / 追更 / 新梗词表 / 书架调整 / 新增追更源 / 大事记与领嗑员追加**：直接通过 `publish-edge.mjs` 原子推送到 Cloudflare R2，**秒级生效、不触发前端构建、不重新部署页面、不刷屏 Git 提交历史**。
+- `publish-edge.mjs` 只发布数据。直接读取 Edge 的客户端可在切换版本后读到新数据；GitHub Pages 原有静态 URL 和 RSS 仍需同步发布包，不能把 R2 写入成功当作主站已经更新。见[运行说明](../../docs/operations.md)。
 - **重大页面改版（改布局、改交互、改视觉）**：才需要修改 HTML/CSS/JS 并部署静态层。
 
 ---
 
-## 一、首次开通（仅需执行一次，约 3 分钟）
+## 一、首次开通（仅经授权后执行）
 
 在仓库的 `news/edge` 目录执行：
 
@@ -50,9 +50,17 @@ node publish-edge.mjs feed.json checks.json sources.json events.json
 
 ---
 
-## 三、四类日常运营「零改代码、零重部署」操作速查
+## 三、核验和故障恢复
 
-全部集中在 `news/site-config.json`（修改后执行 `node publish-edge.mjs site-config.json` 即刻生效）：
+发布器按内容指纹跳过未变文件，先写 `blobs/sha256/` 与 `manifests/<version>.json`，再按旧指针 ETag 有条件地切换 `current.json`。任一前置写入失败不会暴露半个版本。若客户端超时，先查询当前版本，不要用 `--force` 重发。HTTP 412 表示读写间发生竞争，应重新同步并校验。
+
+在 `news/` 使用 `node publish-edge.mjs --list-versions` 查看版本，`node publish-edge.mjs --inspect-version <版本>` 校验清单与数据。`/news/<文件>?version=<版本>` 用于核对历史内容。旧桶中尚未迁移的 `news/*` 裸键不等于已经留档的版本。
+
+应急回滚默认关闭。仅经明确授权，在受控窗口开启 Worker 变量 `CHUNZHI_ALLOW_ROLLBACK=1`，建议另配 `CHUNZHI_ROLLBACK_TOKEN`。CLI 须带 `--rollback <目标版本> --confirm-rollback <目标版本> --expected-version <当前版本> --reason <原因>`，可加 `--rollback-artifacts site-config.json` 限定范围。回滚会新建版本，不删除原版本。若会丢失音乐快照或引用，必须停止并用保留历史的修正版本恢复。完成后再核验当前版本与主站，关闭回滚开关。
+
+## 四、运营配置速查
+
+全部集中在 `news/site-config.json`。先验证，按实际读取来源发布；GitHub Pages 直读 Git 基线时需要更新静态站：
 
 1. **加新梗 / 搜索同义词 / 搜索直达卡片**：
    - 在 `search.aliases["话题id"]` 补充新叫法，或在 `search.extraTerms` 数组加入新梗词，或在 `readerPaths` 增加 `{"terms": ["新词"], "href": "milestones.html#...", "label": "..."}`。

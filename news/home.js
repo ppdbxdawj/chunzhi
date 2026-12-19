@@ -82,7 +82,7 @@ export function teamStatus({ events = [], override = TEAM_REUNION } = {}) {
       answer: override.answer || '同队了！',
       note: override.note || `${override.date ? override.date.slice(5).replace('-', '.') + ' 官宣 · ' : ''}${override.title}`,
       eventId: override.eventId || '',
-      href: override.href || (override.eventId ? `?event=${override.eventId}` : '?page=cal'),
+      href: override.href || (override.eventId ? `calendar/?event=${override.eventId}` : 'calendar/'),
       cta: override.cta || '看同队官宣',
       refs: override.refs || [],
     }
@@ -104,7 +104,7 @@ export function teamStatus({ events = [], override = TEAM_REUNION } = {}) {
       answer: '同队了！',
       note: `${hit.date.slice(5).replace('-', '.')} 官宣 · ${hit.title}`,
       eventId: hit.id,
-      href: `?event=${hit.id}`,
+      href: `calendar/?event=${hit.id}`,
       cta: '看同队官宣',
       refs: hit.refs,
     }
@@ -114,7 +114,7 @@ export function teamStatus({ events = [], override = TEAM_REUNION } = {}) {
     question,
     answer: '暂时还没',
     note: '现分列两张名单（TEC · 天霸），只认俱乐部与联赛官宣。',
-    href: 'milestones.html#transfer',
+    href: 'milestones/#transfer',
     cta: '看纯稚大事记',
     refs: [],
   }

@@ -1,0 +1,9 @@
+# Standalone static site build output & temporary swap directories
+/dist/
+/.chunzhi-site-stage-*
+/.chunzhi-site-prev-*
+
+# Dependencies & OS noise
+node_modules/
+.DS_Store
+Thumbs.db

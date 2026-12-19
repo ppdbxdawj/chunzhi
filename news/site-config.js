@@ -41,7 +41,7 @@ export function safeExternalUrl(u) {
 export function safeOutletHref(u) {
   if (safeExternalUrl(u)) return true
   if (typeof u !== 'string' || u.length > 160 || /[\s<>]|javascript:|data:|token=|cookie=/i.test(u)) return false
-  return /^(?:\.\/?(?:\?[A-Za-z0-9_=&%-]+)?|\?[A-Za-z0-9_=&%-]+|(?:milestones|watch|hot|sources|postcard|about)\.html(?:\?[A-Za-z0-9_=&%-]+)?(?:#[a-z0-9-]+)?)$/.test(
+  return /^(?:\.\/?(?:\?[A-Za-z0-9_=&%-]+)?|\?[A-Za-z0-9_=&%-]+|(?:milestones|watch|hot|sources|postcard|about)\.html(?:\?[A-Za-z0-9_=&%-]+)?(?:#[a-z0-9-]+)?|(?:calendar|archive|following|music|moments|highlights|reports|search|milestones|watch|weibo|postcard|sources|about|agent(?:\/push)?)\/(?:\?[A-Za-z0-9_=&%-]+)?(?:#[a-z0-9-]+)?)$/.test(
     u,
   )
 }
@@ -273,12 +273,12 @@ function compileReaderPaths(doc) {
   for (const r of doc.readerPaths || []) pushRule(r.terms, r.href, r.label)
   for (const m of doc.extraMilestones || []) {
     if (m.keywords?.length) {
-      pushRule(m.keywords, `milestones.html#${m.id}`, `${m.badge} · ${m.title}`)
+      pushRule(m.keywords, `milestones/#${m.id}`, `${m.badge} · ${m.title}`)
     }
   }
   for (const w of doc.extraWatch || []) {
     if (w.keywords?.length) {
-      pushRule(w.keywords, `watch.html#${w.id}`, `${w.title}`)
+      pushRule(w.keywords, `watch/#${w.id}`, `${w.title}`)
     }
   }
   return out

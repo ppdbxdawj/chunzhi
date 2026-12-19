@@ -70,6 +70,16 @@ node agent.mjs --mcp
 
 ---
 
+## 开发与恢复
+
+在仓库根目录操作，Node.js 20+，唯一的构建依赖清单与锁文件在 `news/`。首次构建使用 `npm ci --prefix news`。
+
+- `npm run build` 重建同一套页面并输出 `dist/`，不改业务数据。`npm run verify` 校验数据、派生结果与测试；`npm run check:site` 核对发布包。
+- `npm run music:history -- --who bai` 列出历史（含静默基线）；加 `--at 2026-12-18T12:47:49+08:00` 取指定时刻之前最近一次观测，或用 `--id` 精确查一版。`partial` 不能恢复为全量。
+- `npm run backup -- create --out /tmp/chunzhi-copy` 备份本地公开数据；`npm run backup -- restore --backup /tmp/chunzhi-copy --out /tmp/chunzhi-recovered` 在新目录恢复、重建并校验。不会改线上、工作区或读者的浏览器数据。
+
+源码、采集、发布权限和恢复步骤见[运行说明](docs/operations.md)。`news/` 是原有订阅与数据地址，旧页面只负责跳转。
+
 ## 说明与反馈
 
 - **非官方整理**：本站由纯稚同担独立制作，与白小纯、青稚本人、所属俱乐部（湖南 TEC、苏州天霸）、PEL 联盟及《后会友期》节目组无关。

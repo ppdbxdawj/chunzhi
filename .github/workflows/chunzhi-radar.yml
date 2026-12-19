@@ -1,10 +1,12 @@
 name: 春至今晚汇总与重大节点雷达
 on:
   schedule:
-    # Hourly Weibo hot-search refresh + 4-category Major-Event Smart Radar
-    - cron: '12 * * * *'
     # 22:30 Beijing Time (14:30 UTC) — Evening 3-Minute Digest + Major-Event Radar
     - cron: '30 14 * * *'
+    # 23:00 Beijing Time (15:00 UTC) — Idempotent retry/catch-up for evening digest & alerts
+    - cron: '0 15 * * *'
+    # Hourly :42 Beijing Time — Idempotent retry/catch-up for failed or remaining major alerts
+    - cron: '42 * * * *'
   push:
     branches: [main]
     paths:
@@ -12,6 +14,8 @@ on:
       - 'news/events.json'
       - 'news/sources.json'
       - 'news/site-config.json'
+      - 'news/music-index.json'
+      - 'news/music-notes.json'
   workflow_dispatch:
     inputs:
       mode:
@@ -28,80 +32,76 @@ on:
         description: '选择真实渠道后，输入「试收一条」确认立即投递'
         required: false
         type: string
+  workflow_call:
+    inputs:
+      mode:
+        description: '发布后联动执行模式（仅允许 alerts）'
+        required: false
+        type: string
+        default: alerts
+      trigger_source:
+        description: '调用来源标识（post-publish）'
+        required: false
+        type: string
+        default: post-publish
+      published_sources:
+        description: '本次已发布变动的来源摘要'
+        required: false
+        type: string
+        default: ''
+
 permissions:
   contents: read
-concurrency:
-  group: chunzhi-radar
-  cancel-in-progress: false
+
 jobs:
   radar:
+    name: 推送 · 晚报与重大节点雷达
     if: >-
       github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
-      (github.event_name == 'workflow_dispatch' || vars.CHUNZHI_RADAR_ROUTES != '' || vars.CHUNZHI_EDGE_URL != '')
+      (
+        (github.event_name == 'workflow_dispatch' && inputs.trigger_source == '') ||
+        vars.CHUNZHI_RADAR_ROUTES != ''
+      )
+    concurrency:
+      group: chunzhi-radar
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
-          sparse-checkout: news
       - name: 恢复雷达与今晚汇总防重状态缓存
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: /tmp/chunzhi-radar-state
-          key: chunzhi-radar-state-${{ github.run_id }}
+          key: chunzhi-radar-state-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             chunzhi-radar-state-
-      - name: 从零构建边缘数据层拉取最新快照（若已配置 CHUNZHI_EDGE_URL）
-        if: vars.CHUNZHI_EDGE_URL != ''
-        working-directory: news
-        env:
-          CHUNZHI_EDGE_URL: ${{ vars.CHUNZHI_EDGE_URL }}
-        run: |
-          node -e '
-            const base = process.env.CHUNZHI_EDGE_URL.replace(/\/$/, "") + "/news/";
-            const fs = require("node:fs");
-            const files = ["feed.json", "events.json", "archive.json", "sources.json", "site-config.json", "weibo-sample.json"];
-            (async () => {
-              for (const f of files) {
-                try {
-                  const r = await fetch(base + f, { headers: { "Cache-Control": "no-cache" }, signal: AbortSignal.timeout(8000) });
-                  if (r.ok && r.headers.get("x-chunzhi-layer") === "r2") {
-                    fs.writeFileSync(f, await r.text());
-                  }
-                } catch {}
-              }
-            })();
-          '
-      - name: 自动刷新微博热搜快照
-        working-directory: news
-        run: |
-          if node weibo-snapshot.mjs > /tmp/weibo-sample.fresh.json; then
-            mv /tmp/weibo-sample.fresh.json weibo-sample.json
-          else
-            rm -f /tmp/weibo-sample.fresh.json
-            echo "微博热搜上游暂未响应近6小时整点榜，保留当前最近一份有效快照。"
-          fi
-      - name: 零构建同步微博热搜至边缘数据层（若已配置 R2）
-        if: vars.CHUNZHI_EDGE_URL != ''
-        working-directory: news
-        run: |
-          if [ -n "$CHUNZHI_PUBLISH_TOKEN" ]; then
-            node publish-edge.mjs weibo-sample.json
-          fi
-        env:
-          CHUNZHI_EDGE_URL: ${{ vars.CHUNZHI_EDGE_URL }}
-          CHUNZHI_PUBLISH_TOKEN: ${{ secrets.CHUNZHI_PUBLISH_TOKEN }}
-      - name: 执行重大节点雷达与 22:30 今晚三分钟全站汇总推送
-        working-directory: news
-        run: node dispatch.mjs --radar
+      - name: 恢复雷达执行统计缓存
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/chunzhi-job-meta/radar
+          key: chunzhi-job-meta-radar-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            chunzhi-job-meta-radar-
+      - name: 读取已发布数据并执行重大节点雷达 / 22:30 晚间汇总
+        id: run
+        run: node scripts/jobs/run-radar.mjs
         env:
           GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule }}
           RADAR_MODE: ${{ inputs.mode }}
+          RADAR_CALL_MODE: ${{ inputs.mode }}
           RADAR_TARGET: ${{ inputs.target }}
           RADAR_CONFIRM: ${{ inputs.confirm }}
+          RADAR_TRIGGER_SOURCE: ${{ inputs.trigger_source }}
+          RADAR_PUBLISHED_SOURCES: ${{ inputs.published_sources }}
+          CHUNZHI_EDGE_URL: ${{ vars.CHUNZHI_EDGE_URL }}
+          CHUNZHI_RADAR_MUSIC_SOURCE: pages
           CHUNZHI_RADAR_STATE_DIR: /tmp/chunzhi-radar-state
           CHUNZHI_RADAR_ROUTES: ${{ vars.CHUNZHI_RADAR_ROUTES }}
+          CHUNZHI_JOB_META_PATH: /tmp/chunzhi-job-meta/radar/meta.json
+          CHUNZHI_JOB_REPORT_PATH: ${{ runner.temp }}/chunzhi-radar-report.json
           CHUNZHI_FEISHU_WEBHOOK: ${{ secrets.CHUNZHI_FEISHU_WEBHOOK }}
           CHUNZHI_FEISHU_SECRET: ${{ secrets.CHUNZHI_FEISHU_SECRET }}
           CHUNZHI_LARK_APP_ID: ${{ secrets.CHUNZHI_LARK_APP_ID }}
@@ -118,9 +118,23 @@ jobs:
           CHUNZHI_TELEGRAM_CHAT_ID: ${{ secrets.CHUNZHI_TELEGRAM_CHAT_ID }}
           CHUNZHI_WEBHOOK_URL: ${{ secrets.CHUNZHI_WEBHOOK_URL }}
           CHUNZHI_WEBHOOK_TOKEN: ${{ secrets.CHUNZHI_WEBHOOK_TOKEN }}
-      - name: 保存雷达与今晚汇总防重状态缓存（含部分渠道失败场景）
-        if: always()
+      - name: 保存雷达与今晚汇总防重状态缓存（含部分渠道失败场景；preview 不落缓存）
+        if: always() && !(github.event_name == 'workflow_dispatch' && inputs.trigger_source == '' && (inputs.mode == 'preview' || inputs.target == 'preview'))
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: /tmp/chunzhi-radar-state
-          key: chunzhi-radar-state-${{ github.run_id }}
+          key: chunzhi-radar-state-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 保存雷达执行统计缓存
+        if: always() && !(github.event_name == 'workflow_dispatch' && inputs.trigger_source == '' && (inputs.mode == 'preview' || inputs.target == 'preview'))
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/chunzhi-job-meta/radar
+          key: chunzhi-job-meta-radar-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 上传雷达与晚报执行报告
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: chunzhi-radar-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/chunzhi-radar-report.json
+          if-no-files-found: ignore
+          retention-days: 14

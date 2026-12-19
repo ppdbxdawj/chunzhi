@@ -1,185 +1,60 @@
-// Cloudflare Worker + R2 Zero-Deploy Data Plane for Chunzhi (春至).
-// Separates mutable hourly Data Plane (*.json, *.xml, *.ics in R2) from low-frequency UI Plane (HTML/CSS/JS).
+// Cloudflare Worker + R2 Transactional Zero-Deploy Data Plane for Chunzhi (春至).
+// Separates mutable Data Plane (*.json, *.xml, *.ics in R2) from low-frequency UI Plane (HTML/CSS/JS).
+// Atomic transactional commits:
+//   1. Immutable content-addressed blobs (blobs/sha256/<sha256>)
+//   2. Complete immutable version manifests (manifests/<version>.json)
+//   3. Single atomic pointer switch via R2 conditional put onlyIf CAS (current.json)
 // Zero hardcoded secrets: requires env.CHUNZHI_PUBLISH_TOKEN via `wrangler secret put CHUNZHI_PUBLISH_TOKEN`.
+// Rollback is disabled by default; requires env.CHUNZHI_ALLOW_ROLLBACK=1 and explicit target version.
 
-import { validate, stamp as formatStamp } from '../core.js'
-import { validateChannel } from '../channels.js'
-import { assertScenes } from '../discovery.js'
-import { parseCheck } from '../reader.js'
-import { validateSources, validStamp } from '../sources.js'
-import { validateSiteConfig } from '../site-config.js'
-import { validateSample } from '../weibo.js'
+import {
+  DATA_ARTIFACTS,
+  MAX_ARTIFACT_BYTES,
+  MAX_BATCH_BODY_BYTES,
+  MAX_BATCH_ITEMS,
+  MAX_ROLLBACK_BODY_BYTES,
+  isAllowedArtifact,
+  isAllowedUploadContentType,
+  isImmutableMusicPublicArtifact,
+  isJsonContentType,
+  isMusicPublicArtifact,
+  isMusicSnapshotArtifact,
+  resolveArtifactFromPath,
+  validateArtifact,
+} from '../../infra/edge/artifacts.mjs'
+import {
+  BLOB_PREFIX,
+  CURRENT_POINTER_KEY,
+  MANIFEST_PREFIX,
+  commitRollback,
+  commitTransaction,
+  detectLegacyKeys,
+  listVersions,
+  readArtifactFromStore,
+  readCurrentPointer,
+  readVersionManifest,
+} from '../../infra/edge/store.mjs'
+
+export {
+  BLOB_PREFIX,
+  CURRENT_POINTER_KEY,
+  DATA_ARTIFACTS,
+  MANIFEST_PREFIX,
+  MAX_ARTIFACT_BYTES,
+  MAX_BATCH_BODY_BYTES,
+  MAX_BATCH_ITEMS,
+  isAllowedArtifact,
+  isImmutableMusicPublicArtifact,
+  isMusicPublicArtifact,
+  isMusicSnapshotArtifact,
+  validateArtifact,
+}
 
 const DEFAULT_UPSTREAM = 'https://ppdbxdawj.github.io/chunzhi'
-const MAX_BODY_BYTES = 2 * 1024 * 1024
 
-export const DATA_ARTIFACTS = {
-  'feed.json': { type: 'application/json; charset=utf-8', kind: 'json' },
-  'checks.json': { type: 'application/json; charset=utf-8', kind: 'json' },
-  'events.json': { type: 'application/json; charset=utf-8', kind: 'json' },
-  'archive.json': { type: 'application/json; charset=utf-8', kind: 'json' },
-  'moments.json': { type: 'application/json; charset=utf-8', kind: 'json' },
-  'sources.json': { type: 'application/json; charset=utf-8', kind: 'json' },
-  'issues.json': { type: 'application/json; charset=utf-8', kind: 'json' },
-  'site-config.json': { type: 'application/json; charset=utf-8', kind: 'json' },
-  'weibo-sample.json': { type: 'application/json; charset=utf-8', kind: 'json' },
-  'rss.xml': { type: 'application/rss+xml; charset=utf-8', kind: 'xml' },
-  'daily.xml': { type: 'application/rss+xml; charset=utf-8', kind: 'xml' },
-  'weekly.xml': { type: 'application/rss+xml; charset=utf-8', kind: 'xml' },
-  'monthly.xml': { type: 'application/rss+xml; charset=utf-8', kind: 'xml' },
-  'calendar.ics': { type: 'text/calendar; charset=utf-8', kind: 'ics' },
-}
-
-function validateIssuesDoc(doc) {
-  if (
-    !doc ||
-    doc.schema !== 1 ||
-    !Array.isArray(doc.daily) ||
-    !Array.isArray(doc.weekly) ||
-    !Array.isArray(doc.monthly) ||
-    Object.keys(doc).sort().join(',') !== 'daily,monthly,schema,weekly'
-  ) {
-    throw new Error('刊期目录结构错误')
-  }
-  for (const group of [doc.daily, doc.weekly, doc.monthly]) {
-    for (const entry of group) {
-      if (
-        !entry ||
-        typeof entry.title !== 'string' ||
-        typeof entry.published !== 'string' ||
-        Number.isNaN(Date.parse(entry.published)) ||
-        !Array.isArray(entry.items)
-      ) {
-        throw new Error('刊期条目格式错误')
-      }
-    }
-  }
-  return doc
-}
-
-function validateChecksEnvelope(doc) {
-  if (
-    !doc ||
-    Array.isArray(doc) ||
-    doc.schema !== 1 ||
-    !Array.isArray(doc.history) ||
-    Object.keys(doc).sort().join(',') !== 'history,schema'
-  ) {
-    throw new Error('checks.json 格式错误')
-  }
-  const parsed = parseCheck(doc)
-  if (parsed.length !== doc.history.length) {
-    throw new Error('checks.json 含无效历史记录')
-  }
-  return parsed[0]?.checked || ''
-}
-
-function validateWeiboSampleDoc(doc) {
-  if (
-    !doc ||
-    Array.isArray(doc) ||
-    doc.version !== 1 ||
-    !Array.isArray(doc.samples) ||
-    Object.keys(doc).sort().join(',') !== 'samples,version'
-  ) {
-    throw new Error('weibo-sample.json 顶层结构错误')
-  }
-  const nowLimit = Date.now() + 10 * 60000
-  let maxAt = 0
-  for (const s of doc.samples) {
-    const clean = validateSample(s, nowLimit)
-    if (clean.at > maxAt) maxAt = clean.at
-  }
-  return maxAt ? formatStamp(maxAt) : ''
-}
-
-export function validateArtifact(name, rawText) {
-  const spec = DATA_ARTIFACTS[name]
-  if (!spec) throw new Error('不允许发布的文件名: ' + name)
-  if (typeof rawText !== 'string' || !rawText.trim()) throw new Error('文件内容为空: ' + name)
-  const byteLen = new TextEncoder().encode(rawText).byteLength
-  if (byteLen > MAX_BODY_BYTES) throw new Error('文件超过 2MB 上限: ' + name)
-
-  if (spec.kind === 'xml') {
-    const trimmed = rawText.trimStart()
-    if (
-      !trimmed.startsWith('<?xml') ||
-      !trimmed.includes('<rss') ||
-      !trimmed.includes('<channel>') ||
-      !/<\/channel>\s*<\/rss>\s*$/.test(trimmed)
-    ) {
-      throw new Error('RSS XML 结构不合法: ' + name)
-    }
-    if (/<script\b/i.test(trimmed)) throw new Error('RSS 含非法脚本标签: ' + name)
-    return { contentType: spec.type, stamp: '' }
-  }
-
-  if (spec.kind === 'ics') {
-    const trimmed = rawText.trim()
-    if (!trimmed.startsWith('BEGIN:VCALENDAR') || !trimmed.endsWith('END:VCALENDAR')) {
-      throw new Error('iCalendar 结构不合法: ' + name)
-    }
-    return { contentType: spec.type, stamp: '' }
-  }
-
-  let doc
-  try {
-    doc = JSON.parse(rawText)
-  } catch {
-    throw new Error('JSON 语法错误: ' + name)
-  }
-
-  switch (name) {
-    case 'feed.json': {
-      const v = validate(doc)
-      return { contentType: spec.type, stamp: v.checked }
-    }
-    case 'checks.json': {
-      const stamp = validateChecksEnvelope(doc)
-      return { contentType: spec.type, stamp }
-    }
-    case 'events.json': {
-      const v = validateChannel(doc, 'events')
-      return { contentType: spec.type, stamp: v.checked }
-    }
-    case 'archive.json': {
-      const v = validateChannel(doc, 'archive')
-      return { contentType: spec.type, stamp: v.checked }
-    }
-    case 'moments.json': {
-      const v = assertScenes(doc)
-      return { contentType: spec.type, stamp: validStamp(v.checked) ? v.checked : '' }
-    }
-    case 'sources.json': {
-      const v = validateSources(doc)
-      return { contentType: spec.type, stamp: v.checked }
-    }
-    case 'issues.json': {
-      const v = validateIssuesDoc(doc)
-      const latestPub =
-        [v.daily[0]?.published, v.weekly[0]?.published, v.monthly[0]?.published]
-          .filter(Boolean)
-          .sort()
-          .at(-1) || ''
-      return { contentType: spec.type, stamp: latestPub }
-    }
-    case 'site-config.json': {
-      const v = validateSiteConfig(doc)
-      return { contentType: spec.type, stamp: v.updated }
-    }
-    case 'weibo-sample.json': {
-      const stamp = validateWeiboSampleDoc(doc)
-      return { contentType: spec.type, stamp }
-    }
-    default:
-      throw new Error('未注册校验器: ' + name)
-  }
-}
-
-async function sha256Hex(input) {
-  const bytes = typeof input === 'string' ? new TextEncoder().encode(input) : input
-  const digest = await crypto.subtle.digest('SHA-256', bytes)
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
+function isRollbackEnabled(env) {
+  const v = String(env?.CHUNZHI_ALLOW_ROLLBACK ?? '').trim().toLowerCase()
+  return v === '1' || v === 'true'
 }
 
 async function verifyBearerToken(authHeader, secret) {
@@ -199,7 +74,7 @@ async function verifyBearerToken(authHeader, secret) {
   return { configured: true, valid: diff === 0 }
 }
 
-function corsHeaders(request, env, isWrite = false) {
+function corsHeaders(request, env, isControl = false) {
   const origin = request.headers.get('Origin') || ''
   const allowed = new Set(['https://ppdbxdawj.github.io'])
   if (env?.ALLOWED_ORIGIN) {
@@ -208,7 +83,7 @@ function corsHeaders(request, env, isWrite = false) {
   const headers = {
     'X-Content-Type-Options': 'nosniff',
   }
-  if (!isWrite) {
+  if (!isControl) {
     if (origin && (allowed.has(origin) || /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(origin))) {
       headers['Access-Control-Allow-Origin'] = origin
       headers['Vary'] = 'Origin'
@@ -217,18 +92,20 @@ function corsHeaders(request, env, isWrite = false) {
       headers['Vary'] = 'Origin'
     }
     headers['Access-Control-Allow-Methods'] = 'GET, HEAD, OPTIONS'
-    headers['Access-Control-Expose-Headers'] = 'ETag, X-Chunzhi-Layer, X-Chunzhi-Stamp, X-Chunzhi-Sha256'
+    headers['Access-Control-Expose-Headers'] =
+      'ETag, X-Chunzhi-Layer, X-Chunzhi-Stamp, X-Chunzhi-Sha256, X-Chunzhi-Version, X-Chunzhi-Generation'
   } else if (origin && allowed.has(origin)) {
     headers['Access-Control-Allow-Origin'] = origin
-    headers['Access-Control-Allow-Methods'] = 'PUT, POST, OPTIONS'
-    headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type, If-Match'
+    headers['Access-Control-Allow-Methods'] = 'GET, HEAD, PUT, POST, OPTIONS'
+    headers['Access-Control-Allow-Headers'] =
+      'Authorization, Content-Type, If-Match, X-Chunzhi-Expected-Version, X-Chunzhi-Expected-Generation, X-Chunzhi-Expected-Current-Etag'
     headers['Vary'] = 'Origin'
   }
   return headers
 }
 
-function jsonResponse(status, body, extraHeaders = {}) {
-  return new Response(JSON.stringify(body) + '\n', {
+function jsonResponse(status, body, extraHeaders = {}, method = 'GET') {
+  return new Response(method === 'HEAD' ? null : JSON.stringify(body) + '\n', {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
@@ -239,125 +116,134 @@ function jsonResponse(status, body, extraHeaders = {}) {
   })
 }
 
-function resolveArtifactFromPath(pathname) {
-  const m = pathname.match(/^(?:\/chunzhi)?(?:\/news)?\/([a-z0-9-]+\.(?:json|xml|ics))$/)
-  if (!m) return null
-  const name = m[1]
-  return Object.hasOwn(DATA_ARTIFACTS, name) ? name : null
+async function readBoundedText(request, maxBytes) {
+  const clHeader = request.headers.get('Content-Length')
+  if (clHeader != null && clHeader !== '') {
+    const declared = Number(clHeader)
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      return { ok: false, status: 413, error: '请求体过大' }
+    }
+  }
+  const buf = await request.arrayBuffer()
+  if (buf.byteLength > maxBytes) {
+    return { ok: false, status: 413, error: '请求体过大' }
+  }
+  return { ok: true, text: new TextDecoder().decode(buf), bytes: buf.byteLength }
 }
 
-function r2Key(name) {
-  return 'news/' + name
+async function requireControlAuth(request, env, baseHeaders, { useRollbackToken = false } = {}) {
+  if (!env?.DATA_BUCKET) {
+    return jsonResponse(503, { ok: false, error: '未绑定 R2 存储桶 DATA_BUCKET' }, baseHeaders, request.method)
+  }
+  const secret =
+    useRollbackToken && typeof env?.CHUNZHI_ROLLBACK_TOKEN === 'string' && env.CHUNZHI_ROLLBACK_TOKEN.length >= 16
+      ? env.CHUNZHI_ROLLBACK_TOKEN
+      : env?.CHUNZHI_PUBLISH_TOKEN
+  const auth = await verifyBearerToken(request.headers.get('Authorization'), secret)
+  if (!auth.configured) {
+    return jsonResponse(503, { ok: false, error: '服务端未配置 CHUNZHI_PUBLISH_TOKEN 密钥' }, baseHeaders, request.method)
+  }
+  if (!auth.valid) {
+    return jsonResponse(
+      401,
+      { ok: false, error: '发布鉴权失败' },
+      { ...baseHeaders, 'WWW-Authenticate': 'Bearer' },
+      request.method,
+    )
+  }
+  return null
 }
 
-function normalizeEtag(etag) {
-  return String(etag || '').trim().replace(/^W\//, '')
-}
+async function handleControlRead(request, env, url) {
+  const baseHeaders = corsHeaders(request, env, true)
+  const authErr = await requireControlAuth(request, env, baseHeaders)
+  if (authErr) return authErr
 
-function etagMatches(headerValue, currentEtag) {
-  if (!headerValue || !currentEtag) return false
-  if (headerValue.trim() === '*') return true
-  const target = normalizeEtag(currentEtag)
-  return headerValue
-    .split(',')
-    .map((x) => normalizeEtag(x))
-    .includes(target)
-}
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return jsonResponse(405, { ok: false, error: '仅支持 GET / HEAD' }, baseHeaders, request.method)
+  }
 
-async function writeSingleArtifact(bucket, { name, body, ifMatch = '', force = false }) {
-  const meta = validateArtifact(name, body)
-  const key = r2Key(name)
-  const existing = await bucket.head(key)
-
-  if (ifMatch) {
-    if (ifMatch === 'none') {
-      if (existing) {
-        return {
-          ok: false,
-          status: 412,
-          error: '对象已存在，If-Match: none 条件不满足',
-          name,
-          currentEtag: existing.httpEtag || '',
-        }
-      }
-    } else if (!existing || !etagMatches(ifMatch, existing.httpEtag)) {
-      return {
-        ok: false,
-        status: 412,
-        error: '并发版本冲突（ETag 已变化，请重新拉取后再发布）',
-        name,
-        currentEtag: existing?.httpEtag || '',
-        currentStamp: existing?.customMetadata?.stamp || '',
-      }
+  if (url.pathname === '/_edge/current') {
+    try {
+      const [current, hasLegacyKeys] = await Promise.all([
+        readCurrentPointer(env.DATA_BUCKET),
+        detectLegacyKeys(env.DATA_BUCKET),
+      ])
+      return jsonResponse(
+        200,
+        {
+          ok: true,
+          hasCurrent: current.hasCurrent,
+          hasLegacyKeys,
+          version: current.version,
+          generation: current.generation,
+          currentEtag: current.currentEtag || (current.hasCurrent ? '' : 'none'),
+          manifestKey: current.pointer?.manifestKey || null,
+          manifestSha256: current.pointer?.manifestSha256 || null,
+          publishedAt: current.pointer?.publishedAt || null,
+          kind: current.pointer?.kind || null,
+          parentVersion: current.pointer?.parentVersion || null,
+          rollbackFrom: current.pointer?.rollbackFrom || null,
+          rollbackTarget: current.pointer?.rollbackTarget || null,
+          rollbackArtifacts: current.pointer?.rollbackArtifacts || null,
+          artifacts: current.artifacts,
+        },
+        baseHeaders,
+        request.method,
+      )
+    } catch (e) {
+      return jsonResponse(500, { ok: false, error: e.message || '读取 current 指针失败' }, baseHeaders, request.method)
     }
   }
 
-  const prevStamp = existing?.customMetadata?.stamp || ''
-  if (!force && prevStamp && meta.stamp && meta.stamp < prevStamp) {
-    return {
-      ok: false,
-      status: 409,
-      error: `拒绝回退时间戳：线上 ${prevStamp} 新于待发布 ${meta.stamp}`,
-      name,
-      currentStamp: prevStamp,
-      incomingStamp: meta.stamp,
+  if (url.pathname === '/_edge/versions') {
+    try {
+      const limit = url.searchParams.get('limit') || '50'
+      const listed = await listVersions(env.DATA_BUCKET, { limit })
+      return jsonResponse(200, listed, baseHeaders, request.method)
+    } catch (e) {
+      return jsonResponse(500, { ok: false, error: e.message || '查询版本列表失败' }, baseHeaders, request.method)
     }
   }
 
-  const bytes = new TextEncoder().encode(body)
-  const sha256 = await sha256Hex(bytes)
-  if (existing?.customMetadata?.sha256 === sha256) {
-    return {
-      ok: true,
-      status: 200,
-      name,
-      unchanged: true,
-      etag: existing.httpEtag || `"${sha256.slice(0, 32)}"`,
-      stamp: meta.stamp || prevStamp,
-      sha256,
+  if (url.pathname.startsWith('/_edge/versions/')) {
+    let version
+    try {
+      version = decodeURIComponent(url.pathname.slice('/_edge/versions/'.length))
+    } catch {
+      return jsonResponse(400, { ok: false, error: '非法版本路径编码' }, baseHeaders, request.method)
     }
+    const verifyBlobs = url.searchParams.get('verify') === '1'
+    const [current, loaded] = await Promise.all([
+      readCurrentPointer(env.DATA_BUCKET).catch(() => ({ version: null })),
+      readVersionManifest(env.DATA_BUCKET, version, { verifyBlobs }),
+    ])
+    if (!loaded.ok) {
+      return jsonResponse(loaded.status, { ok: false, error: loaded.error, version }, baseHeaders, request.method)
+    }
+    return jsonResponse(
+      200,
+      {
+        ok: true,
+        version: loaded.version,
+        manifestKey: loaded.manifestKey,
+        manifestSha256: loaded.manifestSha256,
+        isCurrent: current.version === loaded.version,
+        manifest: loaded.manifest,
+        ...(loaded.verification ? { verification: loaded.verification } : {}),
+      },
+      baseHeaders,
+      request.method,
+    )
   }
 
-  const stored = await bucket.put(key, bytes, {
-    httpMetadata: {
-      contentType: meta.contentType,
-      cacheControl: 'public, max-age=60, stale-while-revalidate=300',
-    },
-    customMetadata: {
-      stamp: meta.stamp,
-      sha256,
-      updatedAt: new Date().toISOString(),
-    },
-  })
-
-  return {
-    ok: true,
-    status: 200,
-    name,
-    unchanged: false,
-    etag: stored?.httpEtag || `"${sha256.slice(0, 32)}"`,
-    stamp: meta.stamp,
-    sha256,
-  }
+  return jsonResponse(404, { ok: false, error: '未知控制面路径' }, baseHeaders, request.method)
 }
 
 async function handlePublish(request, env, url) {
   const baseHeaders = corsHeaders(request, env, true)
-  if (!env?.DATA_BUCKET) {
-    return jsonResponse(503, { ok: false, error: '未绑定 R2 存储桶 DATA_BUCKET' }, baseHeaders)
-  }
-  const auth = await verifyBearerToken(request.headers.get('Authorization'), env.CHUNZHI_PUBLISH_TOKEN)
-  if (!auth.configured) {
-    return jsonResponse(503, { ok: false, error: '服务端未配置 CHUNZHI_PUBLISH_TOKEN 密钥' }, baseHeaders)
-  }
-  if (!auth.valid) {
-    return jsonResponse(401, { ok: false, error: '发布鉴权失败' }, { ...baseHeaders, 'WWW-Authenticate': 'Bearer' })
-  }
-
-  const contentLength = Number(request.headers.get('Content-Length') || 0)
-  if (contentLength > MAX_BODY_BYTES * 4) {
-    return jsonResponse(413, { ok: false, error: '请求体过大' }, baseHeaders)
-  }
+  const authErr = await requireControlAuth(request, env, baseHeaders)
+  if (authErr) return authErr
 
   const force = url.searchParams.get('force') === '1'
 
@@ -368,121 +254,139 @@ async function handlePublish(request, env, url) {
     } catch {
       return jsonResponse(400, { ok: false, error: '非法路径编码' }, baseHeaders)
     }
-    const body = await request.text()
-    try {
-      const result = await writeSingleArtifact(env.DATA_BUCKET, {
-        name,
-        body,
-        ifMatch: request.headers.get('If-Match') || '',
-        force,
-      })
-      return jsonResponse(result.status, result, baseHeaders)
-    } catch (e) {
-      return jsonResponse(422, { ok: false, name, error: e.message }, baseHeaders)
+    if (!isAllowedArtifact(name)) {
+      return jsonResponse(422, { ok: false, name, error: '不允许发布的文件名: ' + name }, baseHeaders)
     }
+    const ctHeader = request.headers.get('Content-Type') || ''
+    if (!isAllowedUploadContentType(name, ctHeader, { allowTextPlain: true, required: false })) {
+      return jsonResponse(415, { ok: false, name, error: `不支持的 Content-Type: ${ctHeader}` }, baseHeaders)
+    }
+    const raw = await readBoundedText(request, MAX_ARTIFACT_BYTES)
+    if (!raw.ok) {
+      return jsonResponse(raw.status, { ok: false, name, error: raw.error }, baseHeaders)
+    }
+
+    const genHeader = request.headers.get('X-Chunzhi-Expected-Generation')
+    const expectedGeneration = genHeader != null && genHeader !== '' ? Number(genHeader) : null
+    if (expectedGeneration != null && (!Number.isSafeInteger(expectedGeneration) || expectedGeneration < 0)) {
+      return jsonResponse(400, { ok: false, name, error: 'X-Chunzhi-Expected-Generation 必须为非负整数' }, baseHeaders)
+    }
+
+    const commit = await commitTransaction(env.DATA_BUCKET, {
+      items: [
+        {
+          name,
+          body: raw.text,
+          ifMatch: request.headers.get('If-Match') || '',
+          contentType: ctHeader,
+        },
+      ],
+      force,
+      expectedVersion: request.headers.get('X-Chunzhi-Expected-Version') || null,
+      expectedGeneration,
+      expectedCurrentEtag: request.headers.get('X-Chunzhi-Expected-Current-Etag') || '',
+      allowTextPlainContentType: true,
+    })
+
+    if (!commit.ok) {
+      return jsonResponse(commit.status || 500, commit, baseHeaders)
+    }
+    const single = commit.results[0]
+    return jsonResponse(
+      200,
+      {
+        ...single,
+        version: commit.version,
+        generation: commit.generation,
+        manifestKey: commit.manifestKey,
+        manifestSha256: commit.manifestSha256,
+        currentEtag: commit.currentEtag,
+      },
+      baseHeaders,
+    )
   }
 
   if (request.method === 'POST' && url.pathname === '/_edge/publish') {
+    const ctHeader = request.headers.get('Content-Type') || ''
+    if (!isJsonContentType(ctHeader)) {
+      return jsonResponse(415, { ok: false, error: 'POST /_edge/publish 要求 Content-Type: application/json' }, baseHeaders)
+    }
+    const raw = await readBoundedText(request, MAX_BATCH_BODY_BYTES)
+    if (!raw.ok) {
+      return jsonResponse(raw.status, { ok: false, error: raw.error }, baseHeaders)
+    }
     let payload
     try {
-      payload = await request.json()
+      payload = JSON.parse(raw.text)
     } catch {
-      return jsonResponse(400, { ok: false, error: '请求体必须是 JSON' }, baseHeaders)
+      return jsonResponse(400, { ok: false, error: '请求体必须是合法 JSON' }, baseHeaders)
     }
-    const items = payload?.items
-    if (!Array.isArray(items) || !items.length || items.length > 20) {
-      return jsonResponse(400, { ok: false, error: 'items 必须为 1..20 个待发布文件' }, baseHeaders)
-    }
-    // Phase 1: Validate ALL artifacts before writing ANY object to R2 (all-or-nothing validation gate).
-    const validatedMeta = new Map()
-    try {
-      const names = new Set()
-      for (const item of items) {
-        if (!item || typeof item.name !== 'string' || names.has(item.name)) {
-          throw new Error('重复或缺失文件名: ' + (item?.name || ''))
-        }
-        names.add(item.name)
-        validatedMeta.set(item.name, validateArtifact(item.name, item.body))
-      }
-    } catch (e) {
-      return jsonResponse(422, { ok: false, error: e.message }, baseHeaders)
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return jsonResponse(400, { ok: false, error: '请求体必须为 JSON 对象' }, baseHeaders)
     }
 
-    // Phase 2: Pre-check optimistic concurrency & monotonicity across all items before mutating R2.
-    for (const item of items) {
-      const meta = validatedMeta.get(item.name)
-      const existing = await env.DATA_BUCKET.head(r2Key(item.name))
-      if (item.ifMatch) {
-        if (item.ifMatch === 'none' && existing) {
-          return jsonResponse(412, { ok: false, name: item.name, error: '对象已存在' }, baseHeaders)
-        }
-        if (item.ifMatch !== 'none' && (!existing || !etagMatches(item.ifMatch, existing.httpEtag))) {
-          return jsonResponse(
-            412,
-            {
-              ok: false,
-              name: item.name,
-              error: '并发版本冲突（ETag 不匹配）',
-              currentEtag: existing?.httpEtag || '',
-            },
-            baseHeaders,
-          )
-        }
-      }
-      const prevStamp = existing?.customMetadata?.stamp || ''
-      if (!force && prevStamp && meta.stamp && meta.stamp < prevStamp) {
-        return jsonResponse(
-          409,
-          {
-            ok: false,
-            name: item.name,
-            error: `拒绝回退时间戳：线上 ${prevStamp} 新于待发布 ${meta.stamp}`,
-          },
-          baseHeaders,
-        )
-      }
-    }
-
-    // Phase 3: Commit all items to R2, aborting with explicit failure status if any write fails or loses a race.
-    const results = []
-    for (const item of items) {
-      try {
-        const res = await writeSingleArtifact(env.DATA_BUCKET, {
-          name: item.name,
-          body: item.body,
-          ifMatch: item.ifMatch || '',
-          force,
-        })
-        if (!res.ok) {
-          return jsonResponse(
-            res.status || 500,
-            {
-              ok: false,
-              error: res.error || '批次写入冲突',
-              failedAt: item.name,
-              results,
-            },
-            baseHeaders,
-          )
-        }
-        results.push(res)
-      } catch (e) {
-        return jsonResponse(
-          500,
-          {
-            ok: false,
-            error: e.message || 'R2 写入异常',
-            failedAt: item.name,
-            results,
-          },
-          baseHeaders,
-        )
-      }
-    }
-    return jsonResponse(200, { ok: true, count: results.length, results }, baseHeaders)
+    const commit = await commitTransaction(env.DATA_BUCKET, {
+      items: payload.items,
+      preconditions: payload.preconditions ?? [],
+      force,
+      expectedVersion: payload.expectedVersion ?? null,
+      expectedGeneration: payload.expectedGeneration ?? null,
+      expectedCurrentEtag: payload.expectedCurrentEtag || '',
+      allowTextPlainContentType: false,
+    })
+    return jsonResponse(commit.status || (commit.ok ? 200 : 500), commit, baseHeaders)
   }
 
   return jsonResponse(405, { ok: false, error: '不支持的发布路径或方法' }, baseHeaders)
+}
+
+async function handleRollback(request, env) {
+  const baseHeaders = corsHeaders(request, env, true)
+  if (request.method !== 'POST') {
+    return jsonResponse(405, { ok: false, error: '回滚接口仅支持 POST' }, baseHeaders)
+  }
+  if (!isRollbackEnabled(env)) {
+    return jsonResponse(
+      403,
+      {
+        ok: false,
+        code: 'ROLLBACK_DISABLED',
+        error: '服务端默认禁止回滚（需显式开启环境变量 CHUNZHI_ALLOW_ROLLBACK=1 并指定目标版本）',
+      },
+      baseHeaders,
+    )
+  }
+  const authErr = await requireControlAuth(request, env, baseHeaders, { useRollbackToken: true })
+  if (authErr) return authErr
+
+  const ctHeader = request.headers.get('Content-Type') || ''
+  if (!isJsonContentType(ctHeader)) {
+    return jsonResponse(415, { ok: false, error: 'POST /_edge/rollback 要求 Content-Type: application/json' }, baseHeaders)
+  }
+  const raw = await readBoundedText(request, MAX_ROLLBACK_BODY_BYTES)
+  if (!raw.ok) {
+    return jsonResponse(raw.status, { ok: false, error: raw.error }, baseHeaders)
+  }
+  let payload
+  try {
+    payload = JSON.parse(raw.text)
+  } catch {
+    return jsonResponse(400, { ok: false, error: '请求体必须是合法 JSON' }, baseHeaders)
+  }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return jsonResponse(400, { ok: false, error: '请求体必须为 JSON 对象' }, baseHeaders)
+  }
+
+  const res = await commitRollback(env.DATA_BUCKET, {
+    targetVersion: payload.targetVersion || '',
+    expectedCurrentVersion: payload.expectedCurrentVersion || '',
+    expectedGeneration: payload.expectedGeneration ?? null,
+    expectedCurrentEtag: payload.expectedCurrentEtag || '',
+    confirm: payload.confirm || '',
+    reason: payload.reason || '',
+    artifacts: payload.artifacts ?? null,
+  })
+  return jsonResponse(res.status || (res.ok ? 200 : 500), res, baseHeaders)
 }
 
 async function proxyUpstream(request, env, url, extraHeaders = {}) {
@@ -527,34 +431,62 @@ export default {
     } catch {
       return jsonResponse(400, { ok: false, error: '非法 URL 路径编码' })
     }
-    if (decodedPath.includes('..') || decodedPath.includes('\\') || url.pathname.includes('..')) {
+    if (decodedPath.includes('..') || decodedPath.includes('\\') || url.pathname.includes('..') || decodedPath.includes('\0')) {
       return jsonResponse(400, { ok: false, error: '禁止路径穿越' })
     }
 
     const isPublishRoute = url.pathname === '/_edge/publish' || url.pathname.startsWith('/_edge/publish/')
+    const isRollbackRoute = url.pathname === '/_edge/rollback'
+    const isControlReadRoute =
+      url.pathname === '/_edge/current' ||
+      url.pathname === '/_edge/versions' ||
+      url.pathname.startsWith('/_edge/versions/')
+    const isControlRoute = isPublishRoute || isRollbackRoute || isControlReadRoute
 
     if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: corsHeaders(request, env, isPublishRoute) })
+      return new Response(null, { status: 204, headers: corsHeaders(request, env, isControlRoute) })
     }
 
     if (url.pathname === '/_edge/health' && (request.method === 'GET' || request.method === 'HEAD')) {
+      let currentVersion = null
+      let currentGeneration = 0
+      if (env?.DATA_BUCKET) {
+        try {
+          const cur = await readCurrentPointer(env.DATA_BUCKET)
+          currentVersion = cur.version
+          currentGeneration = cur.generation
+        } catch {
+          // Keep health endpoint available even if pointer inspection encounters an error.
+        }
+      }
       return jsonResponse(
         200,
         {
           ok: true,
           service: 'chunzhi-data-plane',
+          transactional: true,
           bucketBound: Boolean(env?.DATA_BUCKET),
           tokenConfigured: Boolean(
             typeof env?.CHUNZHI_PUBLISH_TOKEN === 'string' && env.CHUNZHI_PUBLISH_TOKEN.length >= 16,
           ),
+          rollbackEnabled: isRollbackEnabled(env),
+          currentVersion,
+          currentGeneration,
           artifacts: Object.keys(DATA_ARTIFACTS),
         },
         corsHeaders(request, env, false),
+        request.method,
       )
     }
 
     if (isPublishRoute) {
       return handlePublish(request, env, url)
+    }
+    if (isRollbackRoute) {
+      return handleRollback(request, env)
+    }
+    if (isControlReadRoute) {
+      return handleControlRead(request, env, url)
     }
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -567,25 +499,41 @@ export default {
 
     const artifact = resolveArtifactFromPath(url.pathname)
     const readHeaders = corsHeaders(request, env, false)
+    const requestedVersion = url.searchParams.get('version') || ''
 
-    if (artifact && env?.DATA_BUCKET) {
-      const key = r2Key(artifact)
-      const obj = request.method === 'HEAD' ? await env.DATA_BUCKET.head(key) : await env.DATA_BUCKET.get(key)
-      if (obj) {
-        const etag = obj.httpEtag || (obj.customMetadata?.sha256 ? `"${obj.customMetadata.sha256.slice(0, 32)}"` : '')
-        const headers = {
-          ...readHeaders,
-          'Content-Type': obj.httpMetadata?.contentType || DATA_ARTIFACTS[artifact].type,
-          'Cache-Control': 'public, max-age=60, stale-while-revalidate=300',
-          'X-Chunzhi-Layer': 'r2',
-          ...(etag ? { ETag: etag } : {}),
-          ...(obj.customMetadata?.stamp ? { 'X-Chunzhi-Stamp': obj.customMetadata.stamp } : {}),
-          ...(obj.customMetadata?.sha256 ? { 'X-Chunzhi-Sha256': obj.customMetadata.sha256 } : {}),
+    if (artifact) {
+      if (requestedVersion && !env?.DATA_BUCKET) {
+        return jsonResponse(503, { ok: false, error: '未绑定 R2 存储桶 DATA_BUCKET，无法读取历史版本' }, readHeaders, request.method)
+      }
+      if (env?.DATA_BUCKET) {
+        let result
+        try {
+          result = await readArtifactFromStore(env.DATA_BUCKET, {
+            name: artifact,
+            version: requestedVersion,
+            method: request.method,
+            ifNoneMatch: request.headers.get('If-None-Match') || '',
+          })
+        } catch (e) {
+          return jsonResponse(500, { ok: false, error: e.message || 'R2 读取异常' }, readHeaders, request.method)
         }
-        if (etag && etagMatches(request.headers.get('If-None-Match'), etag)) {
-          return new Response(null, { status: 304, headers })
+        if (result.found) {
+          return new Response(result.body, {
+            status: result.status,
+            headers: {
+              ...readHeaders,
+              ...result.headers,
+            },
+          })
         }
-        return new Response(request.method === 'HEAD' ? null : obj.body, { status: 200, headers })
+        if (result.explicitVersion) {
+          return jsonResponse(
+            result.status || 404,
+            { ok: false, error: result.error || '指定版本不存在', name: artifact, version: requestedVersion },
+            readHeaders,
+            request.method,
+          )
+        }
       }
     }
 

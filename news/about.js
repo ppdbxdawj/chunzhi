@@ -1,4 +1,4 @@
-import { bj, home, linkFor, platforms, validate } from './core.js'
+import { archiveUrl, bj, eventUrl, linkFor, platforms, siteUrl, validate } from './core.js'
 import { isPair, selectStories, summarize } from './period.js'
 import { parseCheck } from './reader.js'
 import { validateChannel } from './channels.js'
@@ -80,7 +80,7 @@ function makeChoice(kind, row) {
   const title = row.title.normalize('NFC').trim()
   if (!title || title.length > 120 || /[\p{Cc}\p{Cf}<>]|:\/\/|www\.|token=|cookie=/iu.test(title)) return
   const clean = title.replace(/[@#`*_[\]\\|~&]/g, (s) => String.fromCharCode(s.charCodeAt(0) + 0xfee0))
-  const link = kind === 'story' ? linkFor(row) : home + '?' + kind + '=' + encodeURIComponent(row.id)
+  const link = kind === 'story' ? linkFor(row) : kind === 'event' ? eventUrl(row.id) : archiveUrl(row.id)
   return { title: clean, group: groups.get(kind), link }
 }
 
@@ -122,7 +122,7 @@ function updateDraft() {
   const subject = item ? item.group + ' · ' + item.title : '春至'
   const title = '【' + reason.name + '】' + subject
   const body = [
-    '站内链接　' + (item?.link || home),
+    '站内链接　' + (item?.link || siteUrl),
     '',
     ...reason.lines.map((line) => line + '　＿＿＿＿'),
   ].join('\n')

@@ -1,0 +1,105 @@
+{
+  "schema": 2,
+  "id": "qingzhi:2026-12-18T01:11:38",
+  "safeId": "qingzhi_2026-12-18T01-11-38",
+  "playlistId": "qing",
+  "who": "青稚",
+  "month": "2026-12",
+  "observedAt": "2026-12-18T01:11:38+08:00",
+  "previousSnapshotId": "qingzhi:2026-12-15T08:44:31",
+  "previousAt": "2026-12-17T23:10:10+08:00",
+  "kind": "update",
+  "coverage": "partial",
+  "substantive": true,
+  "metaChanged": false,
+  "snapshotPath": null,
+  "counts": {
+    "added": 0,
+    "missing": 1,
+    "windowEvicted": 0,
+    "moved": 5,
+    "shifted": 84,
+    "shifts": 1,
+    "metadataChanges": 0
+  },
+  "diff": {
+    "headline": "《天亮以前说再见》本期未显示",
+    "badge": "本期未显示",
+    "detail": "《命运》#3 → #2，原 3–86 项前移至 2–85",
+    "summary": "对比 12.17 23:10，《命运》#3 → #2。原 3–86 项前移至 2–85，顺序未变。",
+    "focusKey": "qz-1218-2",
+    "focusTitle": "《天亮以前说再见》",
+    "focusPrevPos": 2,
+    "added": [],
+    "missing": [
+      {
+        "title": "天亮以前说再见（雪花多舍不得冬天）",
+        "artist": "徐化文",
+        "prevPos": 2,
+        "kind": "track",
+        "noteKey": "qz-1218-2"
+      }
+    ],
+    "windowEvicted": [],
+    "moved": [
+      {
+        "title": "雀跃（电影《再见17岁》主题曲）",
+        "artist": "任然、小来",
+        "prevPos": 12,
+        "pos": 11,
+        "delta": -1,
+        "kind": "track",
+        "noteKey": "qz-1218-12"
+      },
+      {
+        "title": "童话",
+        "artist": "光良",
+        "prevPos": 14,
+        "pos": 13,
+        "delta": -1,
+        "kind": "track",
+        "noteKey": "qz-1218-14"
+      },
+      {
+        "title": "我们的歌",
+        "artist": "王力宏",
+        "prevPos": 18,
+        "pos": 17,
+        "delta": -1,
+        "kind": "track",
+        "noteKey": "qz-1218-18"
+      },
+      {
+        "title": "最后一页",
+        "artist": "江语晨",
+        "prevPos": 26,
+        "pos": 25,
+        "delta": -1,
+        "kind": "track",
+        "noteKey": "qz-1218-26"
+      },
+      {
+        "title": "100",
+        "artist": "Tizzy T",
+        "prevPos": 60,
+        "pos": 59,
+        "delta": -1,
+        "kind": "track",
+        "noteKey": "qz-1218-60"
+      }
+    ],
+    "shifts": [
+      {
+        "fromStart": 3,
+        "fromEnd": 86,
+        "toStart": 2,
+        "toEnd": 85,
+        "delta": -1,
+        "anchorTitle": "命运",
+        "anchorFrom": 3,
+        "anchorTo": 2
+      }
+    ]
+  },
+  "shiftedMoves": []
+}

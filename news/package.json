@@ -7,14 +7,17 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test test.mjs agent.test.mjs channels.test.mjs edition.test.mjs reader.test.mjs update-channels.test.mjs sources.test.mjs brief.test.mjs discovery.test.mjs issues.test.mjs notify.test.mjs weibo.test.mjs site-config.test.mjs edge.test.mjs radar.test.mjs routes.test.mjs",
+    "test": "node --test test.mjs *.test.mjs ../tests/*.test.mjs",
     "check:channels": "node channels.mjs check events.json archive.json",
     "start": "node agent.mjs",
     "qa": "node qa.cjs",
     "test:poster": "node postertest.cjs",
     "qa:brief": "node brief-qa.cjs",
     "qa:v2": "node full-v2.cjs",
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "derive:data": "node derive-data.mjs --write",
+    "check:derived": "node derive-data.mjs --check",
+    "verify": "npm run check:channels && node music-cli.mjs validate && npm run check:derived && npm test"
   },
   "devDependencies": {
     "esbuild": "0.27.3"

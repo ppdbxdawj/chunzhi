@@ -1,4 +1,4 @@
-import { day, home, source } from './core.js'
+import { day, reportUrl, source } from './core.js'
 import { stepKey } from './discovery.js'
 
 // Return only the previous publication day. No earlier post is counted or
@@ -15,7 +15,7 @@ export function previousDay(feed, row, from, platform) {
   }
   if (!prior) return null
   const date = day(prior)
-  return { date, url: home + '?report=day&date=' + date }
+  return { date, url: reportUrl('day', date) }
 }
 export const snapshot = (scene) => scene.steps.map(stepKey)
 export function readLog(input, saved) {

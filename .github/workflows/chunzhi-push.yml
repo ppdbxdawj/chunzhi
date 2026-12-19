@@ -1,6 +1,7 @@
 name: 春至小报
 on:
   schedule:
+    # 09:17 Beijing Time (01:17 UTC) — Daily digest & Monday weekly digest
     - cron: '17 1 * * *'
   workflow_dispatch:
     inputs:
@@ -29,13 +30,30 @@ jobs:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
           persist-credentials: false
-          sparse-checkout: news
+      - name: 恢复小报防重状态缓存
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/chunzhi-push-state
+          key: chunzhi-push-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            chunzhi-push-state-
+      - name: 恢复小报执行统计缓存
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/chunzhi-job-meta/push
+          key: chunzhi-job-meta-push-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            chunzhi-job-meta-push-
       - name: 按已开通的渠道和频率发小报
-        working-directory: news
-        run: node dispatch.mjs
+        id: run
+        run: node scripts/jobs/run-push.mjs
         env:
           TEST_CHANNEL: ${{ inputs.target }}
           TEST_CONFIRM: ${{ inputs.confirm }}
+          CHUNZHI_EDGE_URL: ${{ vars.CHUNZHI_EDGE_URL }}
+          CHUNZHI_PUSH_STATE_DIR: /tmp/chunzhi-push-state
+          CHUNZHI_JOB_META_PATH: /tmp/chunzhi-job-meta/push/meta.json
+          CHUNZHI_JOB_REPORT_PATH: ${{ runner.temp }}/chunzhi-push-report.json
           CHUNZHI_ROUTES: ${{ vars.CHUNZHI_ROUTES }}
           CHUNZHI_FEISHU_WEBHOOK: ${{ secrets.CHUNZHI_FEISHU_WEBHOOK }}
           CHUNZHI_FEISHU_SECRET: ${{ secrets.CHUNZHI_FEISHU_SECRET }}
@@ -44,3 +62,23 @@ jobs:
           CHUNZHI_DOUYIN_CONVERSATION_ID: ${{ secrets.CHUNZHI_DOUYIN_CONVERSATION_ID }}
           CHUNZHI_PUSHPLUS_TOKEN: ${{ secrets.CHUNZHI_PUSHPLUS_TOKEN }}
           CHUNZHI_PUSHPLUS_TOPIC: ${{ secrets.CHUNZHI_PUSHPLUS_TOPIC }}
+      - name: 保存小报防重状态缓存（preview 不落缓存）
+        if: always() && !(github.event_name == 'workflow_dispatch' && inputs.target == 'preview')
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/chunzhi-push-state
+          key: chunzhi-push-state-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 保存小报执行统计缓存
+        if: always() && !(github.event_name == 'workflow_dispatch' && inputs.target == 'preview')
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/chunzhi-job-meta/push
+          key: chunzhi-job-meta-push-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 上传小报执行报告
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: chunzhi-push-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/chunzhi-push-report.json
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,20 @@
+{
+  "name": "chunzhi",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "npm --prefix news run build && node scripts/build-site.mjs",
+    "check:site": "node scripts/build-site.mjs --check",
+    "verify": "npm --prefix news run verify",
+    "test": "npm --prefix news test",
+    "derive:data": "npm --prefix news run derive:data",
+    "check:derived": "npm --prefix news run check:derived",
+    "music": "node news/music-cli.mjs",
+    "music:history": "node scripts/music-history.mjs",
+    "agent": "node news/agent.mjs",
+    "backup": "node scripts/backup.mjs",
+    "qa": "node news/qa.cjs && node news/routes-qa.cjs",
+    "qa:site": "CZ_QA_SITE=dist node news/routes-qa.cjs"
+  }
+}

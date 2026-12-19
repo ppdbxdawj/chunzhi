@@ -20,14 +20,15 @@
 2. **构图、材质和光影以原图为准，整体配色以青白为准。** 这是本站的视觉基准，优先于旧的平面信笺、电竞斜体和页面各自的主题色。保留「春至」、白小纯 × 青稚、纯仔与兔稚的身份；不可将参考图作为线上背景或切出其中的品牌、商品、文案来拼页面。
 3. 核心视觉资产不可互换主次或丢弃细节：
    - **首页云窗**（按[全站设计说明](docs/plans/2026-12-17-cloud-window-design.md)）：[纯仔（刺猬 1 号）和兔稚（圆黑框眼镜白兔 8 号）](documents/designs/cloud-pair.webp)是红线相连的云上立体摆件；[海边双人原画](summer.webp)保留在可点击的银边相框里，打开看完整原画。不能裁掉挂件、眼镜和红线。
-   - **纯稚听歌记 `/music/`**：[海边背影共听原画](listening-coast.webp)（2172 × 724）作为 `/music/` 顶部 `.musicHero` 冰透玻璃头图（左侧留白排标题，右侧展现 1 号、8 号并肩共戴有线耳机背影），点击头图或「海边原画 ↗」弹出完整原画并支持放大看耳机细节；`music.js` 运行在 Shadow DOM 内，样式改动直接改 `music.css`。
+   - **纯稚听歌记 `/music/`**：[海边背影共听原画](listening-coast.webp)（2172 × 724）作为 `/music/` 顶部 `.musicHero` 冰透玻璃头图（左侧留白排标题，右侧展现 1 号、8 号并肩共戴有线耳机背影），点击头图或「海边原画 ↗」弹出完整原画并支持放大看耳机细节；`../src/features/music/music.js` 运行在 Shadow DOM 内，样式改动直接改 `music.css`。
 4. 交付前将改后截图与原图并排核对，说明改动对应原图的哪个细节。至少检查 390 × 844 和桌面，另查 320px、夜间、大字和无模糊降级。不能只凭构建通过或配色相近判定视觉通过。
 
 ## 实现边界与性能红线
 
-- **只改源码并重建**：按 [网页打包](README.md#网页打包) 在 `news/` 执行 `npm run build`；**严禁直接编辑** `front.css`、`front.js`、`music-view.js`、`source-view.js`、`extras-view.js`，以及由 `build-pages.mjs` 生成的栏目目录 `*/index.html`、旧入口跳转页与 `sitemap.xml`。独立页和 Canvas 不随首页样式自动更新。
-- **性能与资源隔离不可回退**：
-  - 首页、搜索与单篇解读只加载零 React 依赖的 `music-data.js`，严禁提前拉取 `music-view.js`、`music-react.js` 或 `playlist.js`。
+- **只改源码并重建（UI 与数据派生分离）**：按 [网页打包](README.md#网页打包) 在 `news/` 执行 `npm run build`（绝不改写业务数据）；派生产物（`rss.xml`、`daily/weekly/monthly.xml`、`music.xml`、`issues.json`、`calendar.ics`、根 `edition.json`）统一走确定性命令 `npm run derive:data` / `npm run check:derived`，严守既有 RSS GUID、iCal UID 与历史刊期不漂移。**严禁直接编辑** `front.css`、`front.js`、`music-view.js`、`source-view.js`、`extras-view.js`，以及由 `build-pages.mjs` 生成的栏目目录 `*/index.html`、旧入口跳转页与 `sitemap.xml`。独立页和 Canvas 不随首页样式自动更新。
+- **单站正式入口与性能隔离不可回退**：
+  - 所有新页面分享、搜索、雷达、MCP 与通知统一生成 `siteUrl`（`https://ppdbxdawj.github.io/chunzhi/...`）正式地址，`/news/` 仅承载长期数据/订阅/静态资源与兼容跳转壳（无 JS 时保留手动入口且不加抢跑 `meta refresh`）。
+  - 听歌记前端严格仅走 Schema v2（`music-index.json`、`music-notes.json`、月度冷档），不读取根 `edition.json`；首页冷启动只请求 `music/latest.json`（缺摘要时兼容旧 `music-index.json`），搜索和单篇解读按需加载零 React 依赖的 `music-data.js` 与解读数据，已关注歌单的「我蹲的」按需加载解读。严禁提前拉取 `music-view.js`、`music-react.js` 或 `playlist.js`。
   - 页面预览一律走派生图档（`summer-frame/preview/cover`、`listening-coast-sm/preview`、`postcard-0..3/postcards-preview`），原画仅在点击原画弹窗或绘制分享图时加载；首页绝不请求任何 `listening-coast*.webp`。
   - 非首页入口（`/calendar/`、`/archive/`、`/following/`、`/music/`）冷启动不预加载首页图、不构建隐藏 `#list` DOM；所有路由与静态资源路径必须兼容 `/chunzhi/` 项目子路径。
 - **内容与发布边界**：保留搜索、双人精选、原帖出处、赛果折叠、北京时间、历史链接、片单短码、收藏和阅读进度。改视觉不改定时采集数据、订阅文件或依赖清单；日常运营增量优先走 `site-config.json` 与零重部署数据面。未经站主明确指令，不执行 `git commit`、`git push` 或线上部署。

@@ -63,6 +63,7 @@ test('同队状态小板块默认显示暂时还没，仅有正式同队官宣�
   assert.equal(waiting.reunited, false)
   assert.equal(waiting.question, '双子星今天同队了吗？')
   assert.equal(waiting.answer, '暂时还没')
+  assert.equal(waiting.href, 'milestones/#transfer')
   assert.match(waiting.note, /TEC · 天霸/)
   assert.doesNotMatch(waiting.note, /WBG/)
   // 综艺、运动会临时分班或缺少公开出处的记录不能误判为同队
@@ -75,7 +76,7 @@ test('同队状态小板块默认显示暂时还没，仅有正式同队官宣�
   const reunited = teamStatus({ events: [...currentEvents, ...official] })
   assert.equal(reunited.reunited, true)
   assert.equal(reunited.answer, '同队了！')
-  assert.equal(reunited.href, '?event=spring-roster')
+  assert.equal(reunited.href, 'calendar/?event=spring-roster')
   assert.match(reunited.note, /02\.01 官宣 · 春季赛大名单公布/)
 })
 test('全站公开页面具备完整 SEO 元信息、Canonical、OpenGraph、JSON-LD 与站点地图', () => {

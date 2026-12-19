@@ -2,7 +2,7 @@ import { legacyTarget } from './routes.js'
 
 function redirect() {
   const next = legacyTarget(new URL(location.href))
-  if (next) location.replace(next)
+  if (next && next !== location.href) location.replace(next)
 }
 
 redirect()

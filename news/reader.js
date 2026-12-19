@@ -1,4 +1,4 @@
-import { day, latest, source, platforms, status, stamp, home } from './core.js'
+import { day, latest, source, platforms, status, stamp, reportUrl } from './core.js'
 import { selectStories, periodWindow, isPair } from './period.js'
 
 export const reportTypes = { day: '日报', week: '周报', month: '月报', '24h': '近 24 小时' }
@@ -34,7 +34,7 @@ export function report(f, period, date, now = Date.now()) {
     else d.setUTCDate(d.getUTCDate() + n * (period === 'week' ? 7 : 1))
     return day(d)
   }
-  const url = home + '?report=' + period + (period === '24h' ? '' : '&date=' + target)
+  const url = reportUrl(period, period === '24h' ? '' : target)
   const sorted = [...items].sort(
     (a, b) => Number(isPair(b)) - Number(isPair(a)) || Number(b.pick) - Number(a.pick),
   )

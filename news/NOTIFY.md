@@ -4,9 +4,9 @@
 
 ## 不开电脑也能收
 
-[先在手机上选平台](https://ppdbxdawj.github.io/chunzhi/news/agent/push.html#setup)。没配置口令、没开定时的群不会收到消息。群主只需设置一次。读者收到邀请后按所在平台订阅，随时可以静音或退群。
+[先在手机上选平台](https://ppdbxdawj.github.io/chunzhi/agent/push/#setup)。没配置口令、没开定时的群不会收到消息。群主只需设置一次。读者收到邀请后按所在平台订阅，随时可以静音或退群。
 
-1. 从下表选一个平台。使用个人仓库时，先同步最新的 news 目录和 [Actions 文件](../.github/workflows/chunzhi-push.yml)。工作流使用 main 分支，读取该分支的公开索引。单独复制的旧仓库需要保持数据同步。
+1. 从下表选一个平台。使用个人仓库时，先同步整个仓库与 [Actions 文件](../.github/workflows/chunzhi-push.yml)。`news/dispatch.mjs` 是兼容入口，实际逻辑位于 `services/notification/`，不能只复制 `news/`。工作流使用 main 分支，读取该分支的公开索引。
 2. 在自己管理的仓库 Settings → Secrets and variables → Actions → Secrets 里创建密钥。切勿把密钥、群机器人地址、后台截图或任何私人信息写到代码、Issues、公开网页、群公告和 Variables。
 3. 打开 Actions → 春至小报 → Run workflow。用 main 分支，选 preview 只会在日志预览公开刊物。选一个真实平台并在确认框填“试收一条”会立刻向该目标发送一条测试消息。先在测试群检查。别在正式群反复点。
 4. 到同一设置页的 Variables 新建仓库变量 `CHUNZHI_ROUTES`。例如只收飞书日报填 `feishu=daily`。也可填 `douyin=weekly,feishu=daily,pushplus=daily,wecom=weekly`。该变量只填平台和频率，加入新群时保留还要用的项目。每个平台最多绑定一个接收目标。修改频率直接改变量即可。删除某一项暂停该渠道，删除整个变量暂停所有定时发送。停用后还应删除不再使用的密钥，必要时在平台撤销。已经开始的运行需在 Actions 单独取消。

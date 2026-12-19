@@ -103,3 +103,69 @@ npm test
 浏览器端的缓存和静态读取互不依赖。站点更新脚本或样式时要在 `news/` 目录运行 `npm run build`，按需更新根目录 `index.html` 与 `sources/index.html` 的资源版本（栏目子页由构建自动同步）。涉及数据时只更新相应 JSON 或日历。发布前基于最新 main 校对文件 SHA，遇冲突重读，禁止以旧版覆盖并发增量。发布后等待 Pages 成功，再核对公开地址返回的正文与内容指纹。手动收录、定时核对、来源受限、无新增与发布失败分别记录。
 
 配合本地服务跑浏览器测试时，以站点根目录为工作目录启动 HTTP 服务。从 news 目录运行 node discovery-qa.cjs http://localhost:8080/news/ 和 node brief-qa.cjs http://localhost:8080/news/ 。前者包括加载延迟、断网、过期及条目关联，后者使用 2026 年 12 月 16 日的内容做一次历史刊期回放。
+
+## 纯稚听歌记（v2）巡检、RSS 与每小时自动任务
+
+听歌记的可编辑数据为 `news/music-index.json`（核对记录、变动摘要、归档月份和基线指针）、`news/music-notes.json`（解读及修订）与 `news/music-snapshots/<YYYY-MM>.json`（按月追加、历史条目不可覆盖）。`news/music/` 下的摘要、时间线、独立快照和差异文件，以及 `news/music.xml` 与 `../edition.json` 均由同一组数据派生。还原指定日期的完整公开窗口见[运行说明](../docs/operations.md)。
+
+### 常用维护命令（在 `news/` 目录运行）
+
+~~~sh
+# 1. 严格校验索引、解读、月度冷档哈希/引用、music.xml 与 edition.json
+node music-cli.mjs validate
+
+# 2. 确定性重算 music.xml 与 music/ 投影（不修改任何真源或 checked 时间）
+node derive-data.mjs --only music --write
+# 或：node music-cli.mjs derive-rss
+
+# 3. 本机手动预演抓一次公开歌单（默认只预览不写盘；加 --write 才落盘）
+node music-cli.mjs fetch --dry-run
+
+# 4. 日常核对：比较上次记录并保存。两份歌单已建基线，不要重复使用 --baseline。
+node music-cli.mjs fetch --write
+
+# 5. 离线录入曲目或增修单曲解读（增修解读后 rev+1，music.xml 保留原 GUID 与 pubDate）
+node music-cli.mjs ingest --playlist qing --file /tmp/tracks.json --write
+node music-cli.mjs note --file /tmp/note.json --write
+
+# 6. 仅预演受控 Edge / R2 发布计划，按「月度冷档 → notes → index → music.xml」打包并校验
+node publish-edge.mjs --dry-run music-index.json music-notes.json
+~~~
+
+写入与发布规则：
+- 只有首次接入、还没有基线的歌单才使用 `fetch --playlist <bai|qing> --baseline --write`。这会记录当前公开窗口，不生成变动提醒。
+- 新解读须指定 `who` 或 `playlistId`。修订只需提交原 `key` 和要改的字段，如 `{"key":"qz-1218-2","reading":"修订后的正文"}`。不能修改原归属、快照、日期与观测时间。重复提交相同文案不会升版。
+- 本地先存独立版本和月档，再更新索引、摘要和订阅。Edge 写入不可变对象及完整版本清单后才条件切换 `current.json`。仅名称、平台 ID、时长等元数据变化也会保留完整新版本，不当作新增曲目发送提醒。
+- 公开分享页若触发验证、返回空列表、曲目结构缺损或相对已验证基线异常骤减/与 `visible` 矛盾，会保护性记为 `limited`，保留原有基线与快照，不覆盖也不发 RSS/提醒。正常删除少数曲目（如少 1–5 首）不会被误拦。
+- `music.xml` 仅发真实变动快照（`music:snap:<snapshotId>`）与曲目解读（`music:note:<key>`），直链统一为 `https://ppdbxdawj.github.io/chunzhi/music/?snapshot=<encoded>` 与 `https://ppdbxdawj.github.io/chunzhi/music/?note=<encoded>`；基线初始化、无变化与受限核对不进入 `music.xml`。
+
+### 每小时自动巡检开关与限制
+
+`.github/workflows/chunzhi-collect.yml` 每小时第 12 分钟分别运行已开启的歌单、微博及到期核实清单任务。采集程序只读仓库，不提交或推送 Git。`chunzhi-radar.yml` 只负责投递，`chunzhi-push.yml` 负责晨报。工作流文件存在不代表已启用。详见[运行说明](../docs/operations.md)。
+
+配置项（GitHub Repository Variables / Secrets）：
+
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `CHUNZHI_MUSIC_WATCH` | Repository Variable | 未设置（**默认关闭**） | 设为 `1` 或 `true` 后，定时 `schedule` 才会启用听歌记每小时巡检 |
+| `CHUNZHI_EDGE_URL` | Repository Variable | 未设置 | 已部署的受控 Edge Worker 地址（示例：`https://edge.example.workers.dev`） |
+| `CHUNZHI_PUBLISH_TOKEN` | Repository Secret | 未设置 | 不少于 16 位的 Edge 发布密钥，仅用于 `POST /_edge/publish` |
+
+手动触发采集工作流时，`music_check` 默认 `false`：
+- 当 `mode=preview` 时，听歌记（即便勾选 `music_check=true`）强制仅运行 `--dry-run` 预览，**且微博热搜也不会发布至 Edge**。
+- 当未配置 `CHUNZHI_EDGE_URL` 或 `CHUNZHI_PUBLISH_TOKEN` 时，Workflow 会输出明确告警并降级为 `--dry-run`，绝不让维护者误以为已经持久化。
+- 每次正式巡检前，都会先执行 `node music-cli.mjs sync-remote --url "$CHUNZHI_EDGE_URL" --lock-out <lock.json> --strict` 同时核对远端索引、解读与全部依赖月档并记录读时 R2 ETag 版本锁：
+  - 无论远端索引新旧都会核对 `music-notes.json`；遇到版本倒退、时间戳分叉（如 `checked` 较新但 `updated` 落后）、丢失历史快照/基线或解读 `rev` 回退时安全失败，原样保留本地快照并禁止线上覆写。
+  - 抓取、校验与发布在临时隔离副本中完成，发布时通过 `--lock-file` 绑定读时版本。只有正式站 Pages 投影成功，才触发对应即时提醒；投递时重新确认主站可读的歌单索引。投影失败要检查并重新执行 Pages 发布，不要重复入库。
+  - 若远端 R2 尚无音乐索引与解读（冷启动 HTTP 404）或本地仓库已核对无历史丢失且版本更新，则安全沿用本地已校验基线。
+  - 无变化、受限或基线补齐时 `changed` 为空且 `music.xml` 字节不变，不触发虚假音乐提醒，也不阻塞后续微博热搜与晚间雷达步骤。
+
+环境变量配置示例（仅文档示例，勿将真实密钥提交入库）：
+
+~~~sh
+# 只在一次性工作副本执行：sync-remote 会更新本地数据，后两步为预演（不写入远端）
+export CHUNZHI_EDGE_URL="https://chunzhi-edge.example.workers.dev"
+node music-cli.mjs sync-remote --url "$CHUNZHI_EDGE_URL" --lock-out /tmp/chunzhi-music-locks.json
+node music-cli.mjs fetch --mode scheduled --dry-run
+node publish-edge.mjs --dry-run music-index.json music-notes.json
+~~~

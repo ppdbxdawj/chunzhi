@@ -1,4 +1,4 @@
-import { home } from './core.js'
+import { siteUrl } from './core.js'
 export const covers = [
   { name: '雪山听歌', line: '耳机分你一半', color: '#006b78', ids: ['immersive', 'snow-talk', 'kitchen'] },
   {
@@ -32,7 +32,7 @@ export const validCard = (s) =>
   /^[0-3](?:\.[a-z0-9]{7}){1,4}$/.test(s) &&
   new Set(s.split('.').slice(1)).size === s.split('.').length - 1
 export const cleanCards = (a) => (Array.isArray(a) ? [...new Set(a.filter(validCard))].slice(0, 50) : [])
-export const cardLink = (key) => home + 'postcard.html?s=' + key
+export const cardLink = (key) => siteUrl + 'postcard/?s=' + key
 export function cardKey(cover, items) {
   const key = [cover, ...items.map((m) => codeFor(m.id))].join('.')
   if (!validCard(key)) throw Error('片单需要一至四组不同名场面')

@@ -1,4 +1,4 @@
-import { home, latest, day, source, linkFor } from './core.js'
+import { archiveUrl, day, eventUrl, latest, linkFor, momentUrl, source } from './core.js'
 import { isPair } from './period.js'
 import { highlights } from './brief.js'
 const idOK = (s) => typeof s === 'string' && /^[a-z0-9][a-z0-9_-]{0,79}$/.test(s)
@@ -62,7 +62,7 @@ export function sceneIndex(catalog, feed, docs = {}) {
             basis: l.basis,
           }))
         : t.refs.map(([label, url]) => ({ label, url }))
-      const locator = story ? linkFor(t) : home + '?' + s.kind + '=' + t.id
+      const locator = story ? linkFor(t) : s.kind === 'event' ? eventUrl(t.id) : archiveUrl(t.id)
       const type = story
         ? t.category === '二创'
           ? '粉丝二创'
@@ -77,7 +77,7 @@ export function sceneIndex(catalog, feed, docs = {}) {
       .map((t) => t.updated)
       .sort()
       .at(-1)
-    book.push({ ...m, steps, touched, href: home + '?moment=' + m.id })
+    book.push({ ...m, steps, touched, href: momentUrl(m.id) })
   }
   return book
 }

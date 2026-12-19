@@ -105,14 +105,22 @@ test('专题清单与详情保留阅读顺序和撤回状态', () => {
   const books = call('collections').collections
   assert.equal(books.length, 4)
   assert.deepEqual(books.find((b) => b.slug === 'bunny').ids, ['picturebook'])
+  assert.equal(books.find((b) => b.slug === 'bunny').permalink, 'https://ppdbxdawj.github.io/chunzhi/?book=bunny')
   assert.deepEqual(ids(call('digest', { book: 'tianba' })), ['team-mic'])
   assert.deepEqual(ids(call('digest', { book: 'scenes' })), ['positions'])
   assert.deepEqual(ids(call('digest', { book: 'bunny' })), ['picturebook'])
   const url = call('item', { id: 'picturebook' }).items[0].permalink
+  assert.equal(url, 'https://ppdbxdawj.github.io/chunzhi/?id=picturebook')
   assert.equal(call('item', { id: url }).items[0].links.length, 2)
+  // Legacy /news/?id=... links remain accepted for backward compatibility
+  assert.equal(
+    call('item', { id: 'https://ppdbxdawj.github.io/chunzhi/news/?id=picturebook' }).items[0].links.length,
+    2,
+  )
   assert.equal(call('item', { id: 'retired' }).state, 'removed')
   assert.equal(call('item', { id: 'missing' }).state, 'unknown')
   assert.throws(() => call('item', { id: 'https://example.com/?id=positions' }))
+  assert.throws(() => call('item', { id: 'https://user@ppdbxdawj.github.io/chunzhi/?id=positions' }))
 })
 test('日报汇总对全部命中计数，翻页不重不漏', () => {
   const first = call('report', { period: 'month', limit: 2 })

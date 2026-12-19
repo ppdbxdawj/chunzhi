@@ -1,0 +1,3 @@
+# RFC 5545 iCalendar mandates CRLF line endings; preserve CRLF and allow CR at EOL
+# on news/calendar.ics without disabling any other whitespace checks.
+news/calendar.ics -text whitespace=cr-at-eol

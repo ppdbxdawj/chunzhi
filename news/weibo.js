@@ -5,7 +5,7 @@ const hour = 3600000,
 export const chinaDay = (ms) => new Date(ms + hour * 8).toISOString().slice(0, 10)
 export const localStamp = (ms) => new Date(ms + hour * 8).toISOString().slice(0, 16).replace('T', ' ')
 export const startOf = (d) => Date.parse(d + 'T00:00:00+08:00')
-export const boardPage = 'https://ppdbxdawj.github.io/chunzhi/news/hot.html'
+export const boardPage = 'https://ppdbxdawj.github.io/chunzhi/weibo/'
 export const liveURL = 'https://solarhell.github.io/hot-search-crawler/latest.json'
 const raw = 'https://raw.githubusercontent.com/'
 export const hourlyURL = (ms) =>

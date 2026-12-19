@@ -1,97 +1,176 @@
-// The homepage needs the same observation order as the reader, without loading
-// the archive essays or the React runtime. Old edition.json rows have no `who`.
-export const BAI = '白小纯'
-export const QING = '青稚'
-export const OPENING = '2026-12-14T10:17:24+08:00'
-export const EVENING = '2026-12-14T19:48:06+08:00'
-export const changeNames = {
-  clue: '局部线索', added: '新增', removed: '移出', returned: '再次出现',
-  moved: '调序', cover: '封面变化', omit: '仅更新解读',
-}
+// Lightweight listening-journal data & round helpers shared by homepage teaser and /music/ reader.
+// Uses data-client.js so Edge R2 zero-deploy overrides work seamlessly with automatic local fallback.
 
-// Only coalesce overlapping reads. A later visit or refresh must still revalidate.
-let pending
-export function requestEdition() {
-  if (pending) return pending
+import { dataCandidates } from './data-client.js'
+import {
+  BAI,
+  QING,
+  OPENING,
+  EVENING,
+  CHANGE_NAMES,
+  playlistIdOf,
+  ownerNameOf,
+  validTime,
+  snapshotIdFor,
+  safeSnapshotId,
+  validateMusicSnapshotArchive,
+  displayMusicDiff,
+  formatRoundLabel,
+  roundHeadline,
+} from './music-core.js'
+
+export { BAI, QING, OPENING, EVENING, validTime }
+export const changeNames = CHANGE_NAMES
+
+// Coalesce overlapping in-flight reads per resource, never caching failures or stale responses.
+const inFlight = new Map()
+
+function coalesceFetchJson(cacheKey, candidates, errorLabel) {
+  const existing = inFlight.get(cacheKey)
+  if (existing) return existing
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 14500)
-  pending = fetch(new URL('../edition.json', import.meta.url), {
-    cache: 'no-cache', signal: controller.signal, redirect: 'error', credentials: 'omit',
-  }).then(response => {
-    if (!response.ok) throw new Error('未能载入歌单轨迹')
-    return response.json()
-  }).finally(() => {
+  const task = (async () => {
+    let lastError = null
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url, {
+          cache: 'no-cache',
+          signal: controller.signal,
+          redirect: 'error',
+          credentials: 'omit',
+        })
+        if (res.ok) return await res.json()
+        lastError = new Error(`${errorLabel} (HTTP ${res.status})`)
+      } catch (err) {
+        lastError = err
+      }
+    }
+    throw lastError || new Error(errorLabel)
+  })().finally(() => {
     clearTimeout(timeout)
-    pending = undefined
+    inFlight.delete(cacheKey)
   })
-  return pending
+  inFlight.set(cacheKey, task)
+  return task
 }
 
-export function playlistOwner({ who }) {
-  if (who == null || who === 'bai' || who === BAI) return BAI
-  if (who === 'qing' || who === 'qingzhi' || who === QING) return QING
+export function requestMusicIndex() {
+  return coalesceFetchJson('music-index.json', dataCandidates('music-index.json'), '未能载入歌单索引')
 }
 
-export function validTime(at) {
-  return /^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\+08:00$/.test(at) && Number.isFinite(Date.parse(at))
+// Older deployments only expose the full index. Never request it on a healthy home load.
+export async function requestMusicLatest() {
+  const path = 'music/latest.json'
+  try {
+    const latest = await coalesceFetchJson(path, dataCandidates(path), '未能载入歌单摘要')
+    if (latest?.schema === 2 && Array.isArray(latest.snapshots) && latest.snapshots.length &&
+        latest.snapshots.every(s => typeof s?.id === 'string' && validTime(s.observedAt) &&
+          (s.playlistId === 'bai' || s.playlistId === 'qing'))) return latest
+  } catch {
+    // The homepage remains usable during a mixed-version deploy.
+  }
+  return requestMusicIndex()
+}
+
+export function requestMusicNotes() {
+  return coalesceFetchJson('music-notes.json', dataCandidates('music-notes.json'), '未能载入单曲解读')
+}
+
+export function requestMusicSnapshotArchive(monthOrPath) {
+  const rel = String(monthOrPath || '').startsWith('music-snapshots/')
+    ? String(monthOrPath)
+    : `music-snapshots/${monthOrPath}.json`
+  if (!/^music-snapshots\/20\d\d-\d\d\.json$/.test(rel)) {
+    return Promise.reject(new Error('非法月度快照路径: ' + rel))
+  }
+  return coalesceFetchJson(rel, dataCandidates(rel), '未能载入完整曲目快照')
+}
+
+// Resolve by exact ID. Never substitute today's baseline for a missing historical edition.
+export async function requestMusicSnapshot({ id, playlistId, at, snapshotFile }) {
+  if (!id || !['bai', 'qing'].includes(playlistId)) throw Error('非法歌单版本')
+  if (at != null && !validTime(at)) throw Error('非法歌单版本')
+  const fileMatch = /^music-snapshots\/(20\d\d-(?:0[1-9]|1[0-2]))\.json$/.exec(String(snapshotFile || ''))
+  if (!fileMatch) throw Error('歌单版本与归档月份不符')
+  const month = at ? at.slice(0, 7) : fileMatch[1]
+  if (snapshotFile !== `music-snapshots/${month}.json`) throw Error('歌单版本与归档月份不符')
+  const path = `music/snapshots/${playlistId}/${month}/${safeSnapshotId(id)}.json`
+  const verify = entry => {
+    if (
+      entry?.playlistId !== playlistId ||
+      !validTime(entry.observedAt) ||
+      (at ? entry.observedAt !== at : entry.observedAt.slice(0, 7) !== month) ||
+      entry.coverage !== 'full'
+    ) {
+      throw Error('未找到这期的完整曲目快照')
+    }
+    validateMusicSnapshotArchive({ schema: 2, month, updated: entry.observedAt, snapshots: { [id]: entry } })
+    return entry
+  }
+  try {
+    const entry = await coalesceFetchJson(path, dataCandidates(path), '未能载入该版曲目')
+    if (entry?.schema !== 2 || entry.id !== id || entry.month !== month) throw Error('歌单版本不匹配')
+    return verify(entry)
+  } catch {
+    const archive = await requestMusicSnapshotArchive(snapshotFile)
+    return verify(archive?.snapshots?.[id])
+  }
+}
+
+export function playlistOwner(entry) {
+  const pid = playlistIdOf(entry?.who ?? entry?.playlistId)
+  if (pid === 'bai' || pid === 'qing') return ownerNameOf(pid)
+  return undefined
 }
 
 export function versionOf(at, who = BAI) {
-  return (who === QING ? 'qingzhi:' : '') + at.slice(0, 19)
+  return snapshotIdFor(who, at)
 }
 
-// This one archived visit spanned three page requests. Keep each song's actual
-// timestamp for its sources; don't turn those requests into separate updates.
-const firstQing = {
-  who: QING,
-  at: '2026-12-15T08:44:31+08:00', until: '2026-12-15T08:45:03+08:00',
-}
-
-// The 18 Dec comparison is with the 17 Dec public page, not the 15 Dec essays.
-// Keep just its cover here; the six articles load with the reader.
-const dec18 = {
-  who: QING, at: '2026-12-18T01:11:38+08:00',
-  previousAt: '2026-12-17T23:10:10+08:00',
-  feature: {
-    key: 'qz-1218-2', title: '《天亮以前说再见》', badge: '本期未显示',
-    detail: '《命运》#3 → #2，原 3–86 项前移至 2–85',
-  },
-}
-
-export function playlistRounds(stories, archive = [], updates = []) {
-  const groups = new Map()
-  for (const [record, notes] of [[firstQing, archive], [dec18, updates]]) {
-    const id = versionOf(record.at, record.who)
-    groups.set(id, { ...record, id, archived: true, changes: [...notes] })
-  }
-  for (const story of stories) {
-    const who = playlistOwner(story)
-    const at = story.observedAt
-    if (!who || story.change === 'omit' || !validTime(at)) continue
-    const id = versionOf(at, who)
-    if (!groups.has(id)) groups.set(id, { id, who, at, changes: [] })
-    groups.get(id).changes.push(story)
-  }
-  const rounds = [...groups.values()].sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id))
-  for (const [i, round] of rounds.entries()) {
-    const { at, until } = round
-    const sameMinute = [rounds[i - 1], rounds[i + 1]].some(other =>
-      other && other.at !== at && other.at.slice(0, 16) === at.slice(0, 16))
-    round.label = at.slice(0, 10).replaceAll('-', '.') + ' ' + at.slice(11, sameMinute ? 19 : 16) +
-      (until ? '–' + until.slice(11, 16) : '')
-    round.latest = at === rounds[0].at
-    round.opening = round.who === BAI && at === OPENING
-  }
-  return rounds
+// Convert Schema v2 music-index.json (+ optional notes lookup) into timeline rounds.
+export function roundsFromIndex(indexDoc, notesByKey = new Map()) {
+  if (!indexDoc || indexDoc.schema !== 2 || !Array.isArray(indexDoc.snapshots)) return []
+  const sorted = [...indexDoc.snapshots]
+    .filter(s => s && validTime(s.observedAt) && (s.playlistId === 'bai' || s.playlistId === 'qing'))
+    .sort((a, b) => b.observedAt.localeCompare(a.observedAt) || a.id.localeCompare(b.id))
+  const topAt = sorted[0]?.observedAt || ''
+  return sorted.map(snap => {
+    const changes = (snap.noteKeys || []).map(k => notesByKey.get(k)).filter(Boolean)
+    const diff = displayMusicDiff(snap.diff, notesByKey.get(snap.diff?.focusKey)) || null
+    const feature = diff?.focusKey && diff?.missing?.length && !diff?.added?.length
+      ? {
+          key: diff.focusKey,
+          title: diff.focusTitle || `《${diff.missing[0].title}》`,
+          badge: diff.badge || '本期未显示',
+          detail: diff.detail || '',
+        }
+      : undefined
+    return {
+      id: snap.id,
+      playlistId: snap.playlistId,
+      who: snap.who || ownerNameOf(snap.playlistId),
+      at: snap.observedAt,
+      until: snap.observedUntil || undefined,
+      previousSnapshotId: snap.previousSnapshotId || undefined,
+      previousAt: snap.previousAt || undefined,
+      kind: snap.kind,
+      coverage: snap.coverage,
+      snapshotFile: snap.snapshotFile || undefined,
+      countsRaw: snap.counts || null,
+      eveningPositions: snap.eveningPositions || undefined,
+      noteKeys: snap.noteKeys || [],
+      diff,
+      feature,
+      archived: snap.kind === 'archive' || Boolean(feature),
+      opening: snap.kind === 'opening',
+      latest: snap.observedAt === topAt,
+      label: formatRoundLabel(snap, sorted),
+      changes,
+    }
+  })
 }
 
 export function roundTitle(round) {
-  const { changes, opening, feature } = round
-  if (feature) return feature.title + feature.badge
-  if (round.archived) return changes.length ? `《春泥》等 ${changes.length} 首解读` : '早上翻到第 86 行'
-  if (opening) return '首日记录 · 93 首歌和 4 条视频'
-  if (changes.length !== 1) return `本次记录 ${changes.length} 项`
-  const [item] = changes
-  const change = item.change && item.change !== 'clue' ? changeNames[item.change] : ''
-  return [change, `《${item.title}》`, item.pagePosition && `#${item.pagePosition}`].filter(Boolean).join(' · ')
+  return roundHeadline(round)
 }

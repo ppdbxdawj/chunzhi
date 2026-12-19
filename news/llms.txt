@@ -20,7 +20,7 @@
 
 日、周、月报的 highlights 若有 earlier，可用 earlier.url 翻到前一篇相关帖所在的日报，注明是前情，不计入本期新增。
 
-- [名场面](https://ppdbxdawj.github.io/chunzhi/news/moments.json) 或 chunzhi_moments 按 id、q 查询。steps 的 kind 对应 story（feed.json）、event（events.json）、archive（archive.json），按 id 关联仍存在的条目。默认按推荐顺序，order=earliest 或 latest 改为按资料或发帖日期。链接在 ?moment=编号 。
+- [名场面](https://ppdbxdawj.github.io/chunzhi/news/moments.json) 或 chunzhi_moments 按 id、q 查询。steps 的 kind 对应 story（feed.json）、event（events.json）、archive（archive.json），按 id 关联仍存在的条目。默认按推荐顺序，order=earliest 或 latest 改为按资料或发帖日期。页面链接为 https://ppdbxdawj.github.io/chunzhi/moments/?moment={id} 。
 - chunzhi_recent 查询近 48 或 168 小时双人选读。站内推荐不代表播放量。
 - [已完成刊期](https://ppdbxdawj.github.io/chunzhi/news/issues.json) 含 daily、weekly 和 monthly。RSS 取同目录 daily.xml、weekly.xml、monthly.xml，按 GUID 去重。当前刊期请实时读取 feed.json。
 - [阅读指南](https://ppdbxdawj.github.io/chunzhi/news/agent/reader.txt) 适合无 MCP 时使用。
@@ -32,6 +32,7 @@
 - [公开索引](https://ppdbxdawj.github.io/chunzhi/news/feed.json) 用于搜索和订阅。读取失败时可以尝试 [备用快照](https://raw.githubusercontent.com/ppdbxdawj/chunzhi/main/news/feed.json)。
 - [检查记录](https://ppdbxdawj.github.io/chunzhi/news/checks.json) 最多 72 次，倒序显示检查时间和平台状态。若首条晚于索引，提醒本期仍是旧快照。
 - [RSS](https://ppdbxdawj.github.io/chunzhi/news/rss.xml) 最近 40 个话题，稳定链接。需要更正和撤回通知时用 JSON。
+- [纯稚听歌记 RSS](https://ppdbxdawj.github.io/chunzhi/news/music.xml) 独立订阅白小纯与青稚公开汽水歌单的真实变动快照（`music:snap:<snapshotId>`）与单曲解读（`music:note:<key>`），不发无变化、基线初始化或受限检查心跳；文案修订保留原 GUID 与发布时间。完整结构化真源为 [听歌记索引](https://ppdbxdawj.github.io/chunzhi/news/music-index.json)、[曲目解读](https://ppdbxdawj.github.io/chunzhi/news/music-notes.json) 及按月归档的 `news/music-snapshots/<YYYY-MM>.json`。正式直链为 `https://ppdbxdawj.github.io/chunzhi/music/?snapshot=<snapshotId>` 与 `https://ppdbxdawj.github.io/chunzhi/music/?note=<key>`（均需 URL 编码）。仅报告观测到的公开歌单事实，时间标注为观测时间；未出现在公开分享页的曲目表述为「本期未显示」，窗口末尾因顺延滑出的曲目不得写成手动删除。
 - [公开日历](https://ppdbxdawj.github.io/chunzhi/news/events.json) 查询比赛、活动和商务。只想看日程时，请用 [日历订阅](https://ppdbxdawj.github.io/chunzhi/news/calendar.ics) 获取已确认场次。
 - [资料库](https://ppdbxdawj.github.io/chunzhi/news/archive.json) 补视频、图册、时间线、采访、联创和看赛指南。topics 对应小报话题编号。
 - [OpenAPI](https://ppdbxdawj.github.io/chunzhi/news/openapi.json) 公开只读文件的结构。所有条件筛选在客户端完成。

@@ -1,4 +1,4 @@
-import { day, home } from './core.js'
+import { archiveUrl, day, eventUrl } from './core.js'
 import { instant, periodWindow } from './period.js'
 
 export const kinds = {
@@ -111,6 +111,10 @@ export function parseWatch(s) {
   return [...new Set(s.split(',').map((x) => x.trim()))].map((token) => {
     const fields = token.split(':')
     const [type, id, stage] = fields
+    if (fields.length === 3 && type === 'm' && ['bai', 'qing', 'both'].includes(id) && stage === 'any')
+      throw Error(
+        '歌单关注（m:bai:any、m:qing:any、m:both:any）请改用 chunzhi_music_updates 或 --music-updates，不传给 chunzhi_watch',
+      )
     if (
       fields.length !== 3 ||
       !idPattern.test(id) ||
@@ -132,8 +136,7 @@ export function channelsFor(name, a) {
   return []
 }
 
-const urlFor = (name, t) =>
-  home + (name === 'events' ? '?event=' : '?archive=') + encodeURIComponent(t.id)
+const urlFor = (name, t) => (name === 'events' ? eventUrl(t.id) : archiveUrl(t.id))
 function present(t, name, spoilers) {
   const permalink = urlFor(name, t)
   // Return an allowlist, not a copy with score removed. The outcome may also

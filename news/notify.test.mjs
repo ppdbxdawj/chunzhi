@@ -397,4 +397,10 @@ test('已归档的每期小报都能复制到四种渠道，正文没有超长�
       }else assert.ok(text.endsWith(issue.url))
     }
   }
+  // Legacy issues.json URLs remain accepted and normalize to canonical reports/ URLs
+  const legacySample = {
+    ...editions.daily[0],
+    url: editions.daily[0].url.replace('/chunzhi/reports/', '/chunzhi/news/'),
+  }
+  assert.ok(editionText(legacySample, 'wecom').endsWith(editions.daily[0].url))
 })

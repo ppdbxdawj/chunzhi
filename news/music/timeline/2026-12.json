@@ -1,0 +1,242 @@
+{
+  "schema": 2,
+  "month": "2026-12",
+  "updated": "2026-12-18T12:47:49+08:00",
+  "counts": {
+    "total": 7,
+    "display": 5,
+    "substantive": 5,
+    "baselines": 2,
+    "metadata": 0
+  },
+  "snapshots": [
+    {
+      "id": "bai:baseline:2026-12-18T12:47:49",
+      "safeId": "bai_baseline_2026-12-18T12-47-49",
+      "playlistId": "bai",
+      "who": "白小纯",
+      "observedAt": "2026-12-18T12:47:49+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": null,
+      "previousAt": null,
+      "kind": "baseline",
+      "coverage": "full",
+      "inIndex": false,
+      "substantive": false,
+      "counts": {
+        "total": 99,
+        "songs": 94,
+        "videos": 5,
+        "videoPositions": [
+          1,
+          58,
+          67,
+          74,
+          94
+        ]
+      },
+      "trackHash": "8c2ce664a1751b07083d4301",
+      "semanticHash": "86af5e153fdf0cda3a2fb713720c8acf",
+      "snapshotPath": "music/snapshots/bai/2026-12/bai_baseline_2026-12-18T12-47-49.json",
+      "diffPath": null,
+      "noteCount": 0,
+      "headline": "全量曲目基线 · 99 项",
+      "badge": "全量基线"
+    },
+    {
+      "id": "qing:baseline:2026-12-18T12:47:49",
+      "safeId": "qing_baseline_2026-12-18T12-47-49",
+      "playlistId": "qing",
+      "who": "青稚",
+      "observedAt": "2026-12-18T12:47:49+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": null,
+      "previousAt": null,
+      "kind": "baseline",
+      "coverage": "full",
+      "inIndex": false,
+      "substantive": false,
+      "counts": {
+        "total": 85,
+        "songs": 73,
+        "videos": 12,
+        "videoPositions": [
+          31,
+          32,
+          36,
+          38,
+          41,
+          44,
+          45,
+          46,
+          49,
+          54,
+          56,
+          58
+        ]
+      },
+      "trackHash": "a3f66d860020310d3535f617",
+      "semanticHash": "8301931ec5cc2910120f8c20c6ce8b1b",
+      "snapshotPath": "music/snapshots/qing/2026-12/qing_baseline_2026-12-18T12-47-49.json",
+      "diffPath": null,
+      "noteCount": 0,
+      "headline": "全量曲目基线 · 85 项",
+      "badge": "全量基线"
+    },
+    {
+      "id": "qingzhi:2026-12-18T01:11:38",
+      "safeId": "qingzhi_2026-12-18T01-11-38",
+      "playlistId": "qing",
+      "who": "青稚",
+      "observedAt": "2026-12-18T01:11:38+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": "qingzhi:2026-12-15T08:44:31",
+      "previousAt": "2026-12-17T23:10:10+08:00",
+      "kind": "update",
+      "coverage": "partial",
+      "inIndex": true,
+      "substantive": true,
+      "counts": {
+        "total": 85,
+        "songs": null,
+        "videos": null
+      },
+      "snapshotPath": null,
+      "diffPath": "music/diffs/2026-12/qingzhi_2026-12-18T01-11-38.json",
+      "noteCount": 6,
+      "headline": "《天亮以前说再见》本期未显示",
+      "badge": "本期未显示",
+      "detail": "《命运》#3 → #2，原 3–86 项前移至 2–85",
+      "summary": "对比 12.17 23:10，《命运》#3 → #2。原 3–86 项前移至 2–85，顺序未变。",
+      "diffCounts": {
+        "added": 0,
+        "missing": 1,
+        "windowEvicted": 0,
+        "moved": 5,
+        "shifted": 84,
+        "shifts": 1,
+        "metadataChanges": 0
+      }
+    },
+    {
+      "id": "2026-12-15T23:11:47",
+      "safeId": "2026-12-15T23-11-47",
+      "playlistId": "bai",
+      "who": "白小纯",
+      "observedAt": "2026-12-15T23:11:47+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": "2026-12-14T19:48:06",
+      "previousAt": "2026-12-14T19:48:06+08:00",
+      "kind": "update",
+      "coverage": "partial",
+      "inIndex": true,
+      "substantive": true,
+      "counts": {
+        "total": 99,
+        "songs": null,
+        "videos": null
+      },
+      "snapshotPath": null,
+      "diffPath": "music/diffs/2026-12/2026-12-15T23-11-47.json",
+      "noteCount": 1,
+      "headline": "《坦荡赤子书》 · #1",
+      "badge": "首次出现",
+      "detail": "《过度理解》#1 → #2，原 1–98 项顺延至 2–99",
+      "summary": "《过度理解》从第 1 项移到第 2 项，原第 1–98 项整体顺延一位。",
+      "diffCounts": {
+        "added": 1,
+        "missing": 0,
+        "windowEvicted": 0,
+        "moved": 0,
+        "shifted": 98,
+        "shifts": 1,
+        "metadataChanges": 0
+      }
+    },
+    {
+      "id": "qingzhi:2026-12-15T08:44:31",
+      "safeId": "qingzhi_2026-12-15T08-44-31",
+      "playlistId": "qing",
+      "who": "青稚",
+      "observedAt": "2026-12-15T08:44:31+08:00",
+      "observedUntil": "2026-12-15T08:45:03+08:00",
+      "previousSnapshotId": null,
+      "previousAt": null,
+      "kind": "archive",
+      "coverage": "partial",
+      "inIndex": true,
+      "substantive": true,
+      "counts": {
+        "total": 86,
+        "songs": null,
+        "videos": null
+      },
+      "snapshotPath": null,
+      "diffPath": null,
+      "noteCount": 22
+    },
+    {
+      "id": "2026-12-14T19:48:06",
+      "safeId": "2026-12-14T19-48-06",
+      "playlistId": "bai",
+      "who": "白小纯",
+      "observedAt": "2026-12-14T19:48:06+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": "2026-12-14T10:17:24",
+      "previousAt": "2026-12-14T10:17:24+08:00",
+      "kind": "update",
+      "coverage": "partial",
+      "inIndex": true,
+      "substantive": true,
+      "counts": {
+        "total": 98,
+        "songs": null,
+        "videos": null
+      },
+      "snapshotPath": null,
+      "diffPath": "music/diffs/2026-12/2026-12-14T19-48-06.json",
+      "noteCount": 1,
+      "headline": "《叹云兮(DJ版)》 · #24",
+      "badge": "晚上再看",
+      "detail": "《春》#24 → #25，《下一篇章》#25 → #26",
+      "summary": "前面多了一首《叹云兮(DJ版)》，《春》从第 24 项顺延到第 25 项，《下一篇章》从第 25 项顺延到第 26 项。",
+      "diffCounts": {
+        "added": 1,
+        "missing": 0,
+        "windowEvicted": 0,
+        "moved": 2,
+        "shifted": 74,
+        "shifts": 1,
+        "metadataChanges": 0
+      }
+    },
+    {
+      "id": "2026-12-14T10:17:24",
+      "safeId": "2026-12-14T10-17-24",
+      "playlistId": "bai",
+      "who": "白小纯",
+      "observedAt": "2026-12-14T10:17:24+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": null,
+      "previousAt": null,
+      "kind": "opening",
+      "coverage": "partial",
+      "inIndex": true,
+      "substantive": true,
+      "counts": {
+        "total": 97,
+        "songs": 93,
+        "videos": 4,
+        "videoPositions": [
+          56,
+          65,
+          72,
+          92
+        ]
+      },
+      "snapshotPath": null,
+      "diffPath": null,
+      "noteCount": 33
+    }
+  ]
+}

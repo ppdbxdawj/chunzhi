@@ -1,12 +1,17 @@
 // Shared pure-ESM Evening Digest (22:30 BJT) & 4-Category Major-Event Smart Radar.
 // Zero Node-only imports: runs identically in browser (app.js), Edge Worker, CLI/MCP (agent.mjs), and push engine (notify.mjs).
 
-import { day, home, latest, linkFor, source, stamp } from './core.js'
+import { archiveUrl, day, eventUrl, latest, linkFor, pageUrl, reportUrl, siteUrl, source, stamp } from './core.js'
 import { isPair, periodWindow } from './period.js'
 import { people } from './channels.js'
 import { teamStatus } from './home.js'
 import { boardPage, boardReport, chinaDay, localStamp, searchURL, validDay as validWeiboDay } from './weibo.js'
 import { platformText } from './bot-text.js'
+import {
+  formatMusicSnapshotSummary,
+  isRadarEligibleMusicSnapshot,
+  musicSnapshotUrl,
+} from './music-sub.js'
 
 const HOUR = 3600000
 const MAX_PUSH_BYTES = 1840
@@ -117,7 +122,7 @@ function sourceDetail(entry) {
     rev: entry.rev || 1,
     markKey: String(m.key || ''),
     count: m.count || 0,
-    url: safeHttps(latestUrl) || safeHttps(s.url) || home + 'sources.html',
+    url: safeHttps(latestUrl) || safeHttps(s.url) || pageUrl('sources/'),
   }
 }
 
@@ -189,8 +194,8 @@ function formatEventHeadline(t, directWin) {
       (Array.isArray(t.score) && t.score.length > 0) ||
       Boolean(t.expl) ||
       OUTCOME_SPOILER_RE.test(t.title + ' ' + t.body + ' ' + t.tag))
-  const eventUrl = home + '?event=' + encodeURIComponent(t.id)
-  const firstRefUrl = safeHttps(t.refs?.[0]?.[1]) || eventUrl
+  const evUrl = eventUrl(t.id)
+  const firstRefUrl = safeHttps(t.refs?.[0]?.[1]) || evUrl
 
   if (!hasResult) {
     const whoLabel = people[t.who] || '日程'
@@ -211,7 +216,7 @@ function formatEventHeadline(t, directWin) {
       title: cleanText((t.place ? t.place + ' · ' : '') + t.title),
       summary: briefSentence(t.body, 86),
       url: firstRefUrl,
-      inSiteUrl: eventUrl,
+      inSiteUrl: evUrl,
       at: t.updated || t.date,
       spoilerFold: null,
     }
@@ -234,7 +239,7 @@ function formatEventHeadline(t, directWin) {
       title: cleanText((t.place ? t.place + ' · ' : '') + (scoreSummary || t.title)),
       summary: briefSentence(t.expl || t.body, 110),
       url: firstRefUrl,
-      inSiteUrl: eventUrl,
+      inSiteUrl: evUrl,
       at: t.updated || t.date,
       spoilerFold: null,
     }
@@ -257,8 +262,8 @@ function formatEventHeadline(t, directWin) {
     badge: '赛果已折叠',
     title: publicTitle,
     summary: publicSummary,
-    url: eventUrl,
-    inSiteUrl: eventUrl,
+    url: evUrl,
+    inSiteUrl: evUrl,
     at: t.updated || t.date,
     spoilerFold: {
       rawTitle: cleanText(t.title),
@@ -270,7 +275,7 @@ function formatEventHeadline(t, directWin) {
 }
 
 export function makeEveningDigest(
-  { feed, events, archive, sources, weibo, siteConfig } = {},
+  { feed, events, archive, sources, weibo, musicIndex, siteConfig } = {},
   { date, now = Date.now(), directWin = false } = {},
 ) {
   const nowMs = +new Date(now)
@@ -306,7 +311,7 @@ export function makeEveningDigest(
       (useRolling && reunionUpdated && inRolling(reunionUpdated)) ||
       (useRolling && !reunionDate && !reunionUpdated)
     if (matchesTarget) {
-      const refUrl = safeHttps(reunion.refs?.[0]?.[1]) || home + '?page=cal'
+      const refUrl = safeHttps(reunion.refs?.[0]?.[1]) || pageUrl('calendar/')
       headlines.push({
         kind: 'official',
         id: 'official-reunion',
@@ -315,7 +320,7 @@ export function makeEveningDigest(
         title: cleanText(reunion.answer + ' · ' + reunion.note),
         summary: '俱乐部与联赛公开名单已确认双子星同队。',
         url: refUrl,
-        inSiteUrl: reunion.eventId ? home + '?event=' + encodeURIComponent(reunion.eventId) : home,
+        inSiteUrl: reunion.eventId ? eventUrl(reunion.eventId) : siteUrl,
         at: reunionUpdated || reunionDate || targetDate,
         spoilerFold: null,
       })
@@ -380,7 +385,7 @@ export function makeEveningDigest(
       title: `${detail.name} · ${detail.desc}`,
       summary: briefSentence(meta.tip || '芒果TV节目目录检测到新排期或选集变动。', 78),
       url: detail.url,
-      inSiteUrl: home + 'sources.html',
+      inSiteUrl: pageUrl('sources/'),
       at: detail.changed,
       spoilerFold: null,
     })
@@ -401,7 +406,7 @@ export function makeEveningDigest(
       .slice(0, 2)
     for (const a of freshArchive) {
       if (headlines.length >= 6) break
-      const aUrl = home + '?archive=' + encodeURIComponent(a.id)
+      const aUrl = archiveUrl(a.id)
       headlines.push({
         kind: 'archive',
         id: 'archive-' + a.id,
@@ -544,32 +549,84 @@ export function makeEveningDigest(
     .slice(0, 6)
     .map(({ weight, ...rest }) => rest)
 
+  // 5. 【听歌记变动】 (musicUpdates) — only substantive full-coverage tracklist diffs; fault-isolated
+  const musicSnapshots =
+    musicIndex && musicIndex.schema === 2 && Array.isArray(musicIndex.snapshots)
+      ? musicIndex.snapshots
+      : []
+  const musicUpdates = musicSnapshots
+    .filter((snap) => {
+      if (!isRadarEligibleMusicSnapshot(snap, musicIndex)) return false
+      return (
+        String(snap.observedAt || '').startsWith(targetDate) ||
+        (useRolling && inRolling(snap.observedAt))
+      )
+    })
+    .sort(
+      (a, b) =>
+        Date.parse(b.observedAt) - Date.parse(a.observedAt) ||
+        a.playlistId.localeCompare(b.playlistId) ||
+        a.id.localeCompare(b.id),
+    )
+    .slice(0, 6)
+    .map((snap) => {
+      const fmt = formatMusicSnapshotSummary(snap)
+      const rawTitle = cleanText(fmt.title)
+      const rawSummary = briefSentence(fmt.detail, 92)
+      const spoiler = !directWin && OUTCOME_SPOILER_RE.test(rawTitle + ' ' + rawSummary)
+      const url = musicSnapshotUrl(snap.id)
+      return {
+        kind: 'music',
+        id: 'music-diff:' + snap.id,
+        snapshotId: snap.id,
+        playlistId: snap.playlistId,
+        who: snap.playlistId,
+        badge: cleanText(fmt.badge),
+        title: spoiler ? `${fmt.who}的歌单有曲序变动（含赛况线索，展开查看）` : rawTitle,
+        rawTitle,
+        summary: spoiler
+          ? '曲目标题含赛况线索，点击展开或前往听歌记查看（观测时间并非收藏时间）。'
+          : rawSummary,
+        rawSummary,
+        spoiler,
+        url,
+        inSiteUrl: url,
+        at: snap.observedAt,
+      }
+    })
+
   const sections = []
   if (headlines.length) sections.push({ key: 'headlines', title: '今日头等事', items: headlines })
   if (pairPicks.length) sections.push({ key: 'pairPicks', title: '双人糖精选', items: pairPicks })
   if (hotTopics.total > 0) sections.push({ key: 'hotTopics', title: '热搜与破圈', items: [...hotPair, ...hotSolo], buckets: hotTopics })
   if (creatorUpdates.length) sections.push({ key: 'creatorUpdates', title: '大博主追更', items: creatorUpdates })
+  if (musicUpdates.length) sections.push({ key: 'musicUpdates', title: '听歌记变动', items: musicUpdates })
 
   const checked =
-    [feed?.checked, events?.checked, sources?.checked].filter(Boolean).sort().at(-1) || stamp(nowMs)
+    [feed?.checked, events?.checked, sources?.checked, musicIndex?.checked]
+      .filter((ts) => typeof ts === 'string' && Number.isFinite(Date.parse(ts)))
+      .sort((a, b) => Date.parse(a) - Date.parse(b))
+      .at(-1) || stamp(nowMs)
 
   return {
     date: targetDate,
     checked,
     directWin: Boolean(directWin),
     eveningHourBj: radarCfg.eveningHourBj,
-    url: home + '?report=evening' + (targetDate === todayBj ? '' : '&date=' + targetDate),
-    totalItems: headlines.length + pairPicks.length + hotTopics.total + creatorUpdates.length,
+    url: reportUrl('evening', targetDate === todayBj ? '' : targetDate),
+    totalItems:
+      headlines.length + pairPicks.length + hotTopics.total + creatorUpdates.length + musicUpdates.length,
     headlines,
     pairPicks,
     hotTopics,
     creatorUpdates,
+    musicUpdates,
     sections,
   }
 }
 
 export function scanMajorAlerts(
-  { feed, events, sources, weibo, siteConfig } = {},
+  { feed, events, sources, weibo, musicIndex, siteConfig } = {},
   { now = Date.now(), windowHours = 24, directWin = true, seenAlerts = null } = {},
 ) {
   const nowMs = +new Date(now)
@@ -630,7 +687,7 @@ export function scanMajorAlerts(
         badge: '重磅官宣',
         title: cleanText((tr.answer || '同队了！') + ' · ' + tr.title),
         detail: cleanText(tr.note || '俱乐部或联赛已发布正式同队大名单官宣。'),
-        url: safeHttps(tr.refs[0][1]) || home,
+        url: safeHttps(tr.refs[0][1]) || siteUrl,
         at: tr.updated || (tr.date ? tr.date + 'T12:00+08:00' : siteConfig?.updated || stamp(nowMs)),
         priority: 100,
       })
@@ -652,7 +709,7 @@ export function scanMajorAlerts(
         badge: '重磅官宣',
         title: cleanText('同队了！ · ' + ev.title),
         detail: briefSentence(ev.body, 96),
-        url: safeHttps(ev.refs[0][1]) || home + '?event=' + encodeURIComponent(ev.id),
+        url: safeHttps(ev.refs[0][1]) || eventUrl(ev.id),
         at: ev.updated,
         priority: 100,
       })
@@ -670,7 +727,7 @@ export function scanMajorAlerts(
         badge: ev.kind === '商务' ? '双人商务官宣' : '双人活动官宣',
         title: cleanText((ev.place ? ev.place + ' · ' : '') + ev.title),
         detail: briefSentence(ev.body, 96),
-        url: safeHttps(ev.refs?.[0]?.[1]) || home + '?event=' + encodeURIComponent(ev.id),
+        url: safeHttps(ev.refs?.[0]?.[1]) || eventUrl(ev.id),
         at: ev.updated,
         priority: 98,
       })
@@ -683,7 +740,7 @@ export function scanMajorAlerts(
     const scoreText = Array.isArray(ev.score) ? ev.score.map((r) => r.join(' ')).join('；') : ''
     const combined = [ev.title, ev.expl || '', scoreText].join(' ')
     if (!MATCH_EVENT_WIN_RE.test(combined)) continue
-    const eventUrl = home + '?event=' + encodeURIComponent(ev.id)
+    const evUrl = eventUrl(ev.id)
     if (directWin) {
       addAlert({
         id: `match-event:${ev.id}:r${ev.rev}`,
@@ -691,7 +748,7 @@ export function scanMajorAlerts(
         badge: '赛场捷报',
         title: cleanText((ev.place ? ev.place + ' · ' : '') + (scoreText || ev.title)),
         detail: briefSentence(ev.expl || ev.body, 108),
-        url: safeHttps(ev.refs?.[0]?.[1]) || eventUrl,
+        url: safeHttps(ev.refs?.[0]?.[1]) || evUrl,
         at: ev.updated,
         priority: 95,
       })
@@ -706,8 +763,8 @@ export function scanMajorAlerts(
         rawTitle: cleanText((ev.place ? ev.place + ' · ' : '') + (scoreText || ev.title)),
         rawDetail: briefSentence(ev.expl || ev.body, 108),
         spoiler: true,
-        url: eventUrl,
-        rawUrl: safeHttps(ev.refs?.[0]?.[1]) || eventUrl,
+        url: evUrl,
+        rawUrl: safeHttps(ev.refs?.[0]?.[1]) || evUrl,
         at: ev.updated,
         priority: 95,
       })
@@ -786,7 +843,7 @@ export function scanMajorAlerts(
       badge: ev.stage === 'live' ? '双人直播' : '节目动态',
       title: cleanText((ev.place ? ev.place + ' · ' : '') + ev.title),
       detail: briefSentence(ev.body, 96),
-      url: safeHttps(ev.refs?.[0]?.[1]) || home + '?event=' + encodeURIComponent(ev.id),
+      url: safeHttps(ev.refs?.[0]?.[1]) || eventUrl(ev.id),
       at: ev.updated,
       priority: 89,
     })
@@ -896,6 +953,34 @@ export function scanMajorAlerts(
     })
   }
 
+  // 5. 🎵 music (priority 85) — substantive full-coverage tracklist diffs only; fault-isolated
+  const musicSnapshots =
+    musicIndex && musicIndex.schema === 2 && Array.isArray(musicIndex.snapshots)
+      ? musicIndex.snapshots
+      : []
+  for (const snap of musicSnapshots) {
+    if (!isRadarEligibleMusicSnapshot(snap, musicIndex)) continue
+    if (!inWin(snap.observedAt)) continue
+    const fmt = formatMusicSnapshotSummary(snap)
+    const rawTitle = cleanText(fmt.title)
+    const rawDetail = briefSentence(fmt.detail, 108)
+    const snapUrl = musicSnapshotUrl(snap.id)
+    const musicSpoiler = !directWin && OUTCOME_SPOILER_RE.test(rawTitle + ' ' + rawDetail)
+    addAlert({
+      id: 'music-diff:' + snap.id,
+      kind: 'music',
+      badge: cleanText(fmt.badge),
+      title: musicSpoiler ? `${fmt.who}的歌单有曲序变动（含赛况线索）` : rawTitle,
+      detail: musicSpoiler
+        ? '曲目标题含赛况线索，点击展开或前往听歌记查看（观测时间并非收藏时间）。'
+        : rawDetail,
+      ...(musicSpoiler ? { rawTitle, rawDetail, spoiler: true, rawUrl: snapUrl } : {}),
+      url: snapUrl,
+      at: snap.observedAt,
+      priority: 85,
+    })
+  }
+
   return [...byId.values()].sort(
     (a, b) =>
       b.priority - a.priority ||
@@ -941,7 +1026,7 @@ export function formatEveningText(
   const candidateBlocks = []
 
   if (Array.isArray(alerts) && alerts.length > 0) {
-    const iconFor = { official: '🌟', match: '🏆', show: '🎬', creator: '🔥' }
+    const iconFor = { official: '🌟', match: '🏆', show: '🎬', creator: '🔥', music: '🎵' }
     const topAlerts = pickTopDiverseAlerts(alerts, 2)
       .map((a) => {
         const displayTitle = directWin
@@ -1001,6 +1086,15 @@ export function formatEveningText(
     }
   }
 
+  if (digest.musicUpdates?.length) {
+    const rows = digest.musicUpdates.slice(0, 3).map((m) => {
+      const displayTitle = directWin ? m.rawTitle || m.title : m.title
+      const obs = String(m.at || '').slice(11, 16)
+      return `· [${cleanText(m.badge)}] ${briefSentence(displayTitle, 32)}${obs ? `（${obs}观测）` : ''}${!isDouyin ? ' ' + m.url : ''}`
+    })
+    candidateBlocks.push('【听歌记变动】\n' + rows.join('\n'))
+  }
+
   if (digest.creatorUpdates?.length) {
     const rows = digest.creatorUpdates
       .slice(0, 2)
@@ -1045,10 +1139,10 @@ export function formatAlertsText(alerts, { target = 'feishu', checked = '' } = {
     return { text: '', includedIds: [] }
   }
   const isDouyin = target === 'douyin'
-  const iconFor = { official: '🌟', match: '🏆', show: '🎬', creator: '🔥' }
+  const iconFor = { official: '🌟', match: '🏆', show: '🎬', creator: '🔥', music: '🎵' }
   const header = '春至 · 重大节点即时雷达'
   const footerLines = [
-    ...(isDouyin ? [] : [`全站汇总 ${home}?report=evening`]),
+    ...(isDouyin ? [] : [`全站汇总 ${reportUrl('evening')}`]),
     ...(checked ? [`核对至 ${String(checked).slice(0, 16).replace('T', ' ')}（北京时间）`] : []),
   ]
   const footer = footerLines.join('\n')
@@ -1101,11 +1195,13 @@ export function stripDigestSpoilers(digest) {
     solo: (digest.hotTopics?.solo || []).map(cleanHotItem),
     total: digest.hotTopics?.total || 0,
   }
+  const cleanMusic = (digest.musicUpdates || []).map(({ rawTitle, rawSummary, ...m }) => m)
   return {
     ...digest,
     headlines: cleanHeadlines,
     pairPicks: cleanPairs,
     hotTopics: cleanHot,
+    musicUpdates: cleanMusic,
     sections: (digest.sections || []).map((s) =>
       s.key === 'headlines'
         ? { ...s, items: cleanHeadlines }
@@ -1113,7 +1209,9 @@ export function stripDigestSpoilers(digest) {
           ? { ...s, items: cleanPairs }
           : s.key === 'hotTopics'
             ? { ...s, items: [...cleanHot.pair, ...cleanHot.solo], buckets: cleanHot }
-            : s,
+            : s.key === 'musicUpdates'
+              ? { ...s, items: cleanMusic }
+              : s,
     ),
   }
 }

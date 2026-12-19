@@ -165,7 +165,7 @@ async function test() {
       )
       const file = Buffer.from(data.split(',')[1], 'base64')
       writeFileSync(join(output, item.id + '.png'), file)
-      matches[item.id] = 'https://ppdbxdawj.github.io/chunzhi/news/?id=' + item.id
+      matches[item.id] = 'https://ppdbxdawj.github.io/chunzhi/?id=' + item.id
       if (['picturebook', 'teamcut', 'score', examples.at(-1).id].includes(item.id))
         console.log(
           item.id,

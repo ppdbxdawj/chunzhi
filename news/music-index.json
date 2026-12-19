@@ -1,0 +1,572 @@
+{
+  "schema": 2,
+  "updated": "2026-12-18T12:47:49+08:00",
+  "checked": "2026-12-18T12:47:49+08:00",
+  "playlists": {
+    "bai": {
+      "id": "bai",
+      "owner": "白小纯",
+      "platform": "qishui",
+      "playlistId": "7319041478373720100",
+      "url": "https://music.douyin.com/qishui/share/playlist?playlist_id=7319041478373720100",
+      "publicTitle": "TJB白小纯喜欢的音乐",
+      "windowLimit": 100,
+      "baselineSnapshotId": "bai:baseline:2026-12-18T12:47:49",
+      "baselineFile": "music-snapshots/2026-12.json",
+      "baselineTrackHash": "8c2ce664a1751b07083d4301"
+    },
+    "qing": {
+      "id": "qing",
+      "owner": "青稚",
+      "platform": "qishui",
+      "playlistId": "7456121387603771401",
+      "url": "https://www.qishui.com/share/playlist?playlist_id=7456121387603771401",
+      "publicTitle": "天霸青稚喜欢的音乐",
+      "windowLimit": 100,
+      "baselineSnapshotId": "qing:baseline:2026-12-18T12:47:49",
+      "baselineFile": "music-snapshots/2026-12.json",
+      "baselineTrackHash": "a3f66d860020310d3535f617"
+    }
+  },
+  "checks": [
+    {
+      "checked": "2026-12-18T12:47:49+08:00",
+      "mode": "baseline",
+      "results": {
+        "bai": "ok",
+        "qing": "ok"
+      },
+      "changed": []
+    },
+    {
+      "checked": "2026-12-18T01:11:38+08:00",
+      "mode": "manual",
+      "results": {
+        "bai": "ok",
+        "qing": "ok"
+      },
+      "changed": [
+        "qing"
+      ]
+    },
+    {
+      "checked": "2026-12-15T23:11:47+08:00",
+      "mode": "manual",
+      "results": {
+        "bai": "ok",
+        "qing": "unchanged"
+      },
+      "changed": [
+        "bai"
+      ]
+    },
+    {
+      "checked": "2026-12-15T08:45:03+08:00",
+      "mode": "manual",
+      "results": {
+        "bai": "unchanged",
+        "qing": "ok"
+      },
+      "changed": [
+        "qing"
+      ]
+    },
+    {
+      "checked": "2026-12-14T19:48:06+08:00",
+      "mode": "manual",
+      "results": {
+        "bai": "ok"
+      },
+      "changed": [
+        "bai"
+      ]
+    },
+    {
+      "checked": "2026-12-14T10:17:24+08:00",
+      "mode": "manual",
+      "results": {
+        "bai": "ok"
+      },
+      "changed": [
+        "bai"
+      ]
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "qingzhi:2026-12-18T01:11:38",
+      "playlistId": "qing",
+      "who": "青稚",
+      "observedAt": "2026-12-18T01:11:38+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": "qingzhi:2026-12-15T08:44:31",
+      "previousAt": "2026-12-17T23:10:10+08:00",
+      "kind": "update",
+      "coverage": "partial",
+      "snapshotFile": null,
+      "counts": {
+        "total": 85,
+        "songs": null,
+        "videos": null
+      },
+      "noteKeys": [
+        "qz-1218-2",
+        "qz-1218-12",
+        "qz-1218-14",
+        "qz-1218-18",
+        "qz-1218-26",
+        "qz-1218-60"
+      ],
+      "diff": {
+        "headline": "《天亮以前说再见》本期未显示",
+        "badge": "本期未显示",
+        "detail": "《命运》#3 → #2，原 3–86 项前移至 2–85",
+        "summary": "对比 12.17 23:10，《命运》#3 → #2。原 3–86 项前移至 2–85，顺序未变。",
+        "focusKey": "qz-1218-2",
+        "focusTitle": "《天亮以前说再见》",
+        "focusPrevPos": 2,
+        "added": [],
+        "missing": [
+          {
+            "title": "天亮以前说再见（雪花多舍不得冬天）",
+            "artist": "徐化文",
+            "prevPos": 2,
+            "kind": "track",
+            "noteKey": "qz-1218-2"
+          }
+        ],
+        "windowEvicted": [],
+        "moved": [
+          {
+            "title": "雀跃（电影《再见17岁》主题曲）",
+            "artist": "任然、小来",
+            "prevPos": 12,
+            "pos": 11,
+            "delta": -1,
+            "kind": "track",
+            "noteKey": "qz-1218-12"
+          },
+          {
+            "title": "童话",
+            "artist": "光良",
+            "prevPos": 14,
+            "pos": 13,
+            "delta": -1,
+            "kind": "track",
+            "noteKey": "qz-1218-14"
+          },
+          {
+            "title": "我们的歌",
+            "artist": "王力宏",
+            "prevPos": 18,
+            "pos": 17,
+            "delta": -1,
+            "kind": "track",
+            "noteKey": "qz-1218-18"
+          },
+          {
+            "title": "最后一页",
+            "artist": "江语晨",
+            "prevPos": 26,
+            "pos": 25,
+            "delta": -1,
+            "kind": "track",
+            "noteKey": "qz-1218-26"
+          },
+          {
+            "title": "100",
+            "artist": "Tizzy T",
+            "prevPos": 60,
+            "pos": 59,
+            "delta": -1,
+            "kind": "track",
+            "noteKey": "qz-1218-60"
+          }
+        ],
+        "shifts": [
+          {
+            "fromStart": 3,
+            "fromEnd": 86,
+            "toStart": 2,
+            "toEnd": 85,
+            "delta": -1,
+            "anchorTitle": "命运",
+            "anchorFrom": 3,
+            "anchorTo": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "2026-12-15T23:11:47",
+      "playlistId": "bai",
+      "who": "白小纯",
+      "observedAt": "2026-12-15T23:11:47+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": "2026-12-14T19:48:06",
+      "previousAt": "2026-12-14T19:48:06+08:00",
+      "kind": "update",
+      "coverage": "partial",
+      "snapshotFile": null,
+      "counts": {
+        "total": 99,
+        "songs": null,
+        "videos": null
+      },
+      "noteKeys": [
+        "note-b32af7e0-1219-42b7-90b0-3f396766cb5f"
+      ],
+      "diff": {
+        "headline": "《坦荡赤子书》 · #1",
+        "badge": "首次出现",
+        "detail": "《过度理解》#1 → #2，原 1–98 项顺延至 2–99",
+        "summary": "《过度理解》从第 1 项移到第 2 项，原第 1–98 项整体顺延一位。",
+        "focusKey": "note-b32af7e0-1219-42b7-90b0-3f396766cb5f",
+        "focusTitle": "《坦荡赤子书》",
+        "focusPos": 1,
+        "added": [
+          {
+            "title": "坦荡赤子书",
+            "artist": "可问春风（页面署名，白小纯个人曲）",
+            "pos": 1,
+            "kind": "video",
+            "noteKey": "note-b32af7e0-1219-42b7-90b0-3f396766cb5f"
+          }
+        ],
+        "missing": [],
+        "windowEvicted": [],
+        "moved": [],
+        "shifts": [
+          {
+            "fromStart": 1,
+            "fromEnd": 98,
+            "toStart": 2,
+            "toEnd": 99,
+            "delta": 1,
+            "anchorTitle": "过度理解",
+            "anchorFrom": 1,
+            "anchorTo": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "qingzhi:2026-12-15T08:44:31",
+      "playlistId": "qing",
+      "who": "青稚",
+      "observedAt": "2026-12-15T08:44:31+08:00",
+      "observedUntil": "2026-12-15T08:45:03+08:00",
+      "previousSnapshotId": null,
+      "previousAt": null,
+      "kind": "archive",
+      "coverage": "partial",
+      "snapshotFile": null,
+      "counts": {
+        "total": 86,
+        "songs": null,
+        "videos": null
+      },
+      "noteKeys": [
+        "q1",
+        "q4",
+        "q6",
+        "q10",
+        "q12",
+        "q13",
+        "q14",
+        "q16",
+        "q18",
+        "q24",
+        "q25",
+        "q26",
+        "q38",
+        "q41",
+        "q49",
+        "q52",
+        "q61",
+        "q63",
+        "q71",
+        "q72",
+        "q80",
+        "q84"
+      ],
+      "diff": null
+    },
+    {
+      "id": "2026-12-14T19:48:06",
+      "playlistId": "bai",
+      "who": "白小纯",
+      "observedAt": "2026-12-14T19:48:06+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": "2026-12-14T10:17:24",
+      "previousAt": "2026-12-14T10:17:24+08:00",
+      "kind": "update",
+      "coverage": "partial",
+      "snapshotFile": null,
+      "counts": {
+        "total": 98,
+        "songs": null,
+        "videos": null
+      },
+      "noteKeys": [
+        "note-4d4974bd-747d-454b-abd4-30885a108cdf"
+      ],
+      "eveningPositions": {
+        "overthink": 1,
+        "autumn": 2,
+        "warmth": 3,
+        "return": 4,
+        "petals": 5,
+        "quiet": 6,
+        "wind": 7,
+        "visitor": 8,
+        "smile-slow": 9,
+        "patience": 11,
+        "smile": 14,
+        "december": 18,
+        "here": 19,
+        "calendar": 22,
+        "imprint": 23,
+        "spring": 25,
+        "chapter": 26,
+        "fairytale": 38,
+        "slow": 40,
+        "roam": 44,
+        "fast": 46,
+        "remember": 54,
+        "only": 77,
+        "home": 80,
+        "question": 86,
+        "memory": 87,
+        "time": 88,
+        "breeze": 90,
+        "years": 91,
+        "night": 92,
+        "unspoken": 96,
+        "moon": 97,
+        "silence": 98
+      },
+      "diff": {
+        "headline": "《叹云兮(DJ版)》 · #24",
+        "badge": "晚上再看",
+        "detail": "《春》#24 → #25，《下一篇章》#25 → #26",
+        "summary": "前面多了一首《叹云兮(DJ版)》，《春》从第 24 项顺延到第 25 项，《下一篇章》从第 25 项顺延到第 26 项。",
+        "focusKey": "note-4d4974bd-747d-454b-abd4-30885a108cdf",
+        "focusTitle": "《叹云兮(DJ版)》",
+        "focusPos": 24,
+        "added": [
+          {
+            "title": "叹云兮(DJ版)",
+            "artist": "DJWH",
+            "pos": 24,
+            "kind": "track",
+            "noteKey": "note-4d4974bd-747d-454b-abd4-30885a108cdf"
+          }
+        ],
+        "missing": [],
+        "windowEvicted": [],
+        "moved": [
+          {
+            "title": "春",
+            "artist": "陈文非",
+            "prevPos": 24,
+            "pos": 25,
+            "delta": 1,
+            "kind": "track",
+            "noteKey": "spring"
+          },
+          {
+            "title": "下一篇章",
+            "artist": "无尾兔",
+            "prevPos": 25,
+            "pos": 26,
+            "delta": 1,
+            "kind": "track",
+            "noteKey": "chapter"
+          }
+        ],
+        "shifts": [
+          {
+            "fromStart": 24,
+            "fromEnd": 97,
+            "toStart": 25,
+            "toEnd": 98,
+            "delta": 1,
+            "anchorTitle": "春",
+            "anchorFrom": 24,
+            "anchorTo": 25
+          }
+        ]
+      }
+    },
+    {
+      "id": "2026-12-14T10:17:24",
+      "playlistId": "bai",
+      "who": "白小纯",
+      "observedAt": "2026-12-14T10:17:24+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": null,
+      "previousAt": null,
+      "kind": "opening",
+      "coverage": "partial",
+      "snapshotFile": null,
+      "counts": {
+        "total": 97,
+        "songs": 93,
+        "videos": 4,
+        "videoPositions": [
+          56,
+          65,
+          72,
+          92
+        ]
+      },
+      "noteKeys": [
+        "overthink",
+        "autumn",
+        "warmth",
+        "return",
+        "petals",
+        "quiet",
+        "wind",
+        "visitor",
+        "smile-slow",
+        "patience",
+        "smile",
+        "december",
+        "here",
+        "calendar",
+        "imprint",
+        "spring",
+        "chapter",
+        "fairytale",
+        "slow",
+        "roam",
+        "fast",
+        "remember",
+        "only",
+        "home",
+        "question",
+        "memory",
+        "time",
+        "breeze",
+        "years",
+        "night",
+        "unspoken",
+        "moon",
+        "silence"
+      ],
+      "diff": null
+    }
+  ],
+  "curations": {
+    "echoes": [
+      {
+        "id": "turn-page",
+        "label": "翻页相接",
+        "headline": "翻过《最后一页》，正好是《下一篇章》。",
+        "rows": [
+          [
+            "q26",
+            "青稚 · 原页 #26"
+          ],
+          [
+            "chapter",
+            "白小纯 · 原页 #25 → #26"
+          ]
+        ]
+      },
+      {
+        "id": "row-18",
+        "label": "第 18 行与串门",
+        "headline": "三份歌单都翻到第 18 行，像把跨年点歌条填好了。",
+        "rows": [
+          [
+            "december",
+            "白小纯 · 原页 #18"
+          ],
+          [
+            "q18",
+            "青稚 · 原页 #18"
+          ],
+          [
+            "pel-1899",
+            "PEL 串门 · 诚C #18"
+          ]
+        ]
+      },
+      {
+        "id": "fairytale",
+        "label": "十光年 · 童话",
+        "headline": "两边都写着「光良 · 十光年」。",
+        "rows": [
+          [
+            "q14",
+            "青稚 · #14 · #38"
+          ],
+          [
+            "fairytale",
+            "白小纯 · 原页 #37 → #38"
+          ]
+        ]
+      },
+      {
+        "id": "opening-row",
+        "label": "第 1 行开篇",
+        "headline": "一边刚开春，一边提醒别多想。",
+        "rows": [
+          [
+            "q1",
+            "青稚 · 原页 #1"
+          ],
+          [
+            "overthink",
+            "白小纯 · 原页 #1 → #2"
+          ]
+        ]
+      }
+    ],
+    "featured": {
+      "all": [
+        "spring",
+        "q1",
+        "chapter",
+        "q26",
+        "december"
+      ],
+      "bai": [
+        "spring",
+        "chapter",
+        "petals",
+        "patience",
+        "visitor"
+      ],
+      "qing": [
+        "q1",
+        "q12",
+        "q13",
+        "q14",
+        "q26",
+        "q84"
+      ]
+    },
+    "storyPrompts": [
+      "捧杯",
+      "故人",
+      "悬崖小屋",
+      "关灯"
+    ],
+    "coverLabels": {
+      "pel-1899": "99",
+      "spring": "春",
+      "visitor": "故",
+      "december": "冬",
+      "patience": "容",
+      "fairytale": "童",
+      "wind": "风",
+      "petals": "花",
+      "moon": "月",
+      "chapter": "章"
+    }
+  }
+}

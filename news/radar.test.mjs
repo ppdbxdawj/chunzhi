@@ -362,9 +362,22 @@ test('真实线上快照验证：今日真实热搜第 1 与《后会友期》�
     },
     { now: NOW_MS, windowHours: 24, directWin: true },
   )
-  assert.ok(realAlerts.length >= 3)
+  assert.ok(realAlerts.length >= 2)
   assert.ok(realAlerts.some((a) => a.id === 'match-hot:白小纯咚咚最后一把连追14分'))
-  assert.ok(realAlerts.some((a) => a.id === 'show-ep:mango:2026-12-17'))
+
+  const mango = (sourcesDoc.items || []).find((s) => s.id === 'mango')
+  assert.ok(mango && mango.changed && mango.mark?.key)
+  const mangoAlerts = scanMajorAlerts(
+    {
+      feed: feedDoc,
+      events: eventsDoc,
+      sources: sourcesDoc,
+      weibo: weiboDoc,
+      siteConfig: siteConfigDoc,
+    },
+    { now: Date.parse(mango.changed) + 60_000, windowHours: 24, directWin: true },
+  )
+  assert.ok(mangoAlerts.some((a) => a.id === `show-ep:mango:${mango.mark.key}`))
 })
 
 test('notify.mjs 支持 evening / alerts 双模式与 larkbot 渠道，按日期与告警 ID 严格防重且不泄漏凭据', async (t) => {
@@ -482,9 +495,32 @@ test('notify.mjs 支持 evening / alerts 双模式与 larkbot 渠道，按日期
   assert.equal(nightRes.find((r) => r.mode === 'evening')?.status, 'sent')
 })
 
-test('agent.mjs CLI 与 MCP 同时支持 chunzhi_evening 与 chunzhi_alerts 且默认隐藏赛果', () => {
-  const run = (args, input) =>
-    execFileSync(process.execPath, ['agent.mjs', '--file', 'feed.json', ...args], {
+test('agent.mjs CLI 与 MCP 同时支持 chunzhi_evening 与 chunzhi_alerts 且默认隐藏赛果', async (t) => {
+  const alertDir = await mkdtemp(join(tmpdir(), 'cz-radar-cli-'))
+  t.after(() => rm(alertDir, { recursive: true, force: true }))
+  const bjNow = new Date(Date.now() - 10 * 60_000 + 8 * 3600_000)
+  const p2 = (n) => String(n).padStart(2, '0')
+  const recentIso = `${bjNow.getUTCFullYear()}-${p2(bjNow.getUTCMonth() + 1)}-${p2(bjNow.getUTCDate())}T${p2(bjNow.getUTCHours())}:${p2(bjNow.getUTCMinutes())}+08:00`
+  const recentDay = recentIso.slice(0, 10)
+  const freshSources = structuredClone(sourcesDoc)
+  freshSources.checked = recentIso
+  const freshMango = freshSources.items.find((s) => s.id === 'mango')
+  if (freshMango) {
+    freshMango.attempt = recentIso
+    freshMango.success = recentIso
+    freshMango.changed = recentIso
+    freshMango.mark = { ...freshMango.mark, key: recentDay }
+  }
+  const alertFeedPath = join(alertDir, 'feed.json')
+  await writeFile(alertFeedPath, JSON.stringify(feedDoc))
+  await writeFile(join(alertDir, 'events.json'), JSON.stringify(eventsDoc))
+  await writeFile(join(alertDir, 'archive.json'), JSON.stringify(archiveDoc))
+  await writeFile(join(alertDir, 'sources.json'), JSON.stringify(freshSources))
+  await writeFile(join(alertDir, 'weibo-sample.json'), JSON.stringify(weiboDoc))
+  await writeFile(join(alertDir, 'site-config.json'), JSON.stringify(siteConfigDoc))
+
+  const run = (args, input, fileArg = 'feed.json') =>
+    execFileSync(process.execPath, ['agent.mjs', '--file', fileArg, ...args], {
       cwd: new URL('.', import.meta.url),
       encoding: 'utf8',
       input,
@@ -503,7 +539,7 @@ test('agent.mjs CLI 与 MCP 同时支持 chunzhi_evening 与 chunzhi_alerts 且�
   )
   assert.equal(preWeibo.hotTopics.total, 0)
 
-  const cliAlerts = JSON.parse(run(['--alerts', '--spoilers', '--json']))
+  const cliAlerts = JSON.parse(run(['--alerts', '--spoilers', '--json'], undefined, alertFeedPath))
   assert.ok(cliAlerts.count >= 1)
 
   const mcpOut = run(
@@ -515,6 +551,7 @@ test('agent.mjs CLI 与 MCP 同时支持 chunzhi_evening 与 chunzhi_alerts 且�
     ]
       .map((x) => JSON.stringify(x))
       .join('\n') + '\n',
+    alertFeedPath,
   )
     .trim()
     .split('\n')
@@ -525,4 +562,7 @@ test('agent.mjs CLI 与 MCP 同时支持 chunzhi_evening 与 chunzhi_alerts 且�
   assert.ok(toolNames.includes('chunzhi_alerts'))
   assert.equal(JSON.parse(mcpOut[1].content[0].text).date, '2026-12-17')
   assert.equal(JSON.parse(mcpOut[2].content[0].text).count, cliAlerts.count)
+  assert.ok(cliEvening.url.startsWith('https://ppdbxdawj.github.io/chunzhi/reports/?report=evening'))
+  assert.doesNotMatch(JSON.stringify(cliEvening), /ppdbxdawj\.github\.io\/chunzhi\/news\/(?:\?|[a-z]+\.html)/)
+  assert.doesNotMatch(JSON.stringify(cliAlerts), /ppdbxdawj\.github\.io\/chunzhi\/news\/(?:\?|[a-z]+\.html)/)
 })

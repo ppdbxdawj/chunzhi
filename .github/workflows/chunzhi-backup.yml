@@ -1,0 +1,35 @@
+name: 春至公开数据备份与恢复演练
+on:
+  schedule:
+    - cron: '43 19 * * *' # 北京时间 03:43
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chunzhi-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main' && vars.CHUNZHI_BACKUP == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          persist-credentials: false
+      - name: 快照、校验指纹、隔离恢复并重建订阅
+        env:
+          CHUNZHI_EDGE_URL: ${{ vars.CHUNZHI_EDGE_URL }}
+          MUSIC_WATCH: ${{ vars.CHUNZHI_MUSIC_WATCH }}
+          WEIBO_WATCH: ${{ vars.CHUNZHI_WEIBO_WATCH }}
+        run: |
+          args=()
+          if [[ "$MUSIC_WATCH" == 1 || "$MUSIC_WATCH" == true ]]; then args+=(--edge); fi
+          if [[ "$WEIBO_WATCH" == 1 || "$WEIBO_WATCH" == true ]]; then args+=(--weibo); fi
+          node scripts/backup.mjs create --out "$RUNNER_TEMP/chunzhi-backup" "${args[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: chunzhi-public-data-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/chunzhi-backup
+          if-no-files-found: error
+          retention-days: 30

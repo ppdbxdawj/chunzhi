@@ -64,7 +64,7 @@ ${generated}
 <title>春至 · 正在打开新版页面</title>
 <link rel="canonical" href="${publicBase + path}">
 <script type="module" src="${prefix}news/redirect.js"></script>
-</head><body>${fallback}<a href="${prefix + path}">打开春至新版页面</a></body></html>
+</head><body>${fallback}<noscript><p>旧版页面地址已迁移至新版正式入口，未启用脚本时无法自动保留网址中的具体定位参数，请手动点击下方链接进入：</p></noscript><a href="${prefix + path}">打开春至新版页面</a></body></html>
 `)
   }
   const pages = [...Object.keys(modules), ...Object.values(oldPages), 'skins/', 'pets/', 'pets/guide.html']

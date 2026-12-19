@@ -1,0 +1,301 @@
+name: 春至每小时数据采集与发布
+on:
+  schedule:
+    # Hourly :12 Beijing Time (UTC+8 shares minute offset with UTC)
+    - cron: '12 * * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '运行模式（preview 仅只读预演，绝不写远端、不投影 Pages、不发消息）'
+        type: choice
+        options: [preview, collect]
+        default: preview
+      music_check:
+        description: '是否执行纯稚听歌记巡检（默认关）'
+        type: boolean
+        default: false
+      weibo_check:
+        description: '是否执行微博热搜公开榜采集（默认关）'
+        type: boolean
+        default: false
+      sources_plan:
+        description: '是否执行固定来源到期清单预备（只读清单，不伪造已采集）'
+        type: boolean
+        default: false
+      trigger_alerts:
+        description: '仅 mode=collect 且发布变动后：是否联动重大节点即时提醒（默认关）'
+        type: boolean
+        default: false
+      confirm:
+        description: '勾选 trigger_alerts 后，输入「试收一条」确认投递真实提醒'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chunzhi-collect
+  cancel-in-progress: false
+
+jobs:
+  collect-music:
+    name: 采集 · 纯稚听歌记
+    if: >-
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      (
+        (github.event_name == 'schedule' && (vars.CHUNZHI_MUSIC_WATCH == '1' || vars.CHUNZHI_MUSIC_WATCH == 'true')) ||
+        (github.event_name == 'workflow_dispatch' && inputs.music_check == true)
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    outputs:
+      status: ${{ steps.run.outputs.status }}
+      published: ${{ steps.run.outputs.published }}
+      changed: ${{ steps.run.outputs.changed }}
+      pages_changed: ${{ steps.run.outputs.pages_changed }}
+      count: ${{ steps.run.outputs.count }}
+      duration_ms: ${{ steps.run.outputs.duration_ms }}
+      last_success_at: ${{ steps.run.outputs.last_success_at }}
+      error: ${{ steps.run.outputs.error }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: 恢复歌单采集运行记录缓存
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/chunzhi-job-meta/music
+          key: chunzhi-job-meta-music-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            chunzhi-job-meta-music-
+      - name: 执行纯稚听歌记巡检与受控边缘发布
+        id: run
+        run: node scripts/jobs/collect-music.mjs
+        env:
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_MUSIC_CHECK: ${{ inputs.music_check }}
+          CHUNZHI_MUSIC_WATCH: ${{ vars.CHUNZHI_MUSIC_WATCH }}
+          CHUNZHI_EDGE_URL: ${{ vars.CHUNZHI_EDGE_URL }}
+          CHUNZHI_PUBLISH_TOKEN: ${{ secrets.CHUNZHI_PUBLISH_TOKEN }}
+          CHUNZHI_JOB_META_PATH: /tmp/chunzhi-job-meta/music/meta.json
+          CHUNZHI_JOB_REPORT_PATH: ${{ runner.temp }}/chunzhi-collect-music-report.json
+      - name: 保存歌单采集运行记录缓存
+        if: always() && !(github.event_name == 'workflow_dispatch' && inputs.mode == 'preview')
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/chunzhi-job-meta/music
+          key: chunzhi-job-meta-music-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 上传歌单采集结构化报告
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: chunzhi-collect-music-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/chunzhi-collect-music-report.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  collect-weibo:
+    name: 采集 · 微博热搜公开榜
+    if: >-
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      (
+        (github.event_name == 'schedule' && (vars.CHUNZHI_WEIBO_WATCH == '1' || vars.CHUNZHI_WEIBO_WATCH == 'true')) ||
+        (github.event_name == 'workflow_dispatch' && inputs.weibo_check == true)
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    outputs:
+      status: ${{ steps.run.outputs.status }}
+      published: ${{ steps.run.outputs.published }}
+      changed: ${{ steps.run.outputs.changed }}
+      count: ${{ steps.run.outputs.count }}
+      duration_ms: ${{ steps.run.outputs.duration_ms }}
+      last_success_at: ${{ steps.run.outputs.last_success_at }}
+      error: ${{ steps.run.outputs.error }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: 恢复微博采集运行记录缓存
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/chunzhi-job-meta/weibo
+          key: chunzhi-job-meta-weibo-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            chunzhi-job-meta-weibo-
+      - name: 执行微博热搜公开榜采集与受控边缘发布
+        id: run
+        run: node scripts/jobs/collect-weibo.mjs
+        env:
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_WEIBO_CHECK: ${{ inputs.weibo_check }}
+          CHUNZHI_WEIBO_WATCH: ${{ vars.CHUNZHI_WEIBO_WATCH }}
+          CHUNZHI_EDGE_URL: ${{ vars.CHUNZHI_EDGE_URL }}
+          CHUNZHI_PUBLISH_TOKEN: ${{ secrets.CHUNZHI_PUBLISH_TOKEN }}
+          CHUNZHI_JOB_META_PATH: /tmp/chunzhi-job-meta/weibo/meta.json
+          CHUNZHI_JOB_REPORT_PATH: ${{ runner.temp }}/chunzhi-collect-weibo-report.json
+      - name: 保存微博采集运行记录缓存
+        if: always() && !(github.event_name == 'workflow_dispatch' && inputs.mode == 'preview')
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/chunzhi-job-meta/weibo
+          key: chunzhi-job-meta-weibo-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 上传微博采集结构化报告
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: chunzhi-collect-weibo-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/chunzhi-collect-weibo-report.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  plan-sources:
+    name: 预备 · 固定来源到期清单
+    if: >-
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      (
+        (github.event_name == 'schedule' && (vars.CHUNZHI_SOURCES_PLAN == '1' || vars.CHUNZHI_SOURCES_PLAN == 'true')) ||
+        (github.event_name == 'workflow_dispatch' && inputs.sources_plan == true)
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      status: ${{ steps.run.outputs.status }}
+      count: ${{ steps.run.outputs.count }}
+      due_ids: ${{ steps.run.outputs.due_ids }}
+      duration_ms: ${{ steps.run.outputs.duration_ms }}
+      last_success_at: ${{ steps.run.outputs.last_success_at }}
+      error: ${{ steps.run.outputs.error }}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: 恢复固定来源预备记录缓存
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/chunzhi-job-meta/sources
+          key: chunzhi-job-meta-sources-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            chunzhi-job-meta-sources-
+      - name: 生成到期固定来源清单（仅预备，不伪造已采集）
+        id: run
+        run: node scripts/jobs/plan-sources.mjs
+        env:
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_SOURCES_PLAN: ${{ inputs.sources_plan }}
+          CHUNZHI_SOURCES_PLAN: ${{ vars.CHUNZHI_SOURCES_PLAN }}
+          CHUNZHI_EDGE_URL: ${{ vars.CHUNZHI_EDGE_URL }}
+          CHUNZHI_JOB_META_PATH: /tmp/chunzhi-job-meta/sources/meta.json
+          CHUNZHI_JOB_REPORT_PATH: ${{ runner.temp }}/chunzhi-sources-plan-report.json
+          CHUNZHI_SOURCES_MANIFEST_PATH: ${{ runner.temp }}/chunzhi-sources-due-manifest.json
+      - name: 保存固定来源预备记录缓存
+        if: always() && !(github.event_name == 'workflow_dispatch' && inputs.mode == 'preview')
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/chunzhi-job-meta/sources
+          key: chunzhi-job-meta-sources-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 上传固定来源到期清单与报告
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: chunzhi-sources-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/chunzhi-sources-plan-report.json
+            ${{ runner.temp }}/chunzhi-sources-due-manifest.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  project-pages:
+    name: 投影 · GitHub Pages 正式站（CHUNZHI_PAGES_ACTIONS=1 门闸）
+    needs: [collect-music, collect-weibo]
+    if: >-
+      always() &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      !(github.event_name == 'workflow_dispatch' && inputs.mode == 'preview') &&
+      vars.CHUNZHI_PAGES_ACTIONS == '1' &&
+      (
+        (needs.collect-music.result == 'success' && needs.collect-music.outputs.published == 'true' && needs.collect-music.outputs.pages_changed == 'true') ||
+        (needs.collect-weibo.result == 'success' && needs.collect-weibo.outputs.published == 'true' && needs.collect-weibo.outputs.changed == 'true')
+      )
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/chunzhi-pages.yml
+    with:
+      mode: deploy
+      include_music: ${{ needs.collect-music.outputs.published == 'true' }}
+      include_weibo: ${{ needs.collect-weibo.outputs.published == 'true' }}
+
+  post-publish-alerts:
+    name: 联动 · 发布成功后重大节点提醒
+    needs: [collect-music, collect-weibo, project-pages]
+    if: >-
+      always() &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      !(github.event_name == 'workflow_dispatch' && inputs.mode == 'preview') &&
+      vars.CHUNZHI_RADAR_ROUTES != '' &&
+      (github.event_name != 'workflow_dispatch' || (inputs.trigger_alerts == true && inputs.confirm == '试收一条')) &&
+      (
+        (needs.collect-music.result == 'success' && needs.collect-music.outputs.published == 'true' && needs.collect-music.outputs.changed == 'true') ||
+        (needs.collect-weibo.result == 'success' && needs.collect-weibo.outputs.published == 'true' && needs.collect-weibo.outputs.changed == 'true')
+      ) &&
+      vars.CHUNZHI_PAGES_ACTIONS == '1' &&
+      needs.project-pages.result == 'success'
+    uses: ./.github/workflows/chunzhi-radar.yml
+    with:
+      mode: alerts
+      trigger_source: post-publish
+      published_sources: ${{ format('music={0},weibo={1}', needs.collect-music.outputs.changed == 'true' && needs.collect-music.outputs.published == 'true', needs.collect-weibo.outputs.changed == 'true' && needs.collect-weibo.outputs.published == 'true') }}
+    secrets: inherit
+
+  collect-summary:
+    name: 汇总 · 本轮采集编排状态
+    needs: [collect-music, collect-weibo, plan-sources, project-pages, post-publish-alerts]
+    if: >-
+      always() &&
+      github.ref == 'refs/heads/main' && github.run_attempt == '1' &&
+      (needs.collect-music.result != 'skipped' || needs.collect-weibo.result != 'skipped' || needs.plan-sources.result != 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - name: 写入结构化采集总览至 Step Summary
+        run: node scripts/jobs/summarize-run.mjs
+        env:
+          MUSIC_RESULT: ${{ needs.collect-music.result }}
+          MUSIC_STATUS: ${{ needs.collect-music.outputs.status }}
+          MUSIC_PUBLISHED: ${{ needs.collect-music.outputs.published }}
+          MUSIC_CHANGED: ${{ needs.collect-music.outputs.changed }}
+          MUSIC_COUNT: ${{ needs.collect-music.outputs.count }}
+          MUSIC_DURATION_MS: ${{ needs.collect-music.outputs.duration_ms }}
+          MUSIC_LAST_SUCCESS_AT: ${{ needs.collect-music.outputs.last_success_at }}
+          MUSIC_ERROR: ${{ needs.collect-music.outputs.error }}
+          WEIBO_RESULT: ${{ needs.collect-weibo.result }}
+          WEIBO_STATUS: ${{ needs.collect-weibo.outputs.status }}
+          WEIBO_PUBLISHED: ${{ needs.collect-weibo.outputs.published }}
+          WEIBO_CHANGED: ${{ needs.collect-weibo.outputs.changed }}
+          WEIBO_COUNT: ${{ needs.collect-weibo.outputs.count }}
+          WEIBO_DURATION_MS: ${{ needs.collect-weibo.outputs.duration_ms }}
+          WEIBO_LAST_SUCCESS_AT: ${{ needs.collect-weibo.outputs.last_success_at }}
+          WEIBO_ERROR: ${{ needs.collect-weibo.outputs.error }}
+          SOURCES_RESULT: ${{ needs.plan-sources.result }}
+          SOURCES_STATUS: ${{ needs.plan-sources.outputs.status }}
+          SOURCES_COUNT: ${{ needs.plan-sources.outputs.count }}
+          SOURCES_DURATION_MS: ${{ needs.plan-sources.outputs.duration_ms }}
+          SOURCES_LAST_SUCCESS_AT: ${{ needs.plan-sources.outputs.last_success_at }}
+          SOURCES_ERROR: ${{ needs.plan-sources.outputs.error }}
+          PAGES_RESULT: ${{ needs.project-pages.result }}
+          ALERTS_RESULT: ${{ needs.post-publish-alerts.result }}
+          CHUNZHI_JOB_REPORT_PATH: ${{ runner.temp }}/chunzhi-collect-summary.json
+      - name: 上传采集编排总览产物
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: chunzhi-collect-summary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/chunzhi-collect-summary.json
+          if-no-files-found: ignore
+          retention-days: 14

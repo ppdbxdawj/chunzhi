@@ -6,8 +6,9 @@
  * 仅访问传入网址所属的站点，不转到外部来源，不发送消息。下载在内存中核对。
  */
 const assert = require('node:assert/strict')
-const { chromium } = require('playwright')
-const bin = require('@sparticuz/chromium')
+const localChrome = process.env.CZ_QA_CHROME
+const { chromium } = require(localChrome ? 'playwright-core' : 'playwright')
+const bin = localChrome ? null : require('@sparticuz/chromium')
 const [address, ...only] = process.argv.slice(2)
 if (!address) throw Error('需要提供 /news/ 的完整 http 或 https 地址')
 const base = new URL(address)
@@ -189,8 +190,8 @@ async function routeRequest(route) {
 async function main() {
   const browser = await chromium.launch({
     proxy: remote && process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY } : undefined,
-    args: bin.args.filter((a) => a !== '--single-process'),
-    executablePath: process.env.CZ_QA_CHROME || (await bin.executablePath()),
+    args: bin?.args.filter((a) => a !== '--single-process'),
+    executablePath: localChrome || (await bin.executablePath()),
   })
   async function test(id, label, run) {
     if (only.length ? !only.some((k) => id.startsWith(k)) : id.startsWith('X')) return
@@ -800,7 +801,7 @@ async function main() {
     await test('X08', '关注、收藏和已读实际导出，清空后与已有清单合并恢复', async (p) => {
       const first = p.locator('#list article').first()
       const story = await first.getAttribute('data-id')
-      await p.locator('.quick .srcJump').click()
+      await p.locator('footer a[href$="sources/"]').click()
       await p.locator('[data-follow="qing"]').click()
       await p.locator('header a').first().click()
       await first.waitFor()
@@ -808,7 +809,7 @@ async function main() {
       await action(first, 'act', 'read').click()
       const root = studio(p),
         sheet = p.locator('dialog[open]')
-      const keys = ['e:next:result', 'g:deal:any', 'a:v-rescue:any']
+      const keys = ['e:next:result', 'g:deal:any', 'a:v-rescue:any', 'm:both:any']
       await go(p, 'cal')
       await entry(p, 'next').locator('summary').first().click()
       for (const key of keys.slice(0, 2)) await action(root, 'follow', key).click()
@@ -817,6 +818,12 @@ async function main() {
       await action(root, 'kind', '视频').click()
       await action(root, 'follow', keys[2]).click()
       await go(p, 'mine')
+      await action(root, 'follow', keys[3]).click()
+      const musicReady = () => p.waitForFunction(() => {
+        const sub = JSON.parse(localStorage.getItem('cz2.watch'))?.['m:both:any']
+        return sub?.seen?.['n:spring'] && !sub.pending
+      })
+      await musicReady()
       await action(root, 'act', 'mine').click()
       const [download] = await Promise.all([p.waitForEvent('download'), action(sheet, 'act', 'backup').click()])
       const name = download.suggestedFilename()
@@ -841,6 +848,8 @@ async function main() {
       keys.push('g:gala:any')
       await go(p, 'mine')
       assert.equal(await root.locator('.followRow').count(), 1)
+      const notesUrl = '**/music-notes.json*'
+      await p.route(notesUrl, route => route.abort())
       await action(root, 'act', 'mine').click()
       const [picker] = await Promise.all([
         p.waitForEvent('filechooser'),
@@ -849,6 +858,12 @@ async function main() {
       await picker.setFiles({ name, mimeType: 'application/json', buffer })
       await sheet.getByText(/收藏 1 篇，读过 1 篇/).waitFor()
       await action(sheet, 'act', 'close').click()
+      await root.getByText(/听歌记资料加载失败/).waitFor()
+      assert.equal(await root.locator('[data-ack]').count(), 0)
+      await p.unroute(notesUrl)
+      await p.evaluate(() => window.dispatchEvent(new Event('online')))
+      await musicReady()
+      assert.equal(await root.locator('[data-ack]').count(), 0)
       await open(p)
       await p.locator('[data-tab="收藏"]').first().click()
       assert.equal(await p.locator('#list article').count(), 1)
@@ -859,10 +874,10 @@ async function main() {
       assert.equal(await root.locator('[data-ack]').count(), 0)
       await action(root, 'code-copy').click()
       assert.deepEqual((await p.evaluate(() => window.__copied)).split(',').sort(), keys.sort())
-      await root.locator('.srcJump').click()
+      await root.locator('.srcJump[href$="sources/?mine=1"]').click()
       await p.locator('[data-follow="qing"][aria-pressed=true]').waitFor()
       assert.equal(await p.locator('#list article').count(), 1)
-      return '原备份 3 项和新设备 1 项合并，作者追更、已读及收藏保留'
+      return '原备份 4 项和新设备 1 项合并，歌单断网恢复不刷历史，作者追更、已读及收藏保留'
     })
     if (!report.length) throw Error('找不到指定用例')
   } finally {

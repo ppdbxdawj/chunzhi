@@ -1,52 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import worker, { DATA_ARTIFACTS } from './edge/worker.mjs'
 import { buildPublishPlan, publishToEdge } from './publish-edge.mjs'
-
-class MemoryR2Bucket {
-  constructor() {
-    this.store = new Map()
-  }
-  async head(key) {
-    const entry = this.store.get(key)
-    if (!entry) return null
-    return {
-      key,
-      size: entry.bytes.byteLength,
-      httpEtag: entry.httpEtag,
-      httpMetadata: entry.httpMetadata,
-      customMetadata: entry.customMetadata,
-    }
-  }
-  async get(key) {
-    const entry = this.store.get(key)
-    if (!entry) return null
-    return {
-      key,
-      size: entry.bytes.byteLength,
-      httpEtag: entry.httpEtag,
-      httpMetadata: entry.httpMetadata,
-      customMetadata: entry.customMetadata,
-      body: entry.bytes.slice().buffer,
-    }
-  }
-  async put(key, bytes, options = {}) {
-    const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)
-    // Match real Cloudflare R2 behavior: httpEtag is a quoted MD5 digest, distinct from SHA-256!
-    const md5 = createHash('md5').update(u8).digest('hex')
-    const httpEtag = `"${md5}"`
-    const record = {
-      bytes: u8,
-      httpEtag,
-      httpMetadata: options.httpMetadata || {},
-      customMetadata: options.customMetadata || {},
-    }
-    this.store.set(key, record)
-    return { key, httpEtag }
-  }
-}
+import { referencedSnapshotFiles } from './music-core.js'
+import { MemoryR2Bucket } from '../infra/edge/memory-r2.mjs'
 
 const TOKEN = 'test-publish-secret-token-2026-chunzhi'
 
@@ -107,7 +65,7 @@ test('Worker 空桶读路径自动透明回源、规范化 /news 斜杠并拦截
   assert.match(await htmlRes.text(), /但愿来年春至，同篇再写双星。/)
 })
 
-test('Worker 写路径严守鉴权、禁止篡改 UI 文件、严格校验全部 Schema 并执行乐观并发锁与防时间回退', async () => {
+test('Worker 写路径严守鉴权、禁止篡改 UI 文件、严格校验全部 Schema 并执行事务乐观并发锁与防时间回退', async () => {
   const { env } = makeEnv()
   const validConfig = JSON.parse(readFileSync(new URL('./site-config.json', import.meta.url), 'utf8'))
   validConfig.updated = '2026-12-17T14:30+08:00'
@@ -168,7 +126,7 @@ test('Worker 写路径严守鉴权、禁止篡改 UI 文件、严格校验全部
   )
   assert.equal(badWeibo.status, 422)
 
-  // 5. 正常首次写入 R2 -> 200，随后读取命中 R2（返回真实 MD5 ETag + X-Chunzhi-Sha256）+ If-None-Match 304
+  // 5. 正常首次事务写入 R2 -> 200，随后读取命中 R2（返回真实 MD5 ETag + X-Chunzhi-Sha256 + 版本号）+ If-None-Match 304
   const pubRes = await worker.fetch(
     new Request('https://edge.example.com/_edge/publish/site-config.json', {
       method: 'PUT',
@@ -182,12 +140,16 @@ test('Worker 写路径严守鉴权、禁止篡改 UI 文件、严格校验全部
   assert.equal(pubJson.ok, true)
   assert.ok(pubJson.etag)
   assert.equal(pubJson.sha256.length, 64)
+  assert.ok(pubJson.version)
+  assert.equal(pubJson.generation, 1)
 
   const r2Get = await worker.fetch(new Request('https://edge.example.com/news/site-config.json'), env)
   assert.equal(r2Get.status, 200)
   assert.equal(r2Get.headers.get('x-chunzhi-layer'), 'r2')
   assert.equal(r2Get.headers.get('etag'), pubJson.etag)
   assert.equal(r2Get.headers.get('x-chunzhi-sha256'), pubJson.sha256)
+  assert.equal(r2Get.headers.get('x-chunzhi-version'), pubJson.version)
+  assert.equal(r2Get.headers.get('x-chunzhi-generation'), '1')
 
   const notModified = await worker.fetch(
     new Request('https://edge.example.com/news/site-config.json', {
@@ -228,8 +190,8 @@ test('Worker 写路径严守鉴权、禁止篡改 UI 文件、严格校验全部
   assert.equal(olderRes.status, 409)
 })
 
-test('publish-edge.mjs 在真实 MD5 ETag 下自动派生全部 14 份产物，完成原子上传、读后核验，二次运行零冗余上传', async () => {
-  const { env } = makeEnv()
+test('publish-edge.mjs 在真实 MD5 ETag 与事务 manifest 下派生全部数据面产物，原子提交并二次运行零冗余上传', async () => {
+  const { env, bucket } = makeEnv()
   const workerFetch = (url, init) => worker.fetch(new Request(url, init), env)
 
   const plan = await buildPublishPlan({
@@ -239,22 +201,75 @@ test('publish-edge.mjs 在真实 MD5 ETag 下自动派生全部 14 份产物，�
     now: Date.parse('2026-12-17T15:00+08:00'),
   })
 
-  assert.equal(plan.length, Object.keys(DATA_ARTIFACTS).length)
+  const liveMusicIndex = JSON.parse(readFileSync(new URL('./music-index.json', import.meta.url), 'utf8'))
+  const reqArchives = referencedSnapshotFiles(liveMusicIndex)
+  assert.ok(reqArchives.length >= 1, '全量发布计划必须包含至少一份音乐月度冷档')
+  assert.ok(plan.length >= Object.keys(DATA_ARTIFACTS).length + reqArchives.length + 1)
+  assert.ok(plan.some((x) => x.name === 'music-index.json'))
+  assert.ok(plan.some((x) => x.name === 'music-notes.json'))
+  assert.ok(plan.some((x) => x.name === 'music.xml'))
+  assert.ok(plan.some((x) => x.name === 'music/latest.json'))
+  assert.ok(plan.some((x) => x.name.startsWith('music/timeline/')))
+  assert.ok(plan.some((x) => x.name.startsWith('music/snapshots/')))
+  assert.ok(plan.some((x) => x.name.startsWith('music/diffs/')))
   for (const name of Object.keys(DATA_ARTIFACTS)) {
     assert.ok(plan.some((x) => x.name === name), `缺少派生产物 ${name}`)
   }
+  for (const arch of reqArchives) {
+    assert.ok(plan.some((x) => x.name === arch), `全量发布计划缺少依赖月档 ${arch}`)
+  }
+  // 必须先发布月度曲目冷档，再发布索引与派生 music.xml / music/latest.json
+  const idxPos = plan.findIndex((x) => x.name === 'music-index.json')
+  const latestPos = plan.findIndex((x) => x.name === 'music/latest.json')
+  const rssPos = plan.findIndex((x) => x.name === 'music.xml')
+  for (const arch of reqArchives) {
+    const archPos = plan.findIndex((x) => x.name === arch)
+    assert.ok(
+      archPos < idxPos && idxPos < latestPos && latestPos < rssPos,
+      `发布顺序错误: ${arch}(${archPos}) -> index(${idxPos}) -> latest(${latestPos}) -> music.xml(${rssPos})`,
+    )
+  }
 
-  // 第一次全量发布：上传全部 14 个产物并通过读后 SHA-256 核验
+  // 仅指定 music-index.json 且 derive=true 时自动携带依赖月档并同步派生 music.xml 与 music/* 公开投影
+  const musicOnlyPlan = await buildPublishPlan({
+    dir: new URL('.', import.meta.url).pathname,
+    files: ['music-index.json'],
+    derive: true,
+    now: Date.parse('2026-12-18T12:00:00+08:00'),
+  })
+  assert.ok(musicOnlyPlan.some((x) => x.name === 'music.xml'))
+  assert.ok(musicOnlyPlan.some((x) => x.name === 'music/latest.json'))
+  for (const arch of reqArchives) {
+    assert.ok(musicOnlyPlan.some((x) => x.name === arch))
+    assert.ok(
+      musicOnlyPlan.findIndex((x) => x.name === arch) < musicOnlyPlan.findIndex((x) => x.name === 'music-index.json'),
+    )
+  }
+
+  // derive=false 时不派生 music.xml 或 music/*
+  const rawMusicPlan = await buildPublishPlan({
+    dir: new URL('.', import.meta.url).pathname,
+    files: ['music-index.json'],
+    derive: false,
+  })
+  assert.ok(!rawMusicPlan.some((x) => x.name === 'music.xml' || x.name.startsWith('music/')))
+
+  // 第一次全量事务发布：写入不可变对象 + manifest + current 指针并通过读后 SHA-256 与版本号核验
   const firstRun = await publishToEdge({
     edgeUrl: 'https://edge.example.com',
     token: TOKEN,
     items: plan,
     request: workerFetch,
   })
-  assert.equal(firstRun.uploadedCount, 14)
+  assert.equal(firstRun.uploadedCount, plan.length)
   assert.equal(firstRun.skippedCount, 0)
+  assert.ok(firstRun.version)
+  assert.equal(firstRun.generation, 1)
+  assert.ok(bucket.store.has('current.json'))
+  assert.ok(bucket.store.has(firstRun.manifestKey))
 
-  // 第二次无改动发布：即使 R2 ETag 是 MD5，仍凭 X-Chunzhi-Sha256 对比全部跳过，零写入消耗
+  // 第二次无改动发布：通过单次 /_edge/current 探测全部跳过，零 R2 写入
+  bucket.resetStats()
   const secondRun = await publishToEdge({
     edgeUrl: 'https://edge.example.com',
     token: TOKEN,
@@ -262,5 +277,7 @@ test('publish-edge.mjs 在真实 MD5 ETag 下自动派生全部 14 份产物，�
     request: workerFetch,
   })
   assert.equal(secondRun.uploadedCount, 0)
-  assert.equal(secondRun.skippedCount, 14)
+  assert.equal(secondRun.skippedCount, plan.length)
+  assert.equal(bucket.stats.put, 0)
+  assert.equal(bucket.stats.get, 1, '二次无改动发布仅需单次读取 current.json')
 })

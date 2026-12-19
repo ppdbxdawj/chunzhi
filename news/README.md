@@ -50,7 +50,7 @@
 
 - [公开日历](https://ppdbxdawj.github.io/chunzhi/calendar/) 可按人、比赛、活动和商务找日程。单场可以下载，全站日历可以用系统日历订阅。时刻默认北京时间，已确定时间的活动还会显示设备所在时区的时间。只有日期的安排按全天展示。赛果由读者手动展开。
 - [补片](https://ppdbxdawj.github.io/chunzhi/archive/) 里有节目、图册、两人的时间线、采访、粉丝联创和看赛指南。外部作品在原平台查看，站内壁纸另列。求出处可复制文字，也可去 GitHub 确认发布一个公开 Issue。
-- [我蹲的](https://ppdbxdawj.github.io/chunzhi/following/) 按版本提示新进展。可只蹲某一场的首发、赛果、照片或花絮，也可以等双人商务或跨年官宣。浏览器清除数据前，建议在阅读设置里导出备份。仅在本地保存清单不会产生系统通知。
+- [我蹲的](https://ppdbxdawj.github.io/chunzhi/following/) 按版本提示新进展。可只蹲某一场的首发、赛果、照片或花絮，也可以等双人商务、跨年官宣，或直接关注白小纯/青稚/双人歌单（`m:bai:any`、`m:qing:any`、`m:both:any`，客观快照变动与新增/修订单曲解读分开提示，首次关注建立基线不刷历史）。浏览器清除数据前，建议在阅读设置里导出备份。仅在本地保存清单不会产生系统通知。
 
 ## 从哪儿看起
 
@@ -88,7 +88,7 @@
 按北京时间计算，RSS 收录有原帖的刊期，活动和图册另在站内小报中列出。只需把地址交给阅读器。回补原帖会更新历史刊期，刊期的 GUID 不变。阅读器的拉取时机和提醒方式各自独立。
 
 - [自托管通知说明](NOTIFY.md)包括微信推送加、抖音群聊小助手、企业微信群机器人、飞书、Telegram 和自定义 Webhook。默认预览，连接器只运行在你自己的环境。公共站不会代管密钥。
-- [订阅页](https://ppdbxdawj.github.io/chunzhi/agent/)可下载自用阅读指南，有 13 个本机 MCP 工具，支持 CLI。静态站本身只提供 HTTPS 只读文件。
+- [订阅页](https://ppdbxdawj.github.io/chunzhi/agent/)可下载自用阅读指南，有 18 个本机 MCP 工具，支持 CLI。静态站本身只提供 HTTPS 只读文件。
 - [收录与维护](EDITOR.md)列出刊物生成、原帖时间、来源与勘误规则。
 
 ## 运行与测试
@@ -133,7 +133,27 @@ node agent.mjs --mcp
 | chunzhi_calendar | 按人、时间、类型和阶段查公开日程。默认隐藏赛果，想看时传 `spoilers: true`。 |
 | chunzhi_archive | 查资料库，支持按话题编号 `topic`、关键词和类别筛选。 |
 | chunzhi_sources | 用 q 查选手、陪看合集和豆列的更新位置、检查状态和原始入口。 |
-| chunzhi_watch | 传关注串 `watch` 和已送达的版本表 `seen`，返回待提醒的后续。 |
+| chunzhi_watch | 传关注串 `watch`（`e:/a:/g:`）和已送达的版本表 `seen`，返回待提醒的后续。歌单关注（`m:`）请改用 `chunzhi_music_updates`。 |
+| chunzhi_evening | 今晚三分钟全站汇总，融合赛历、节目正片、双人糖精选、微博热搜峰值、大博主追更与听歌记实质曲序变动；默认折叠赛果。 |
+| chunzhi_alerts | 重大节点即时雷达（赛场突破、正片与双人糖井喷、大博主与出圈二创、同队/合体官宣与 `music-diff:<snapshotId>` 歌单实质变动）；按确定性 `id` 防重。 |
+| chunzhi_music | 查纯稚听歌记：默认返回最新歌单轨迹与解读；可按 `snapshot`（或 `?snapshot=` 直链）查某一期轨迹、按 `note`（或 `?note=` 直链）查单曲解读，支持 `who`、`group`、`q`、日期筛选及 `includeNotes: false`。 |
+| chunzhi_music_updates | 查纯稚听歌记增量变动（对应 `m:bai:any`、`m:qing:any`、`m:both:any`）。客观快照（`s:<snapshotId>`）与新增/修订解读（`n:<noteKey>`）分开返回；首次省略或传空 `seen` 仅建立基线不刷历史，同秒双人更新不漏，送达后才合并 `batchVersions`。 |
+
+### 听歌记直链与 CLI / MCP 用法
+
+公开直链统一落在 `/music/` 下：`https://ppdbxdawj.github.io/chunzhi/music/?snapshot=<encodeURIComponent(snapshot.id)>`（定位某一期轨迹）与 `https://ppdbxdawj.github.io/chunzhi/music/?note=<encodeURIComponent(note.key)>`（打开单曲解读），并兼容历史 `#playlist/...`、`#journal/...` 锚点。以下命令在 `news/` 目录运行，默认读公开站，离线或本地验证可加 `--file feed.json`（或 `--file music-index.json`）：
+
+~~~sh
+node agent.mjs --file feed.json --music --json
+node agent.mjs --file feed.json --music --snapshot "qingzhi:2026-12-18T01:11:38" --json
+node agent.mjs --file feed.json --music --note spring --json
+node agent.mjs --file feed.json --music --view snapshots --who bai --no-notes --json
+node agent.mjs --file feed.json --music-updates --who both --state "$HOME/.chunzhi-music-seen.json" --json
+# 首次运行返回 baseline: true（不刷历史）；确认基线后再开始增量追踪：
+node agent.mjs --file feed.json --music-updates --who both --state "$HOME/.chunzhi-music-seen.json" --ack baseline
+# 后续按实际送达结果确认（支持 s:<snapshotId>@1 与 n:<noteKey>@<rev>）：
+node agent.mjs --file feed.json --music-updates --who both --state "$HOME/.chunzhi-music-seen.json" --ack "s:2026-12-19T14:00:00@1,n:spring@2"
+~~~
 
 ### 先看赛程，晚点再补结果
 
@@ -210,18 +230,19 @@ node collector.mjs check /tmp/chunzhi-edition/feed.json > /dev/null
 
 ## 网页打包
 
-根目录 `index.html` 是首页，也是主站各栏目的共享模板。`routes.js` 定义固定入口和旧地址映射。`build-pages.mjs` 生成主站栏目目录的 `index.html`、旧入口跳转页和站点地图；单独维护的专题页（如 `../sources/index.html`）直接改对应目录。`news/` 下的订阅、JSON 和根目录的 `edition.json` 保持原址。旧歌单锚点仅在首次打开时用于定位，不再生成新锚点。
+根目录 `index.html` 是首页，也是主站各栏目的共享模板；全站对外页面统一使用正式站点入口 `https://ppdbxdawj.github.io/chunzhi/...`，`routes.js` 定义固定入口、旧地址单跳映射与站内链接解析。`build-pages.mjs` 生成主站栏目目录的 `index.html`、旧入口跳转页（含无 JS 安全兜底）和站点地图；单独维护的专题页（如 `../sources/index.html`）直接改对应目录。`news/` 下的长期数据/订阅文件（JSON、RSS、ICS、静态资源）和根目录自动派生兼容层 `edition.json` 保持原址，既有 RSS GUID 与 iCal UID 永久锁定不漂移。旧歌单锚点仅在首次打开时用于定位，不再生成新锚点。
 
-歌单新增记录沿用 `edition.json` 的 `stories`，每篇 `key` 全站唯一。用 `who: "qing"` 标明青稚，`who: "bai"` 标明白小纯，旧版省略 `who` 的记录按白小纯处理。同一人同一次核对使用相同的 `observedAt`（北京时间，含秒及 `+08:00`），不是收藏时间。只改解读用 `change: "omit"`，不推到轨迹顶部。青稚 12 月 15 日和 18 日的解读分别在 `music-data.js` 和 `qing-1218.js` 归档，不重复写入。
+听歌记前端已完全收口至 Schema v2，不再读取根 `edition.json`：`news/music-index.json` 存放歌单元数据、核对历史 `checks[]`、按时间倒序的不可变快照 `snapshots[]`（含结构化 `diff`）与策展配置 `curations`；`news/music-notes.json` 统一存放全部单曲解读（每篇 `key` 全站唯一，修订自增 `rev`，不扰动轨迹顺序）；`news/music-snapshots/<YYYY-MM>.json` 按月归档全量曲目冷档；根目录 `edition.json` 由 `music-cli.mjs derive-compat` / `npm run derive:data` 自动派生保留给旧外部消费者。巡检、离线录入、增改解读与校验统一使用零依赖 `node music-cli.mjs <fetch|ingest|note|validate|derive-compat>`，当前目录边界、版本发布和数据恢复见[运行说明](../docs/operations.md)。
 
-改网页源文件后在 `news/` 目录重建，随源码保留构建产物；不要手改 `front.js`、`front.css`、`music-view.js`、`source-view.js`、`extras-view.js` 或生成的 HTML。只更新公开数据时不需要打包。首页搜索和单篇阅读只加载 `music-data.js` 与归档数据，打开听歌记时才需要 `music.js` 构建的界面和 React。
+UI 构建与数据派生职责严格分离：改网页源文件后在 `news/` 目录运行 `npm run build`（绝不修改任何业务数据）；更新公开真源数据后通过确定性命令 `npm run derive:data`（只读核对可用 `npm run check:derived`）派生 `rss.xml`、`daily/weekly/monthly.xml`、`music.xml`、`issues.json`、`calendar.ics` 与根 `edition.json`；不要手改 `front.js`、`front.css`、`music-view.js`、`source-view.js`、`extras-view.js` 或生成的 HTML。首页冷启动仅加载 `music/latest.json`（旧部署缺摘要时回退 `music-index.json`）；搜索和单篇阅读按需加载零 React 依赖的 `music-data.js` 与 `music-notes.json`，仅打开 `/music/` 时才加载 `music-view.js` 与 React，查看历史整份曲目表时按需拉取单版快照，旧月档为兼容回退。
 
 换插画时保留 `summer.webp`（原画弹窗）、`listening-coast.webp`（听歌记背影原画弹窗）和 `postcards.webp`（分享图绘制）。网页预览由原图另存：海边的 `summer-frame`、`summer-preview`、`summer-cover` 分别等比缩到 432、648、1080 像素宽；听歌记头图的 `listening-coast-sm`、`listening-coast-preview` 分别等比缩到 780、1200 像素宽；片单把四格按从左到右、从上到下裁成 `postcard-0.webp` 至 `postcard-3.webp`，每格 768 × 512，选择器用整图缩到 576 × 384 的 `postcards-preview.webp`。普通构建不会重压图片。
 
 ```sh
 npm ci
 npm run build
-npm test
+npm run check:derived
+npm run verify
 node qa.cjs
 node routes-qa.cjs
 ```

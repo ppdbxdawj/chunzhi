@@ -28,7 +28,7 @@ const params=new URLSearchParams(location.search)
 let id=Object.hasOwn(channels,params.get('via'))?params.get('via'):'wechat'
 let period=params.get('period')==='weekly'?'weekly':'daily'
 let issues,invites,loading=true,draft=''
-const repo='https://ppdbxdawj.github.io/chunzhi/news/'
+const reportPrefixes=['https://ppdbxdawj.github.io/chunzhi/reports/','https://ppdbxdawj.github.io/chunzhi/news/']
 const reports='../../reports/'
 const inviteHost={feishu:['feishu.cn','larkoffice.com','larksuite.com'],douyin:['douyin.com'],wecom:['work.weixin.qq.com']}
 function invitation() {
@@ -97,9 +97,12 @@ function renderDraft(){
   $('#receipt').textContent=id==='douyin'?'抖音版不含外链，复制后由你自己转发。':'复制后由你自己转发。'
   $('#full').href=reports
   $('#full').textContent='翻往期 →'
-  if(issue && /^\d{4}-\d{2}-\d{2}$/.test(issue.start) && issue.url===repo+'?report='+(period==='daily'?'day':'week')+'&date='+issue.start){
+  const expectedQuery='?report='+(period==='daily'?'day':'week')+'&date='+issue?.start
+  const matchedPrefix=issue && /^\d{4}-\d{2}-\d{2}$/.test(issue.start) && reportPrefixes.find(p=>issue.url===p+expectedQuery)
+  if(matchedPrefix){
     try{
-      const issueHref=reports+issue.url.slice(repo.length)
+      const issueHref=reports+expectedQuery
+      const canonicalUrl=reportPrefixes[0]+expectedQuery
       draft=editionText(issue,c.target)
       const [head,...paras]=draft.split('\n\n')
       const [name,...sub]=head.split('\n')
@@ -107,7 +110,7 @@ function renderDraft(){
       $('#number').textContent=id==='douyin'?draft.length+' 字':c.name
       for(const part of [...sub,...paras]){
         const row=document.createElement('p')
-        if(part==='打开小报 '+issue.url){
+        if(part==='打开小报 '+canonicalUrl){
           const link=document.createElement('a')
           link.href=issueHref
           link.textContent='查看这期的所有原帖 ↗'

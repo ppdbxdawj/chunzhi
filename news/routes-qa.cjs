@@ -4,7 +4,7 @@ const { readFile } = require('node:fs/promises')
 const { createServer } = require('node:http')
 const { resolve, extname, sep } = require('node:path')
 const { chromium } = require(process.env.CZ_QA_CHROME ? 'playwright-core' : 'playwright')
-const root = resolve(__dirname, '..')
+const root = process.env.CZ_QA_SITE ? resolve(process.env.CZ_QA_SITE) : resolve(__dirname, '..')
 const mime = {
   '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png',
@@ -46,8 +46,9 @@ async function main() {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
       assert.ok(overflow <= 1, `${page.url()} overflow ${overflow}`)
     }
-    const assets = () => page.evaluate(() => performance.getEntriesByType('resource')
-      .map(entry => new URL(entry.name).pathname.split('/').at(-1)))
+    const assetPaths = () => page.evaluate(() => performance.getEntriesByType('resource')
+      .map(entry => new URL(entry.name).pathname))
+    const assets = async () => (await assetPaths()).map(p => p.split('/').at(-1))
     const open = async (path, final = path) => {
       await page.goto(base + path)
       await page.waitForURL(base + final)
@@ -57,9 +58,15 @@ async function main() {
     }
     for (const path of [...Object.keys(modules), ...Object.values(oldPages)]) {
       await open(path)
-      const files = await assets()
+      const paths = await assetPaths()
+      const files = paths.map(p => p.split('/').at(-1))
       if (!path) {
-        assert.ok(!files.some(file => ['playlist.js', 'music-react.js', 'music-data.js', 'music-view.js', 'summer.webp', 'listening-coast.webp', 'listening-coast-preview.webp', 'listening-coast-sm.webp'].includes(file)))
+        assert.ok(!files.some(file => [
+          'playlist.js', 'music-core.js', 'music-react.js', 'music-data.js', 'music-view.js',
+          'music-index.json', 'music-notes.json', 'edition.json',
+          'summer.webp', 'listening-coast.webp', 'listening-coast-preview.webp', 'listening-coast-sm.webp',
+        ].includes(file)))
+        assert.ok(paths.some(p => p.endsWith('/news/music/latest.json')))
         assert.ok(files.includes('summer-frame.webp'))
         await shot('home-mobile')
       }
@@ -99,18 +106,26 @@ async function main() {
     await open('news/postcard.html?s=2.1wlntht.0elnmxb.07keyu8', 'postcard/?s=2.1wlntht.0elnmxb.07keyu8')
     await open('news/?report=week&date=2026-12-14', 'reports/?report=week&date=2026-12-14')
     await page.locator('[data-period=week][aria-pressed=true]').waitFor()
-    // An unavailable edition must not block the feed, or poison the next request.
-    await page.route('**/edition.json', route => route.abort(), { times: 1 })
+    await open('news/#journal/spring', 'music/')
+    await page.locator('#musicPage dialog[open]').waitFor()
+    await page.locator('#musicPage #journal-tab[aria-selected=true]').waitFor()
+    await open('news/?from=share#journal/spring', 'music/?from=share')
+    await page.locator('#musicPage dialog[open]').waitFor()
+    await page.locator('#musicPage #journal-tab[aria-selected=true]').waitFor()
+    // An unavailable music summary (and its fallback index) must not block the feed, or poison the next request.
+    await page.route('**/music/latest.json', route => route.abort(), { times: 1 })
+    await page.route('**/music-index.json', route => route.abort(), { times: 1 })
     await open('')
     await page.locator('#list article').first().waitFor()
     assert.equal(await page.locator('.listening.hasRecord').count(), 0)
     await open('news/', '')
-    await page.route('**/edition.json', route => route.abort(), { times: 1 })
+    await page.route('**/music-notes.json', route => route.abort(), { times: 1 })
     await page.locator('.listening [data-note]').click()
     await page.locator('#inside [data-note]').filter({ hasText: '点击重试' }).click()
     await page.locator('#inside .musicReading').waitFor()
     const readingFiles = await assets()
     assert.ok(readingFiles.includes('music-data.js'))
+    assert.ok(readingFiles.includes('music-notes.json'))
     assert.ok(!readingFiles.includes('music-react.js') && !readingFiles.includes('music-view.js'))
     assert.equal(page.url(), base)
     await page.locator('[data-act=close]').click()
@@ -163,7 +178,18 @@ async function main() {
     await music.locator('dialog[open]').waitFor()
     assert.match(await music.locator('dialog[open]').innerText(), /24 春/)
     assert.equal(await music.locator('dialog[open] [aria-label="公开链接"]').inputValue(),
-      'https://ppdbxdawj.github.io/chunzhi/music/')
+      'https://ppdbxdawj.github.io/chunzhi/music/?note=spring')
+    await open('music/?note=spring', 'music/?note=spring')
+    await music.locator('dialog[open]').waitFor()
+    assert.match(await music.locator('dialog[open]').innerText(), /24 春/)
+    await open('news/?note=spring', 'music/?note=spring')
+    await music.locator('dialog[open]').waitFor()
+    await open('music/?snapshot=' + encodeURIComponent('2026-12-14T19:48:06'),
+      'music/?snapshot=' + encodeURIComponent('2026-12-14T19:48:06'))
+    assert.equal(await music.locator('.playSelect select').inputValue(), '2026-12-14T19:48:06')
+    await open('music/?snapshot=' + encodeURIComponent('qingzhi:2026-12-18T01:11:38'),
+      'music/?snapshot=' + encodeURIComponent('qingzhi:2026-12-18T01:11:38'))
+    assert.equal(await music.locator('.playSelect select').inputValue(), 'qingzhi:2026-12-18T01:11:38')
     await open('#playlist', 'music/')
     await music.locator('#playlist-tab[aria-selected=true]').waitFor()
     const activeRound = music.locator('.roundHead[aria-expanded="true"]')
@@ -234,10 +260,42 @@ async function main() {
     assert.match(await music.locator('.goTraj').evaluate(el => getComputedStyle(el).backgroundImage), /gradient/)
     await shot('journal-night')
 
-    // Simulate a new issue without writing anything to the published edition.
-    const fixture = JSON.parse(await readFile(resolve(root, 'edition.json'), 'utf8'))
-    fixture.stories = fixture.stories.filter(s => s.observedAt < '2026-12-18T01:11:38+08:00')
-    await page.route('**/edition.json', route => route.fulfill({ json: fixture }))
+    // Simulate new issues & revisions via Schema v2 (music/latest.json + music-index.json + music-notes.json) without writing to disk.
+    const { upsertNote } = await import('./music-core.js')
+    const { buildLatestProjection } = await import('../src/features/music/artifacts.mjs')
+    const indexFixture = JSON.parse(await readFile(resolve(root, 'news/music-index.json'), 'utf8'))
+    let notesFixture = JSON.parse(await readFile(resolve(root, 'news/music-notes.json'), 'utf8'))
+    const latestFromIndex = () => buildLatestProjection(indexFixture, {}, { notes: notesFixture })
+    await page.route('**/music/latest.json', route => route.fulfill({ json: latestFromIndex() }))
+    await page.route('**/music-index.json', route => route.fulfill({ json: indexFixture }))
+    await page.route('**/music-notes.json', route => route.fulfill({ json: notesFixture }))
+    await open('following/')
+    assert.ok(!(await assets()).includes('music-notes.json'))
+    const musicFollow = key => page.locator(`#studio .waitlist [data-follow="m:${key}:any"]`)
+    await musicFollow('both').click()
+    await page.waitForFunction(() => {
+      const sub = JSON.parse(localStorage.getItem('cz2.watch'))?.['m:both:any']
+      return sub?.seen?.['n:spring'] && !sub.pending
+    })
+    await musicFollow('bai').click()
+    const updates = page.locator('#studio .newItems')
+    assert.equal(await updates.count(), 0, '首次订阅不应把历史当成更新')
+    const spring = notesFixture.items.find(n => n.key === 'spring')
+    spring.rev++
+    await page.evaluate(() => window.dispatchEvent(new Event('online')))
+    await updates.getByText(/修订解读.*春/).waitFor()
+    assert.equal(await updates.locator('a').count(), 1, '同时订阅双人与个人只应提示一次')
+    await updates.locator('a').click()
+    await page.waitForURL(base + 'music/?note=spring')
+    await music.locator('dialog[open]').waitFor()
+    await page.goBack()
+    await page.waitForURL(base + 'following/')
+    await updates.locator('[data-ack]').click()
+    await open('following/')
+    assert.equal(await updates.count(), 0, '已确认修订不应在刷新后重现')
+    await musicFollow('bai').click()
+    await musicFollow('both').click()
+    spring.rev--
     await open('')
     assert.match(await page.locator('.listening time').innerText(), /青稚.*12\.18 01:11/)
     assert.equal(await page.locator('.listening .recordNote').innerText(), '《天亮以前说再见》')
@@ -250,14 +308,62 @@ async function main() {
     assert.match(await activeRound.innerText(), /青稚/)
     await music.locator('#journal-tab').click()
     assert.match(await music.locator('.trajInfo').innerText(), /天亮以前说再见.*本期未显示/)
-    const newest = {
-      ...fixture.stories[0], key: 'qa-qing', who: 'qing', title: '模拟曲目', artist: '测试',
-      observedAt: '2026-12-18T09:00:00+08:00', date: '2026-12-18', pagePosition: 3,
-      fact: '模拟调序', change: 'moved', links: [], related: [],
+    const newestNote = {
+      ...notesFixture.items[0],
+      key: 'qa-qing',
+      playlistId: 'qing',
+      who: '青稚',
+      snapshotId: 'qingzhi:2026-12-18T09:00:00',
+      title: '模拟曲目',
+      artist: '测试',
+      observedAt: '2026-12-18T09:00:00+08:00',
+      date: '2026-12-18',
+      pagePosition: 3,
+      previousPagePosition: null,
+      position: null,
+      also: null,
+      fact: '模拟调序',
+      change: 'moved',
+      links: [],
+      related: [],
+      rev: 1,
     }
-    fixture.stories.push(newest)
+    const newestSnap = {
+      id: 'qingzhi:2026-12-18T09:00:00',
+      playlistId: 'qing',
+      who: '青稚',
+      observedAt: '2026-12-18T09:00:00+08:00',
+      previousSnapshotId: 'qingzhi:2026-12-18T01:11:38',
+      previousAt: '2026-12-18T01:11:38+08:00',
+      kind: 'update',
+      coverage: 'partial',
+      noteKeys: ['qa-qing'],
+      diff: {
+        headline: '《模拟曲目》',
+        focusKey: 'qa-qing',
+        focusTitle: '《模拟曲目》',
+        focusPos: 3,
+        badge: '位置变化',
+        detail: '模拟调序',
+        summary: '模拟调序',
+        added: [],
+        missing: [],
+        windowEvicted: [],
+        moved: [
+          { title: '模拟曲目', artist: '测试', prevPos: 4, pos: 3, delta: -1, noteKey: 'qa-qing' },
+          { title: '相邻曲目', artist: '测试', prevPos: 3, pos: 4, delta: 1 },
+        ],
+        shifts: [],
+      },
+    }
+    notesFixture.items.unshift(newestNote)
+    indexFixture.snapshots.unshift(newestSnap)
+    const compactDiff = latestFromIndex().snapshots[0].diff
+    assert.equal(compactDiff.counts.moved, 2)
+    assert.equal(compactDiff.moved, undefined)
     await open('')
     assert.match(await page.locator('.listening time').innerText(), /青稚/)
+    assert.equal(await page.locator('.listening .recordLinks a').first().innerText(), '看对照')
     await page.locator('.listening [data-note=qa-qing]').click()
     assert.match(await page.locator('.musicReading').innerText(), /青稚/)
     await page.locator('[data-act=close]').click()
@@ -275,22 +381,84 @@ async function main() {
     await fits()
     assert.equal(page.url(), base + 'music/')
     // A corrected title at the same observation time must still reach both views.
-    newest.title = '同一期更正'
+    const beforeEdit = notesFixture
+    const revised = upsertNote(notesFixture, indexFixture, { key: newestNote.key, title: '同一期更正' })
+    assert.deepEqual(revised.index, indexFixture)
+    notesFixture = revised.notes
     await page.evaluate(() => {
       const now = Date.now()
       Date.now = () => now + 61000
       document.dispatchEvent(new Event('visibilitychange'))
     })
-    await music.locator('.singleUpdate').filter({ hasText: newest.title }).waitFor()
+    await music.locator('.singleUpdate').filter({ hasText: revised.item.title }).waitFor()
     assert.match(await page.locator('.listening .recordNote').textContent(), /同一期更正/)
-    newest.title = '模拟曲目'
-    fixture.stories.push({ ...newest, who: 'bai', key: 'qa-bai', title: '另一份歌单' })
+    await open('')
+    assert.match(await page.locator('.listening .recordNote').innerText(), /同一期更正/)
+    assert.ok(!(await assets()).includes('music-notes.json'))
+    notesFixture = beforeEdit
+    notesFixture.items.unshift({
+      ...newestNote,
+      playlistId: 'bai',
+      who: '白小纯',
+      snapshotId: '2026-12-18T09:00:00',
+      key: 'qa-bai',
+      title: '另一份歌单',
+    })
+    indexFixture.snapshots.unshift({
+      ...newestSnap,
+      id: '2026-12-18T09:00:00',
+      playlistId: 'bai',
+      who: '白小纯',
+      previousSnapshotId: '2026-12-15T23:11:47',
+      previousAt: '2026-12-15T23:11:47+08:00',
+      noteKeys: ['qa-bai'],
+      diff: {
+        ...newestSnap.diff,
+        headline: '《另一份歌单》',
+        focusKey: 'qa-bai',
+        focusTitle: '《另一份歌单》',
+      },
+    })
     await open('')
     assert.match(await page.locator('.listening time').innerText(), /白小纯、青稚/)
     await page.locator('.listening h2 a').click()
     await music.locator('.newMark').first().waitFor()
     assert.equal(await music.locator('.newMark').count(), 2)
     assert.match(await timeline.nth(1).innerText(), /模拟曲目/)
+    // Objective-only auto-fetched diff snapshot (zero prose notes yet) must render cleanly via universal DiffCard.
+    indexFixture.snapshots.unshift({
+      id: '2026-12-18T10:30:00',
+      playlistId: 'bai',
+      who: '白小纯',
+      observedAt: '2026-12-18T10:30:00+08:00',
+      previousSnapshotId: '2026-12-18T09:00:00',
+      previousAt: '2026-12-18T09:00:00+08:00',
+      kind: 'update',
+      coverage: 'full',
+      counts: { total: 99, songs: 94, videos: 5 },
+      noteKeys: [],
+      diff: {
+        headline: '《自动捕获新曲》',
+        focusKey: null,
+        focusTitle: '《自动捕获新曲》',
+        focusPos: 1,
+        badge: '首次出现',
+        detail: '原 1–98 项顺延至 2–99',
+        summary: '新增 1 项，原 1–98 项顺延至 2–99',
+        added: [{ mediaId: 'auto1', kind: 'track', pos: 1, title: '自动捕获新曲', artist: '自动歌手' }],
+        missing: [],
+        windowEvicted: [{ mediaId: 'tail1', kind: 'track', prevPos: 99, title: '末尾曲', artist: '旧歌手' }],
+        moved: [{ mediaId: 'm2', kind: 'track', prevPos: 1, pos: 2, delta: 1, title: '原首曲', artist: '歌手甲', noteKey: null }],
+        shifts: [{ fromStart: 1, fromEnd: 98, toStart: 2, toEnd: 99, delta: 1 }],
+      },
+    })
+    await open('')
+    assert.match(await page.locator('.listening .recordNote').innerText(), /自动捕获新曲/)
+    assert.equal(await page.locator('.listening .recordBadge').innerText(), '首次出现')
+    await page.locator('.listening h2 a').click()
+    await music.locator('.moveCard').first().waitFor()
+    assert.match(await music.locator('.moveCard').first().innerText(), /自动捕获新曲/)
+    assert.match(await music.locator('.moveCard').first().innerText(), /滑出公开分享页展示窗口/)
     await fits()
     assert.deepEqual(errors, [])
     console.log('PASS navigation, history, song notes, search, theme and responsive layout')

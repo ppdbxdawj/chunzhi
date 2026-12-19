@@ -4,60 +4,22 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { join } from 'node:path'
-import { ordered, source, validate, stamp, latest, linkFor, home, platforms, status } from './core.js'
-function original(raw) {
-  let u
-  try {
-    u = new URL(raw)
-  } catch {
-    return
-  }
-  if (u.protocol !== 'https:' || u.username || u.password || u.port) return
-  const url = u.origin + u.pathname.replace(/\/$/, '') + (u.hostname === 'www.douban.com' ? '/' : '')
-  return source(url) ? url : undefined
-}
-export function extract(blocks) {
-  const results = new Map()
-  for (const block of blocks) {
-    if (
-      typeof block !== 'string' ||
-      /website-login|access denied|^Internal Error|^Blocked by robots/i.test(block)
-    )
-      continue
-    const first = block.split('\n')[0],
-      url = original(first.match(/\((https:\/\/[^ )]+)/)?.[1])
-    if (!url) continue
-    const p = source(url),
-      lines = block.replace(/Source query: .*?; /, '').replace(/^L\d+: ?/gm, '')
-    let date,
-      basis = '索引'
-    if (p === '抖音') {
-      const dates = [
-        ...new Set([...lines.matchAll(/发布时间[：:]\s*(20\d\d-\d\d-\d\d \d\d:\d\d)/g)].map((m) => m[1])),
-      ]
-      if (dates.length > 1) throw Error('同一链接出现两个时间，请复核 ' + url)
-      date = dates[0]
-    }
-    if (p === '豆瓣' && /Content type: text\/html/.test(block)) {
-      const top = lines.split(/\n# /)[1]?.slice(0, 350) || ''
-      const m = top.match(/\n(20\d\d-\d\d-\d\d \d\d:\d\d):\d\d([^\n]*)/)
-      date = m?.[1]
-      basis = m?.[2].includes('已编辑') ? '编辑' : '原帖'
-    }
-    if (p === '小红书') {
-      const m = lines.match(/(发布于|编辑于)\s*(20\d\d-\d\d-\d\d \d\d:\d\d)/)
-      date = m?.[2]
-      basis = m?.[1] === '编辑于' ? '编辑' : '索引'
-    }
-    if (!date) continue
-    const record = { url, at: date.replace(' ', 'T') + '+08:00', basis }
-    if (!Number.isFinite(Date.parse(record.at)) || stamp(record.at) !== record.at) continue
-    const prev = results.get(url)
-    if (prev && prev.at !== record.at) throw Error('同一链接出现两个时间，请复核 ' + url)
-    results.set(url, record)
-  }
-  return [...results.values()]
-}
+import {
+  ordered,
+  source,
+  validate,
+  stamp,
+  latest,
+  linkFor,
+  legacyTopicGuid,
+  siteUrl,
+  dataBase,
+  platforms,
+  status,
+} from './core.js'
+import { extract } from '../collectors/feed/extract.mjs'
+export { extract }
+
 export function publish(prev, batch) {
   if (prev) validate(prev)
   const { checked = stamp(), sources, stories = [], remove = [] } = batch
@@ -109,12 +71,12 @@ export function rss(feed) {
         `<li><a href="${l.url}">${source(l.url)} · ${xml(l.label)}</a>（${l.basis}，${l.at.slice(0, 16).replace('T', ' ')}）</li>`,
     )
     const body = `<p>${xml(t.note)}</p><ul>${lines.join('')}</ul><p>北京时间。标为索引的内容只核对了公开文案。</p>`
-    return `<item><title>${xml(t.title)}</title><link>${xml(linkFor(t))}</link><guid isPermaLink="true">${xml(linkFor(t))}</guid><pubDate>${new Date(latest(t)).toUTCString()}</pubDate><category>${t.category}</category><description>${xml(body)}</description></item>`
+    return `<item><title>${xml(t.title)}</title><link>${xml(linkFor(t))}</link><guid isPermaLink="true">${xml(legacyTopicGuid(t))}</guid><pubDate>${new Date(latest(t)).toUTCString()}</pubDate><category>${t.category}</category><description>${xml(body)}</description></item>`
   })
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>春至 · 纯稚新糖速递</title>
-<link>${home}</link><description>跟着白小纯和青稚，补比赛、节目和粉丝剪辑。日期按原帖发布或编辑时间。</description><language>zh-CN</language>
-<atom:link href="${home}rss.xml" rel="self" type="application/rss+xml"/><ttl>60</ttl>
+<link>${siteUrl}</link><description>跟着白小纯和青稚，补比赛、节目和粉丝剪辑。日期按原帖发布或编辑时间。</description><language>zh-CN</language>
+<atom:link href="${dataBase}rss.xml" rel="self" type="application/rss+xml"/><ttl>60</ttl>
 ${items.join('\n')}
 </channel></rss>
 `

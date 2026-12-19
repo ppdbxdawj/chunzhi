@@ -1,4 +1,4 @@
-import { home, validate, day } from '../core.js'
+import { bookUrl, day, home, reportUrl, validate } from '../core.js'
 import { collections } from '../collections.js'
 import { selectStories, summarize, periodWindow } from '../period.js'
 import { fetchDataJson } from '../data-client.js'
@@ -59,9 +59,7 @@ function instruction({ mode, shelf, category, platform }) {
       '」。依次查这些话题编号 ' +
       shelf.ids.join('、') +
       '，找不到的跳过。先介绍前三条的来龙去脉，告诉我下一条该点哪里。专题入口 ' +
-      home +
-      '?book=' +
-      shelf.slug +
+      bookUrl(shelf.slug) +
       ' 。' +
       rules
     )
@@ -78,10 +76,8 @@ function instruction({ mode, shelf, category, platform }) {
       '同一个 id 只讲一次，双人内容优先，最多讲' +
       (weekly ? '五' : '三') +
       '个话题。每条用一两句话说清楚值得看哪儿。标明是新互动、旧片回看还是粉丝创作，单人动态另列。没有双人内容就直说，未读到数据时要说明读取失败。别剧透赛果。最后附本期链接 ' +
-      home +
-      '?report=' +
-      mode +
-      '&date=YYYY-MM-DD ，日期替换为' +
+      reportUrl(mode, 'YYYY-MM-DD') +
+      ' ，日期替换为' +
       (weekly ? '上周一' : '昨天') +
       '。' +
       rules
@@ -193,7 +189,7 @@ function notify(text) {
 async function copy(id) {
   const node = document.getElementById(id)
   try {
-    await navigator.clipboard.writeText(node.value ?? node.textContent)
+    await navigator.clipboard.writeText(String(node.value ?? node.textContent).trim())
     notify(
       id === 'prompt'
         ? '已复制，去发给助手吧'

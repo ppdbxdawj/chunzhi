@@ -29,6 +29,7 @@
     <script src="../news/comfort.js"></script>
     <link rel="icon" href="../news/mark.svg" />
     <link rel="alternate" type="application/rss+xml" title="春至 · 纯稚新糖速递" href="../news/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="春至 · 纯稚听歌记" href="../news/music.xml" />
     <script type="module" src="../news/agent/copy.js?v=3.4"></script>
   </head>
   <body>
@@ -138,6 +139,18 @@
           <a class="address" id="rss" href="../news/rss.xml">https://ppdbxdawj.github.io/chunzhi/news/rss.xml</a
           ><button type="button" class="line" data-copy="rss">复制地址</button>
         </div>
+        <h3>只想追纯稚听歌记</h3>
+        <p>
+          只收录白小纯与青稚公开汽水歌单的真实变动快照与曲目解读，不发无变化、基线初始化或受限检查心跳。修订解读文案保持原条目身份，不会重复提醒。<a
+            href="../music/"
+            >打开纯稚听歌记 ↗</a
+          >
+        </p>
+        <div class="copybar">
+          <a class="address" id="musicRss" href="../news/music.xml"
+            >https://ppdbxdawj.github.io/chunzhi/news/music.xml</a
+          ><button type="button" class="line" data-copy="musicRss">复制地址</button>
+        </div>
       </section>
       <section class="paper rss">
         <h2>想把比赛加到手机日历？</h2>
@@ -183,12 +196,13 @@
             ><button type="button" class="line" data-copy="feed">复制地址</button>
           </div>
           <p class="morelinks">
-            <a href="../news/events.json">日历 ↗</a>　<a href="../news/archive.json">资料库 ↗</a>　<a href="../news/llms.txt"
-              >给助手的说明 ↗</a
-            >　<a href="../news/openapi.json">OpenAPI ↗</a>　<a
-              href="https://raw.githubusercontent.com/ppdbxdawj/chunzhi/main/news/feed.json"
-              >GitHub 备用地址 ↗</a
-            >
+            <a href="../news/events.json">日历 ↗</a>　<a href="../news/archive.json">资料库 ↗</a>　<a
+              href="../news/music-index.json"
+              >听歌记索引 ↗</a
+            >　<a href="../news/music-notes.json">听歌记解读 ↗</a>　<a href="../news/llms.txt">给助手的说明 ↗</a>　<a
+              href="../news/openapi.json"
+              >OpenAPI ↗</a
+            >　<a href="https://raw.githubusercontent.com/ppdbxdawj/chunzhi/main/news/feed.json">GitHub 备用地址 ↗</a>
           </p>
           <p>
             想看近 24 小时的新帖，用
@@ -206,11 +220,11 @@
         </details>
         <details>
           <summary>命令行 · 从第一条查询开始</summary>
-          <p>准备好 Git 和 Node.js 20 或更高版本。第一次使用，下载仓库里的 news 目录。</p>
+          <p>准备好 Git 和 Node.js 20 或更高版本。第一次使用，下载公开数据和助手源码。</p>
           <pre id="clone">
 git clone --depth 1 --filter=blob:none --sparse https://github.com/ppdbxdawj/chunzhi.git
 cd chunzhi
-git sparse-checkout set news
+git sparse-checkout set news services src collectors
 cd news
 node agent.mjs --status</pre>
           <button type="button" class="line" data-copy="clone">复制命令</button>

@@ -353,8 +353,8 @@ async function main() {
           }, xml)
           .finally(() => tab.close())
         assert.equal(row.title, tagged.items[0].title)
-        assert.equal(row.guid, core.linkFor(extra))
-        assert.equal(row.link, row.guid)
+        assert.equal(row.link, core.linkFor(extra))
+        assert.equal(row.guid, core.legacyTopicGuid(extra))
         assert.equal(Date.parse(row.pubDate), Date.parse(times.article))
         for (const l of extra.links) assert.ok(row.description.includes(l.url))
         assert.equal(rss(tagged), xml)
@@ -723,7 +723,9 @@ async function main() {
             const page = await ctx.newPage()
             page.setDefaultTimeout(4500)
             page.on('pageerror', (e) => errors.push(e.message))
-            await page.clock.install({ time: new Date(opt.time || times.beforeMidnight) })
+            const start = new Date(opt.time || times.beforeMidnight)
+            await page.clock.install({ time: opt.pauseClock ? new Date(start.getTime() - 60000) : start })
+            if (opt.pauseClock) await page.clock.pauseAt(start)
             if (opt.init) await page.addInitScript(opt.init)
             await page.goto(base + query, { waitUntil: 'load', timeout: 8000 })
             if (!opt.noReady) await ready(page)
@@ -1129,9 +1131,10 @@ async function main() {
               sources,
               stories: [sample('testnoon', '04', '2026-12-14T14:51+08:00')],
             })
+          // 让每个 30 秒检查点按顺序执行；网络响应耗时不应推进下一轮模拟时钟。
           const [r] = await Promise.all([
             p.waitForResponse((res) => new URL(res.url()).pathname === '/news/feed.json'),
-            p.clock.fastForward(5 * 60000),
+            p.clock.runFor(5 * 60000),
           ])
           assert.equal(r.status(), 200)
           await r.finished()
@@ -1148,7 +1151,7 @@ async function main() {
         await expectWish(p)
         return requests - before + ' 轮索引请求，1 条增量'
       },
-      { time: '2026-12-14T14:00+08:00' },
+      { time: '2026-12-14T14:00+08:00', pauseClock: true },
     )
     await pageCase('B21 服务端返回更老版本，不能倒退或误删在读内容', async (p) => {
       feed = stale

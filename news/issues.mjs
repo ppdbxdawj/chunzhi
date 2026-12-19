@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { makeBrief } from './brief.js'
-import { day, home, source, validate } from './core.js'
+import { dataBase, day, legacyReportGuid, siteUrl, source, validate } from './core.js'
 import { instant, periodWindow } from './period.js'
 
 const series = {
@@ -211,8 +211,8 @@ function rss(key, issues) {
     '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
     '<channel>',
     '<title>春至 · 纯稚' + name + '</title>',
-    '<link>' + escape(home) + '</link>',
-    '<atom:link href="' + escape(home + key + '.xml') + '" rel="self" type="application/rss+xml" />',
+    '<link>' + escape(siteUrl) + '</link>',
+    '<atom:link href="' + escape(dataBase + key + '.xml') + '" rel="self" type="application/rss+xml" />',
     '<description>白小纯和青稚的公开动态、节目回看和同担创作。按北京时间的发帖或编辑日期整理，有内容才出刊。</description>',
     '<language>zh-CN</language>',
   ]
@@ -220,11 +220,12 @@ function rss(key, issues) {
     xml.push('<lastBuildDate>' + new Date(issues[0].published).toUTCString() + '</lastBuildDate>')
   for (const issue of issues) {
     const url = escape(issue.url)
+    const guid = escape(legacyReportGuid(series[key].period, issue.start))
     xml.push(
       '<item>',
       '<title>' + escape(issue.title) + '</title>',
       '<link>' + url + '</link>',
-      '<guid isPermaLink="true">' + url + '</guid>',
+      '<guid isPermaLink="true">' + guid + '</guid>',
       '<pubDate>' + new Date(issue.published).toUTCString() + '</pubDate>',
       '<description>' + escape(description(issue)) + '</description>',
       '</item>',

@@ -1,0 +1,78 @@
+{
+  "schema": 2,
+  "id": "2026-12-14T19:48:06",
+  "safeId": "2026-12-14T19-48-06",
+  "playlistId": "bai",
+  "who": "白小纯",
+  "month": "2026-12",
+  "observedAt": "2026-12-14T19:48:06+08:00",
+  "previousSnapshotId": "2026-12-14T10:17:24",
+  "previousAt": "2026-12-14T10:17:24+08:00",
+  "kind": "update",
+  "coverage": "partial",
+  "substantive": true,
+  "metaChanged": false,
+  "snapshotPath": null,
+  "counts": {
+    "added": 1,
+    "missing": 0,
+    "windowEvicted": 0,
+    "moved": 2,
+    "shifted": 74,
+    "shifts": 1,
+    "metadataChanges": 0
+  },
+  "diff": {
+    "headline": "《叹云兮(DJ版)》 · #24",
+    "badge": "晚上再看",
+    "detail": "《春》#24 → #25，《下一篇章》#25 → #26",
+    "summary": "前面多了一首《叹云兮(DJ版)》，《春》从第 24 项顺延到第 25 项，《下一篇章》从第 25 项顺延到第 26 项。",
+    "focusKey": "note-4d4974bd-747d-454b-abd4-30885a108cdf",
+    "focusTitle": "《叹云兮(DJ版)》",
+    "focusPos": 24,
+    "added": [
+      {
+        "title": "叹云兮(DJ版)",
+        "artist": "DJWH",
+        "pos": 24,
+        "kind": "track",
+        "noteKey": "note-4d4974bd-747d-454b-abd4-30885a108cdf"
+      }
+    ],
+    "missing": [],
+    "windowEvicted": [],
+    "moved": [
+      {
+        "title": "春",
+        "artist": "陈文非",
+        "prevPos": 24,
+        "pos": 25,
+        "delta": 1,
+        "kind": "track",
+        "noteKey": "spring"
+      },
+      {
+        "title": "下一篇章",
+        "artist": "无尾兔",
+        "prevPos": 25,
+        "pos": 26,
+        "delta": 1,
+        "kind": "track",
+        "noteKey": "chapter"
+      }
+    ],
+    "shifts": [
+      {
+        "fromStart": 24,
+        "fromEnd": 97,
+        "toStart": 25,
+        "toEnd": 98,
+        "delta": 1,
+        "anchorTitle": "春",
+        "anchorFrom": 24,
+        "anchorTo": 25
+      }
+    ]
+  },
+  "shiftedMoves": []
+}

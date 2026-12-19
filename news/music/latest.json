@@ -1,0 +1,120 @@
+{
+  "schema": 2,
+  "checked": "2026-12-18T12:47:49+08:00",
+  "updated": "2026-12-18T12:47:49+08:00",
+  "playlists": {
+    "bai": {
+      "id": "bai",
+      "owner": "白小纯",
+      "platform": "qishui",
+      "playlistId": "7319041478373720100",
+      "url": "https://music.douyin.com/qishui/share/playlist?playlist_id=7319041478373720100",
+      "publicTitle": "TJB白小纯喜欢的音乐",
+      "windowLimit": 100,
+      "baselineSnapshotId": "bai:baseline:2026-12-18T12:47:49",
+      "baselineFile": "music-snapshots/2026-12.json",
+      "baselineTrackHash": "8c2ce664a1751b07083d4301"
+    },
+    "qing": {
+      "id": "qing",
+      "owner": "青稚",
+      "platform": "qishui",
+      "playlistId": "7456121387603771401",
+      "url": "https://www.qishui.com/share/playlist?playlist_id=7456121387603771401",
+      "publicTitle": "天霸青稚喜欢的音乐",
+      "windowLimit": 100,
+      "baselineSnapshotId": "qing:baseline:2026-12-18T12:47:49",
+      "baselineFile": "music-snapshots/2026-12.json",
+      "baselineTrackHash": "a3f66d860020310d3535f617"
+    }
+  },
+  "checks": [
+    {
+      "checked": "2026-12-18T12:47:49+08:00",
+      "mode": "baseline",
+      "results": {
+        "bai": "ok",
+        "qing": "ok"
+      },
+      "changed": []
+    },
+    {
+      "checked": "2026-12-18T01:11:38+08:00",
+      "mode": "manual",
+      "results": {
+        "bai": "ok",
+        "qing": "ok"
+      },
+      "changed": [
+        "qing"
+      ]
+    }
+  ],
+  "months": [
+    "2026-12"
+  ],
+  "snapshots": [
+    {
+      "id": "qingzhi:2026-12-18T01:11:38",
+      "safeId": "qingzhi_2026-12-18T01-11-38",
+      "playlistId": "qing",
+      "who": "青稚",
+      "observedAt": "2026-12-18T01:11:38+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": "qingzhi:2026-12-15T08:44:31",
+      "previousAt": "2026-12-17T23:10:10+08:00",
+      "kind": "update",
+      "coverage": "partial",
+      "diffPath": "music/diffs/2026-12/qingzhi_2026-12-18T01-11-38.json",
+      "timelinePath": "music/timeline/2026-12.json",
+      "counts": {
+        "total": 85,
+        "songs": null,
+        "videos": null
+      },
+      "noteCount": 6,
+      "noteKeys": [
+        "qz-1218-2"
+      ],
+      "diff": {
+        "headline": "《天亮以前说再见》本期未显示",
+        "badge": "本期未显示",
+        "detail": "《命运》#3 → #2，原 3–86 项前移至 2–85",
+        "summary": "对比 12.17 23:10，《命运》#3 → #2。原 3–86 项前移至 2–85，顺序未变。",
+        "focusKey": "qz-1218-2",
+        "focusTitle": "《天亮以前说再见》",
+        "focusPrevPos": 2,
+        "missing": [
+          {
+            "title": "天亮以前说再见（雪花多舍不得冬天）",
+            "artist": "徐化文",
+            "prevPos": 2,
+            "kind": "track",
+            "noteKey": "qz-1218-2"
+          }
+        ],
+        "shifts": [
+          {
+            "fromStart": 3,
+            "fromEnd": 86,
+            "toStart": 2,
+            "toEnd": 85,
+            "delta": -1,
+            "anchorTitle": "命运",
+            "anchorFrom": 3,
+            "anchorTo": 2
+          }
+        ],
+        "counts": {
+          "added": 0,
+          "missing": 1,
+          "windowEvicted": 0,
+          "moved": 5,
+          "shifted": 84,
+          "shifts": 1,
+          "metadataChanges": 0
+        }
+      }
+    }
+  ]
+}
