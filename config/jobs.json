@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "timezone": "Asia/Shanghai",
+  "utcOffset": "+08:00",
+  "checkout": {
+    "strategy": "full",
+    "persistCredentials": false,
+    "requiredDirs": ["news", "src", "services", "collectors", "infra", "scripts", "config"]
+  },
+  "pages": {
+    "currentMode": "main-root",
+    "actionsWorkflow": ".github/workflows/chunzhi-pages.yml",
+    "reusableUses": "./.github/workflows/chunzhi-pages.yml",
+    "stageScript": "scripts/stage-pages-data.mjs",
+    "enableVar": "CHUNZHI_PAGES_ACTIONS",
+    "enableValue": "1",
+    "requireSuccessBeforeAlerts": true
+  },
+  "state": {
+    "radarCachePrefix": "chunzhi-radar-state-",
+    "radarStateDir": "/tmp/chunzhi-radar-state",
+    "pushCachePrefix": "chunzhi-push-state-",
+    "pushStateDir": "/tmp/chunzhi-push-state",
+    "telemetryRoot": "/tmp/chunzhi-job-meta",
+    "historyRetention": 30,
+    "artifactRetentionDays": 14
+  },
+  "schedules": {
+    "collectHourly": {
+      "cron": "12 * * * *",
+      "bjt": "每小时 :12（北京时间）"
+    },
+    "eveningPrimary": {
+      "cron": "30 14 * * *",
+      "bjt": "每日 22:30（北京时间）"
+    },
+    "eveningRetry": {
+      "cron": "0 15 * * *",
+      "bjt": "每日 23:00（北京时间，晚报/提醒失败补发）"
+    },
+    "alertsRetry": {
+      "cron": "42 * * * *",
+      "bjt": "每小时 :42（北京时间，重大提醒失败重试/补发）"
+    },
+    "pushDigest": {
+      "cron": "17 1 * * *",
+      "bjt": "每日 09:17 日报 / 周一 09:17 周报（北京时间）"
+    }
+  },
+  "jobs": {
+    "collect-music": {
+      "workflow": ".github/workflows/chunzhi-collect.yml",
+      "kind": "collector",
+      "source": "music",
+      "scheduleKey": "collectHourly",
+      "defaultEnabled": false,
+      "enableVar": "CHUNZHI_MUSIC_WATCH",
+      "requiredVars": ["CHUNZHI_EDGE_URL"],
+      "requiredSecrets": ["CHUNZHI_PUBLISH_TOKEN"],
+      "degradeWithoutEdge": "dry-run",
+      "permissions": {
+        "contents": "read"
+      },
+      "strictSync": true,
+      "stageIsolated": true,
+      "failOnError": true,
+      "blocksOtherSources": false
+    },
+    "collect-weibo": {
+      "workflow": ".github/workflows/chunzhi-collect.yml",
+      "kind": "collector",
+      "source": "weibo",
+      "scheduleKey": "collectHourly",
+      "defaultEnabled": false,
+      "enableVar": "CHUNZHI_WEIBO_WATCH",
+      "requiredVars": ["CHUNZHI_EDGE_URL"],
+      "requiredSecrets": ["CHUNZHI_PUBLISH_TOKEN"],
+      "degradeWithoutEdge": "dry-run",
+      "permissions": {
+        "contents": "read"
+      },
+      "stageIsolated": true,
+      "failOnError": true,
+      "blocksOtherSources": false
+    },
+    "plan-sources": {
+      "workflow": ".github/workflows/chunzhi-collect.yml",
+      "kind": "prep",
+      "source": "sources",
+      "scheduleKey": "collectHourly",
+      "defaultEnabled": false,
+      "enableVar": "CHUNZHI_SOURCES_PLAN",
+      "requiredVars": [],
+      "requiredSecrets": [],
+      "permissions": {
+        "contents": "read"
+      },
+      "command": "node news/round.mjs plan",
+      "editorialReviewRequired": true,
+      "fabricatesCollection": false,
+      "writesGit": false,
+      "failOnError": true,
+      "blocksOtherSources": false
+    },
+    "project-pages": {
+      "workflow": ".github/workflows/chunzhi-collect.yml",
+      "kind": "projection",
+      "source": "pages",
+      "reusableWorkflow": "./.github/workflows/chunzhi-pages.yml",
+      "defaultEnabled": false,
+      "enableVar": "CHUNZHI_PAGES_ACTIONS",
+      "enableValue": "1",
+      "permissions": {
+        "contents": "read",
+        "pages": "write",
+        "id-token": "write"
+      },
+      "writesGit": false,
+      "triggerCondition": "published-change"
+    },
+    "radar-evening": {
+      "workflow": ".github/workflows/chunzhi-radar.yml",
+      "kind": "notifier",
+      "source": "radar",
+      "mode": "evening",
+      "scheduleKey": "eveningPrimary",
+      "retryScheduleKey": "eveningRetry",
+      "defaultEnabled": false,
+      "enableVar": "CHUNZHI_RADAR_ROUTES",
+      "permissions": {
+        "contents": "read"
+      },
+      "dedupeStore": "actions-cache",
+      "readsPublishedOnly": true
+    },
+    "radar-alerts": {
+      "workflow": ".github/workflows/chunzhi-radar.yml",
+      "kind": "notifier",
+      "source": "radar",
+      "mode": "alerts",
+      "scheduleKey": "alertsRetry",
+      "defaultEnabled": false,
+      "enableVar": "CHUNZHI_RADAR_ROUTES",
+      "permissions": {
+        "contents": "read"
+      },
+      "dedupeStore": "actions-cache",
+      "readsPublishedOnly": true,
+      "postPublishTrigger": true
+    },
+    "push-digest": {
+      "workflow": ".github/workflows/chunzhi-push.yml",
+      "kind": "notifier",
+      "source": "digest",
+      "mode": "daily+weekly",
+      "scheduleKey": "pushDigest",
+      "defaultEnabled": false,
+      "enableVar": "CHUNZHI_ROUTES",
+      "permissions": {
+        "contents": "read"
+      },
+      "dedupeStore": "actions-cache",
+      "readsPublishedOnly": true
+    }
+  }
+}
