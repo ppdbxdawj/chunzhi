@@ -193,6 +193,9 @@ function compactDiffForLatest(diff) {
   if (Array.isArray(diff.added) && diff.added.length) out.added = [diff.added[0]]
   if (Array.isArray(diff.missing) && diff.missing.length) out.missing = [diff.missing[0]]
   if (Array.isArray(diff.shifts) && diff.shifts.length) out.shifts = [diff.shifts[0]]
+  const rename = diff.metadataChanges?.find(m => m.fields?.includes('title') &&
+    m.before?.title && m.after?.title && (diff.focusPos == null || m.pos === diff.focusPos))
+  if (rename) out.metadataChanges = [rename]
   out.counts = summarizeDiffCounts(diff)
   return out
 }
@@ -284,6 +287,7 @@ export function buildLatestProjection(indexDoc, archives = {}, opts = {}) {
       ...(snap.counts ? { counts: snap.counts } : {}),
       noteCount: snap.noteKeys?.length || 0,
       noteKeys: compactNoteKeysForLatest(snap),
+      ...(snap.spotlight ? { spotlight: snap.spotlight } : {}),
       diff: compactDiffForLatest(displayMusicDiff(snap.diff, focusNote)),
     }
   })

@@ -5,6 +5,7 @@ import {
   requestMusicNotes,
   roundsFromIndex,
   roundTitle,
+  roundHighlights,
 } from '../../../news/playlist.js'
 import { parseMusicLocation } from '../../../news/music-sub.js'
 
@@ -20,7 +21,13 @@ function latestRecord(indexDoc, notesList = []) {
       at: round.at,
       who: `${round.who}、${next.who}`,
       title: '两份歌单都有记录',
-      detail: rounds.filter(r => r.latest).map(r => `${r.who} · ${roundTitle(r)}`).join('；'),
+      detail: rounds.filter(r => r.latest).map(r => {
+        const { rename, reading } = roundHighlights(r)
+        const change = rename ? '原题「' + rename.before.title + '」改为《' + rename.after.title + '》' : roundTitle(r)
+        return [r.who, change, reading].filter(Boolean).join(' · ')
+      }).join('；'),
+      highlights: { groups: rounds.filter(r => r.latest).flatMap(r =>
+        roundHighlights(r).groups.filter(g => g.who === r.who)) },
     }
   }
   const { at, who, diff, noteKeys = [], changes = [] } = round
@@ -37,6 +44,7 @@ function latestRecord(indexDoc, notesList = []) {
     return {
       at,
       who,
+      highlights: roundHighlights(round),
       title: fallbackTitle,
       badge: diff.badge || '',
       detail: diff.detail || diff.summary || '查看原页轨迹与单曲解读',
@@ -73,13 +81,43 @@ function showRecord(panel, indexDoc, notesList = []) {
     badge.textContent = record.badge
   } else panel.querySelector('.recordBadge')?.remove()
   const title = panel.querySelector('.recordNote')
-  title.textContent = record.title
+  panel.querySelectorAll('.recordBefore, .recordSlots').forEach(el => el.remove())
+  const { rename, groups, reading } = record.highlights || {}
+  if (rename) {
+    const before = document.createElement('div')
+    before.className = 'recordBefore'
+    before.textContent = '原题　' + rename.before.title
+    title.before(before)
+  }
+  title.textContent = rename ? '现题　《' + rename.after.title + '》' : record.title
   if (record.position) {
     const position = document.createElement('span')
     position.textContent = ` · 原页 #${record.position}`
     title.append(position)
   }
-  panel.querySelector('p').textContent = record.detail
+  const summary = panel.querySelector('p')
+  summary.textContent = reading || record.detail
+  for (const { who, positions, status } of [...(groups || [])].reverse()) {
+    const slots = document.createElement('div')
+    slots.className = 'recordSlots'
+    const label = document.createElement('strong')
+    label.textContent = who + ' · ' + status
+    slots.append(label)
+    for (const item of positions) {
+      const cell = document.createElement('span')
+      const pos = document.createElement('b')
+      pos.textContent = '#' + item.pos
+      cell.append(pos)
+      if (item.previousTitle) {
+        const previous = document.createElement('small')
+        previous.textContent = item.previousTitle + ' → '
+        cell.append(previous)
+      }
+      cell.append(item.title)
+      slots.append(cell)
+    }
+    summary.after(slots)
+  }
   const read = panel.querySelector('[data-journal]')
   if (record.key) {
     read.dataset.note = record.key

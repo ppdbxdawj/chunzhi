@@ -76,6 +76,58 @@
       "noteKeys": [
         "qz-1220-44"
       ],
+      "spotlight": {
+        "reading": "旧标题里的「#Баллада」成了歌名。第 44 项没挪位，署名仍是天晴晴，音源是否更换未知。",
+        "positions": [
+          {
+            "pos": 1,
+            "title": "春泥",
+            "state": "same"
+          },
+          {
+            "pos": 8,
+            "title": "失眠",
+            "state": "same"
+          },
+          {
+            "pos": 18,
+            "title": "富士山下",
+            "state": "same"
+          },
+          {
+            "pos": 24,
+            "title": "遗失的心跳",
+            "state": "same"
+          }
+        ],
+        "also": {
+          "playlistId": "bai",
+          "mode": "sample",
+          "previousAt": "2026-12-20T11:13:31+08:00",
+          "positions": [
+            {
+              "pos": 1,
+              "title": "坦荡赤子书",
+              "state": "same"
+            },
+            {
+              "pos": 8,
+              "title": "问风",
+              "state": "same"
+            },
+            {
+              "pos": 18,
+              "title": "Cure For Me",
+              "state": "same"
+            },
+            {
+              "pos": 24,
+              "title": "印记(抒情版)",
+              "state": "same"
+            }
+          ]
+        }
+      },
       "diff": {
         "headline": "第 44 项标题变为《Баллада（民谣）》",
         "badge": "标题变化",
@@ -84,6 +136,24 @@
         "focusKey": "qz-1220-44",
         "focusTitle": "《Баллада（民谣）》",
         "focusPos": 44,
+        "metadataChanges": [
+          {
+            "pos": 44,
+            "prevPos": 44,
+            "title": "Баллада（民谣）",
+            "artist": "天晴晴",
+            "fields": [
+              "title"
+            ],
+            "before": {
+              "title": "丘比特力气太小了 只穿透了我一个人的心 #Баллада #混音 #戴上耳机"
+            },
+            "after": {
+              "title": "Баллада（民谣）"
+            },
+            "noteKey": "qz-1220-44"
+          }
+        ],
         "counts": {
           "added": 0,
           "missing": 0,

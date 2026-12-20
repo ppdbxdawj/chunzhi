@@ -6,6 +6,7 @@ import {
   playlistOwner,
   roundsFromIndex,
   roundTitle,
+  roundHighlights,
   versionOf,
   requestMusicSnapshot,
 } from '../../../news/playlist.js'
@@ -114,6 +115,7 @@ export async function mountMusic(
 
 const formatCounts = (e2) => [e2.songCount + e2.videoCount + ` 行`, e2.songCount + ` 首歌曲`, e2.videoCount + ` 条视频`].join(` · `);
 function positionChange({ previousPagePosition, pagePosition }) {
+  if (pagePosition && previousPagePosition === pagePosition) return '#' + pagePosition + ' · 位置不变'
   return pagePosition ? `#${previousPagePosition} → #${pagePosition}` : `原 #${previousPagePosition} · 本期未显示`
 }
 
@@ -600,11 +602,46 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
     return t2 ? n2 : jsx(`span`, { className: `sleeve`, children: [jsx(`span`, { className: `vinyl` }), n2] });
   }
 
+  function RoundFocus({ edition }) {
+    const h = React.createElement
+    const { rename, reading, groups } = roundHighlights(edition)
+    if (!rename && !groups.length && !edition.spotlight?.reading) return null
+    return h('div', { className: 'roundFocus' },
+      rename && h('div', { className: 'titlePair' },
+        h('div', { className: 'moveDate' }, h('strong', null, '标题变化'), '原页 #' + rename.pos + (rename.artist ? ' · ' + rename.artist : '')),
+        h('div', { className: 'formerTitle' }, '原题　' + rename.before.title),
+        h('h3', null, '现题　《' + rename.after.title + '》')),
+      reading && h('p', null, reading),
+      groups.length > 0 && h('div', { className: 'watchLabel' }, '原页重点位置'),
+      groups.map(({ who, status, positions }) => h('div', { className: 'watchPositions', key: who },
+        h('strong', null, who + ' · ' + status),
+        positions.map(({ pos, title, previousTitle }) =>
+          h('div', { key: pos }, h('b', null, '#' + pos),
+            h('span', null, previousTitle && h('small', null, previousTitle + ' → '), title))))))
+  }
+
   function Playlist({ editions, bai, notes, version, choose, read, playlists, curations, openingCounts, eveningPos, lastCheck, findNote }) {
     const h = React.createElement
     const first = editions[0]
     const selected = editions.find(entry => version === 'qingzhi' ? entry.who === QING : entry.id === version)
     const active = version === null ? null : selected || first
+    // Different players can have updates on the same Beijing calendar day.
+    const [opened, setOpened] = React.useState(() => {
+      const days = new Set(editions.map(e => e.at.slice(0, 10)))
+      const recent = [...days].slice(0, 3)
+      return new Set(editions.filter(e => recent.includes(e.at.slice(0, 10)) || e === selected).map(e => e.id))
+    })
+    function reveal(id) {
+      setOpened(ids => ids.has(id) ? ids : new Set([...ids, id]))
+    }
+    function collapse(id) {
+      setOpened(ids => {
+        const next = new Set(ids)
+        next.delete(id)
+        return next
+      })
+      if (active?.id === id) choose(null)
+    }
     const [localTracks, setLocalTracks] = React.useState([])
     const focusRound = id => {
       const header = shadow.getElementById('round-' + id)
@@ -616,6 +653,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
     // Legacy links, including #playlist/qingzhi, open the matching entry in place.
     React.useEffect(() => {
       if (selected) {
+        reveal(selected.id)
         const frame = requestAnimationFrame(() => {
           if (!shadow.querySelector('dialog[open]')) focusRound(selected.id)
         })
@@ -623,6 +661,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
       }
     }, [version])
     function jump(id) {
+      reveal(id)
       choose(id === first.id ? '' : id)
       if (id === first.id) requestAnimationFrame(() => focusRound(id))
     }
@@ -646,7 +685,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
       ),
       version && !selected && h('p', { role: 'status', className: 'playExplain' }, '这条记录暂不可用，已显示最新一期。'),
       h('ol', { className: 'rounds', 'aria-label': '歌单更新记录' }, editions.map(entry => {
-        const open = active === entry
+        const open = opened.has(entry.id)
         const { id, who, at, label, latest } = entry
         const isLatestForOwner = editions.find(other => other.playlistId === entry.playlistId) === entry
         const ownerNotes = notes ? notes.filter(n => n.playlistId === entry.playlistId) : (who === BAI ? bai : entry.changes)
@@ -654,7 +693,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
           h('h2', null, h('button', {
             type: 'button', className: 'roundHead', id: 'round-' + id,
             'aria-expanded': open, 'aria-controls': 'snapshot-' + id,
-            onClick: () => open ? choose(null) : jump(id),
+            onClick: () => open ? collapse(id) : jump(id),
           },
           h('span', { className: 'roundMeta' },
             h('strong', null, who + '的歌单'),
@@ -663,6 +702,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
           !open && h('span', { className: 'roundBrief' }, roundTitle(entry)),
           h(ChevronRight, { size: 17 }))),
           h('section', { id: 'snapshot-' + id, hidden: !open, 'aria-label': who + '的歌单轨迹' },
+            open && h(RoundFocus, { edition: entry }),
             open && (entry.archived
               ? h(ArchivedTracks, { edition: entry, read, playlists, curations, findNote, ownerNotes, isLatestForOwner })
               : h(TrackLedger, {
@@ -754,15 +794,16 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
       if (pos) return pos.field === 'position' ? t.songPos === pos.value : t.pos === pos.value
       return String(t.pos) === q || normalize(`${t.title} ${t.artist} ${t.album || ''}`).includes(q)
     })
-    const totalCount = tracks?.length || edition.countsRaw?.total
+    const totalCount = tracks?.length || (edition.snapshotFile && edition.countsRaw?.total)
+    const listTitle = edition.snapshotFile ? '完整曲目表' : '历史曲目表'
     const stampLabel = snapshotAt && snapshotAt !== edition.at ? ` · ${formatTime(snapshotAt).slice(5)} 留档` : ''
     return h(Fragment, null,
       h('button', {
         type: 'button',
         'aria-expanded': open,
         onClick: toggle,
-      }, h(ListMusic, { size: 16 }), open ? '收起完整曲目' : `完整曲目表${totalCount ? `（${totalCount} 项）` : ''}`),
-      open && h('section', { className: 'playLedger fullArchive', 'aria-label': '本期完整公开页曲目' },
+      }, h(ListMusic, { size: 16 }), open ? '收起完整曲目' : `${listTitle}${totalCount ? `（${totalCount} 项）` : ''}`),
+      open && h('section', { className: 'playLedger fullArchive', 'aria-label': listTitle },
         loading && h('p', { role: 'status', className: 'playExplain' }, '正在载入完整曲目…'),
         err && h('p', { role: 'alert', className: 'fileError' }, err),
         tracks && h(Fragment, null,
@@ -1099,7 +1140,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
             single && !showLedger && jsx('section', {
               className: 'changeStory singleUpdate',
               children: [
-                jsx('div', { className: 'arrival', children: [
+                !roundHighlights(edition).rename && jsx('div', { className: 'arrival', children: [
                   jsx(Cover, { t: single, labels: coverLabels }),
                   jsx('div', { children: [
                     jsx('div', { className: 'moveDate', children: [
@@ -1112,7 +1153,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
                 ] }),
                 jsx('div', { className: 'moveFoot', children: [
                   jsx('button', { className: 'readDiscovery', onClick: () => read(single.key), children: '读这篇解读' }),
-                  prior && jsx('button', { className: 'openCompare', onClick: openComparison, children: '与上次对照' }),
+                  prior && !roundHighlights(edition).rename && jsx('button', { className: 'openCompare', onClick: openComparison, children: '与上次对照' }),
                 ] }),
               ],
             }),
@@ -1629,7 +1670,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
     const [visit, setVisit] = useState(0)
     const [owner, setOwner] = useState(firstOwner)
     const [topic, setTopic] = useState('全部主题')
-    const [expanded, setExpanded] = useState([])
+    const [expandedDates, setExpanded] = useState(null)
     const [feedbackTarget, setFeedbackTarget] = useState('整站')
     const [modal, setModal] = useState(firstModal)
     const [key, setKey] = useState(firstKey || '')
@@ -1680,6 +1721,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
       }
       return [...groups]
     }, [byOwner, topic, topics])
+    const expanded = expandedDates ?? days.slice(0, 3).map(([date]) => date)
     const query = normalize(searchText)
     const position = parsePosition(query)
     const matches = (modal !== 'search'
@@ -1694,7 +1736,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
     function selectOwner(value) {
       setOwner(value)
       setTopic('全部主题')
-      setExpanded([])
+      setExpanded(null)
     }
     function switchTab(isPlaylist) {
       setPlaylist(isPlaylist)
@@ -1879,7 +1921,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
           hidden: !playlist,
           children: playlist && jsx(Playlist, {
             editions, bai, notes, read, version, choose, playlists, curations, openingCounts, eveningPos, lastCheck, findNote,
-          }, visit)
+          }, visit + ':' + (editions[0]?.id || ''))
         }),
         jsx('section', {
           role: 'tabpanel',
@@ -1899,6 +1941,9 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
                       jsx(`strong`, { children: `最新轨迹` }),
                       jsx('span', { children: newest.map(entry => {
                         const { who, shift, feature, diff } = entry
+                        const { rename, reading } = roundHighlights(entry)
+                        if (rename) return who + '的歌单 · #' + rename.pos + ' 从「' + rename.before.title +
+                          '」变为《' + rename.after.title + '》。' + reading
                         return who + '的歌单 · ' + roundTitle(entry) +
                           (feature ? `，${feature.detail}` : shift ? `，原 ${shift.first}–${shift.last} 项顺延至 ${shift.to}–${shift.end}` : diff?.detail ? `，${diff.detail}` : '')
                       }).join('；') })
@@ -1942,7 +1987,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
                       "aria-label": `按主题筛选`,
                       value: topic,
                       onChange: (e3) => {
-                        setTopic(e3.target.value), setExpanded([]);
+                        setTopic(e3.target.value), setExpanded(null);
                       },
                       children: topics.map((e3) => jsx(`option`, { children: e3 }, e3))
                     })

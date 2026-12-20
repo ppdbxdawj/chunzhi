@@ -154,6 +154,58 @@
             "noteKey": "qz-1220-44"
           }
         ]
+      },
+      "spotlight": {
+        "reading": "旧标题里的「#Баллада」成了歌名。第 44 项没挪位，署名仍是天晴晴，音源是否更换未知。",
+        "positions": [
+          {
+            "pos": 1,
+            "title": "春泥",
+            "state": "same"
+          },
+          {
+            "pos": 8,
+            "title": "失眠",
+            "state": "same"
+          },
+          {
+            "pos": 18,
+            "title": "富士山下",
+            "state": "same"
+          },
+          {
+            "pos": 24,
+            "title": "遗失的心跳",
+            "state": "same"
+          }
+        ],
+        "also": {
+          "playlistId": "bai",
+          "mode": "sample",
+          "previousAt": "2026-12-20T11:13:31+08:00",
+          "positions": [
+            {
+              "pos": 1,
+              "title": "坦荡赤子书",
+              "state": "same"
+            },
+            {
+              "pos": 8,
+              "title": "问风",
+              "state": "same"
+            },
+            {
+              "pos": 18,
+              "title": "Cure For Me",
+              "state": "same"
+            },
+            {
+              "pos": 24,
+              "title": "印记(抒情版)",
+              "state": "same"
+            }
+          ]
+        }
       }
     },
     {
@@ -258,6 +310,34 @@
             "anchorTo": 2
           }
         ]
+      },
+      "spotlight": {
+        "reading": "《春泥》后面原本是《天亮以前说再见》，这次直接接上了《命运》。后面的歌一起往前挪了一位。",
+        "positions": [
+          {
+            "pos": 1,
+            "title": "春泥",
+            "state": "same"
+          },
+          {
+            "pos": 8,
+            "title": "失眠",
+            "state": "changed",
+            "previousTitle": "背叛"
+          },
+          {
+            "pos": 18,
+            "title": "富士山下",
+            "state": "changed",
+            "previousTitle": "我们的歌"
+          },
+          {
+            "pos": 24,
+            "title": "遗失的心跳",
+            "state": "changed",
+            "previousTitle": "开始懂了"
+          }
+        ]
       }
     },
     {
@@ -311,6 +391,35 @@
             "anchorTo": 2
           }
         ]
+      },
+      "spotlight": {
+        "reading": "白小纯的《坦荡赤子书》排到了第一。《春》和《下一篇章》依然挨着，一起顺延到第 26、27 项。",
+        "positions": [
+          {
+            "pos": 1,
+            "title": "坦荡赤子书",
+            "state": "changed",
+            "previousTitle": "过度理解"
+          },
+          {
+            "pos": 8,
+            "title": "问风",
+            "state": "changed",
+            "previousTitle": "张桂珍"
+          },
+          {
+            "pos": 18,
+            "title": "Cure For Me",
+            "state": "changed",
+            "previousTitle": "12.31(正式版)"
+          },
+          {
+            "pos": 24,
+            "title": "印记(抒情版)",
+            "state": "changed",
+            "previousTitle": "叹云兮(DJ版)"
+          }
+        ]
       }
     },
     {
@@ -353,7 +462,26 @@
         "q80",
         "q84"
       ],
-      "diff": null
+      "diff": null,
+      "spotlight": {
+        "positions": [
+          {
+            "pos": 1,
+            "title": "春泥",
+            "state": "unknown"
+          },
+          {
+            "pos": 18,
+            "title": "我们的歌",
+            "state": "unknown"
+          },
+          {
+            "pos": 24,
+            "title": "开始懂了",
+            "state": "unknown"
+          }
+        ]
+      }
     },
     {
       "id": "2026-12-14T19:48:06",
@@ -460,6 +588,32 @@
             "anchorTo": 25
           }
         ]
+      },
+      "spotlight": {
+        "reading": "《叹云兮(DJ版)》出现在第 24 项，原来相邻的《春》和《下一篇章》一起顺延到第 25、26 项。",
+        "positions": [
+          {
+            "pos": 1,
+            "title": "过度理解",
+            "state": "same"
+          },
+          {
+            "pos": 8,
+            "title": "张桂珍",
+            "state": "same"
+          },
+          {
+            "pos": 18,
+            "title": "12.31(正式版)",
+            "state": "same"
+          },
+          {
+            "pos": 24,
+            "title": "叹云兮(DJ版)",
+            "state": "changed",
+            "previousTitle": "春"
+          }
+        ]
       }
     },
     {
@@ -519,7 +673,31 @@
         "moon",
         "silence"
       ],
-      "diff": null
+      "diff": null,
+      "spotlight": {
+        "positions": [
+          {
+            "pos": 1,
+            "title": "过度理解",
+            "state": "unknown"
+          },
+          {
+            "pos": 8,
+            "title": "张桂珍",
+            "state": "unknown"
+          },
+          {
+            "pos": 18,
+            "title": "12.31(正式版)",
+            "state": "unknown"
+          },
+          {
+            "pos": 24,
+            "title": "春",
+            "state": "unknown"
+          }
+        ]
+      }
     }
   ],
   "curations": {

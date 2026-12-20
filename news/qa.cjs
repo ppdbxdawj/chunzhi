@@ -764,9 +764,19 @@ async function main() {
         })
         assert.ok(tabsFit, `${width}px 的筛选和切换按钮应完整落在列表内`)
         if (width === 390) {
-          const link = await p.locator('#list article a[data-open]').first().boundingBox()
+          // The expanded music story takes the first screen when it has position comparisons.
+          const source = p.locator('#list article a[data-open]').first()
           const nav = await p.locator('#primaryNav').boundingBox()
-          assert.ok(link.y + link.height < nav.y, `首条原帖底边 ${link.y + link.height}，底栏顶边 ${nav.y}`)
+          if (await p.locator('.listening .recordSlots').count()) {
+            const music = p.locator('.listening')
+            const box = await music.boundingBox()
+            assert.ok(box.y + box.height < nav.y, '首页听歌记及重点位置应完整显示在底栏上方')
+            assert.ok(await music.locator('.recordCopy p').isVisible())
+            await source.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+          }
+          const link = await source.boundingBox()
+          assert.ok(link.y >= 0 && link.y + link.height < nav.y, '首条原帖不能被固定底栏挡住')
+          await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
         }
       }
       await p.locator('.hero [data-act="panorama"]').click()

@@ -870,3 +870,49 @@ footer { justify-content: center; gap: 0 18px; border-top: 1px solid var(--line)
   .vinyl { transition: transform .2s; }
   .story:hover .vinyl { transform: translateX(4px) rotate(20deg); }
 }
+
+/* Evidence and the four page slots stay visible before opening a note. */
+.roundFocus {
+  padding: clamp(12px, 1.8vw, 20px);
+  background: var(--wash);
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.roundFocus p { color: var(--copy); font-size: .96em; margin: 0; }
+.titlePair .formerTitle { color: var(--hint); font-size: .9em; margin: 8px 0 2px; }
+.titlePair h3 { font-size: 1.28em; line-height: 1.45; color: var(--ink); margin: 0 0 6px; }
+.watchPositions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 12px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.watchLabel {
+  color: var(--teal);
+  font-weight: 600;
+  font-size: .88em;
+}
+.roundFocus p + .watchLabel {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.watchPositions + .watchPositions { margin-top: 10px; }
+.watchPositions strong { grid-column: 1 / -1; color: var(--hint); font-size: .84em; }
+.watchPositions div { display: flex; gap: 6px; font-size: .94em; }
+.watchPositions b { color: var(--teal); flex: none; }
+.watchPositions small { display: block; color: var(--hint); font-size: .91em; }
+.roundFocus:has(.titlePair) + .playBody .singleUpdate { background: none; padding: 0; }
+@media (max-width: 740px) {
+  .watchPositions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .titlePair h3 { font-size: 1.12em; }
+}
+
+@media (min-width: 880px) {
+  .watchPositions { grid-template-columns: 11em repeat(4, minmax(0, 1fr)); margin-top: 8px; }
+  .watchPositions strong { grid-column: auto; }
+}
+@media (max-width: 360px) {
+  .music[data-size='large'] .watchPositions { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}

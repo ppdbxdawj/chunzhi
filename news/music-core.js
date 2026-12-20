@@ -330,6 +330,52 @@ function validateDiff(diff, label) {
   }
 }
 
+const focusPositions = [1, 8, 18, 24]
+
+// Compare the same numbered page slots, including videos. Never use songPos.
+export function compareSpotlight(previous, current) {
+  const positions = []
+  for (const pos of focusPositions) {
+    const row = current.find(t => t.pos === pos)
+    if (!row?.title) continue
+    const old = previous?.find(t => t.pos === pos)
+    if (!old?.title) {
+      positions.push({ pos, title: row.title, state: 'unknown' })
+      continue
+    }
+    const fields = ['artist', 'version', 'album', 'kind'].filter(k => (old[k] || '') !== (row[k] || ''))
+    const changed = row.title !== old.title || fields.length > 0
+    const label = t => {
+      if (row.title !== old.title || !fields.length) return t.title
+      const details = fields.map(k => k === 'kind' ? ({ track: '歌曲', video: '视频' }[t[k]]) : t[k])
+      return [t.title, ...details.map(v => v || '未标注')].join(' · ')
+    }
+    positions.push({ pos, title: label(row), state: changed ? 'changed' : 'same',
+      ...(changed ? { previousTitle: label(old) } : {}) })
+  }
+  return positions
+}
+
+function validateSpotlight(info, owner) {
+  if (info == null) return
+  const label = v => typeof v === 'string' && v.trim() && v.length <= 1200
+  assert(info.reading == null || label(info.reading), '重点解读无效')
+  assert(Array.isArray(info.positions), '重点位置缺失')
+  if (info.also != null) {
+    assert(owner && info.also.playlistId === (owner === 'qing' ? 'bai' : 'qing') &&
+      ['sample', 'full'].includes(info.also.mode) && validTime(info.also.previousAt), '另一份歌单对照信息无效')
+    validateSpotlight(info.also)
+  }
+  let last = 0
+  for (const item of info.positions) {
+    assert(focusPositions.includes(item.pos) && item.pos > last && label(item.title), '重点位置或歌名无效')
+    assert(['unknown', 'same', 'changed'].includes(item.state), '重点位置状态无效')
+    assert(item.state === 'changed' ? label(item.previousTitle) && item.previousTitle !== item.title
+      : item.previousTitle == null, '重点位置对照无效')
+    last = item.pos
+  }
+}
+
 export function validateMusicIndex(doc, nowLimit = Date.now() + 10 * 60000) {
   assert(doc && typeof doc === 'object' && !Array.isArray(doc), 'music-index.json 须为对象')
   assert(doc.schema === MUSIC_SCHEMA, `music-index.json schema 必须为 ${MUSIC_SCHEMA}`)
@@ -424,6 +470,7 @@ export function validateMusicIndex(doc, nowLimit = Date.now() + 10 * 60000) {
         assert(/^[\w-]+$/.test(k) && Number.isSafeInteger(pos) && pos >= 1, `eveningPositions 非法项: ${k}`)
       }
     }
+    validateSpotlight(snap.spotlight, snap.playlistId)
     validateDiff(snap.diff, `snapshot(${snap.id})`)
   }
 
@@ -668,6 +715,7 @@ export function validateMusicLatest(doc, nowLimit = Date.now() + 10 * 60000) {
     assert(VALID_COVERAGES.has(snap.coverage), `music/latest.snapshot(${snap.id}).coverage 非法`)
     if (snap.safeId != null) assert(/^[A-Za-z0-9_-]{4,120}$/.test(snap.safeId), `music/latest.snapshot(${snap.id}).safeId 非法`)
     assert(Array.isArray(snap.noteKeys) && snap.noteKeys.length <= 2, `music/latest.snapshot(${snap.id}).noteKeys 过长`)
+    validateSpotlight(snap.spotlight, snap.playlistId)
     if (snap.diff != null) {
       assert(!('moved' in snap.diff), `music/latest.snapshot(${snap.id}).diff 不应包含 moved 冗长列表`)
       assert(!('windowEvicted' in snap.diff), `music/latest.snapshot(${snap.id}).diff 不应包含 windowEvicted 冗长列表`)
@@ -1577,6 +1625,7 @@ export function applyObservations(indexDoc, archiveMap = {}, batch = {}, opts = 
         snapshotFile,
         counts: obs.counts,
         noteKeys: [],
+        spotlight: { positions: compareSpotlight(prevFull.tracks, tracks) },
         diff: cleanDiff,
       }
       nextIndex.snapshots.push(snapRecord)

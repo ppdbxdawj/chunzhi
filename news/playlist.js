@@ -158,6 +158,7 @@ export function roundsFromIndex(indexDoc, notesByKey = new Map()) {
       coverage: snap.coverage,
       snapshotFile: snap.snapshotFile || undefined,
       countsRaw: snap.counts || null,
+      spotlight: snap.spotlight,
       eveningPositions: snap.eveningPositions || undefined,
       noteKeys: snap.noteKeys || [],
       diff,
@@ -173,4 +174,29 @@ export function roundsFromIndex(indexDoc, notesByKey = new Map()) {
 
 export function roundTitle(round) {
   return roundHeadline(round)
+}
+
+// Keep the home teaser and the full timeline on the same evidence.
+export function roundHighlights(round) {
+  const { diff, spotlight } = round
+  const rename = diff?.metadataChanges?.find(m => m.fields?.includes('title') &&
+    m.before?.title && m.after?.title && (diff.focusPos == null || m.pos === diff.focusPos))
+  const groups = []
+  function addGroup(who, positions, mode) {
+    if (!positions?.length) return
+    const changed = positions.filter(p => p.state === 'changed').length
+    const complete = positions.length === 4 && positions.every(p => p.state !== 'unknown')
+    const status = !complete ? '已记录 ' + positions.length + ' 项'
+      : changed ? changed + ' 项有变化' : '4 项未变'
+    groups.push({ who, positions, status: (mode === 'sample' ? '抽查 · ' : '') + status })
+  }
+  addGroup(round.who, spotlight?.positions)
+  const also = spotlight?.also
+  if (also && also.playlistId !== round.playlistId) {
+    addGroup(ownerNameOf(also.playlistId), also.positions, also.mode)
+  }
+  return {
+    rename, groups,
+    reading: spotlight?.reading || diff?.detail || diff?.summary || '',
+  }
 }

@@ -175,7 +175,6 @@ html[data-size='large'] #sheet .musicReading p { font-size: 18px; }
   .listening.hasRecord { padding-block: 7px 8px; row-gap: 2px; }
   .listening.hasRecord .recordCopy { display: contents; }
   .listening.hasRecord .recordMeta { grid-column: 1 / -1; }
-  .listening.hasRecord .recordCopy p { display: none; }
   .listening.hasRecord .recordLinks { flex-direction: row; }
   .listening .recordCopy { padding-left: 0; }
   .listening .recordDisc { width: 26px; top: 8px; }
@@ -195,4 +194,63 @@ html[data-size='large'] #sheet .musicReading p { font-size: 18px; }
   .listening .recordMeta h2 { font-size: .81rem; }
   .listening .recordLinks a { padding-inline: 8px; font-size: .82rem; }
   .listening .recordLinks { gap: 6px; }
+}
+
+/* Show the evidence in the teaser, including on small screens. */
+.listening .recordBefore {
+  font: 400 .88rem/1.5 var(--cloud-face);
+  color: var(--cloud-muted);
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.listening .recordBefore + .recordNote, .listening .recordCopy p { margin-left: 0; }
+.listening .recordSlots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 18px;
+  border-top: 1px solid var(--cloud-line);
+  margin-top: 10px;
+  padding-top: 7px;
+  font: 500 .9rem/1.5 var(--cloud-face);
+  overflow-wrap: anywhere;
+}
+.recordSlots strong { color: var(--cloud-muted); font-size: .9em; }
+.recordSlots b { margin-right: 5px; color: var(--cloud-accent); }
+.recordSlots small { color: var(--cloud-muted); font-size: inherit; }
+@media (max-width: 800px) {
+  .listening.hasRecord { padding-block: 12px; row-gap: 4px; }
+  .listening.hasRecord .recordCopy { display: contents; }
+  .listening.hasRecord .recordDisc { width: 26px; top: 12px; }
+  .listening.hasRecord .recordMeta { margin-left: 34px; min-height: 26px; }
+  .listening.hasRecord :is(.recordMeta, .recordNote, .recordBefore, .recordCopy p, .recordLinks, .recordSlots) {
+    grid-column: 1 / -1;
+  }
+  .listening.hasRecord .recordCopy p { display: block; font-size: .89rem; }
+  .listening.hasRecord .recordNote { margin-block: 0; }
+  .listening.hasRecord .recordLinks { flex-direction: row; margin-top: 6px; }
+  .listening.hasRecord .recordLinks a { flex: 1; }
+  .listening .recordSlots { margin-top: 5px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; }
+  .listening .recordSlots strong { grid-column: 1 / -1; }
+}
+
+.listening .recordSlots + .recordSlots { margin-top: 5px; padding-top: 4px; }
+@media (min-width: 801px) {
+  .listening .recordSlots {
+    display: grid;
+    grid-template-columns: 10.8em repeat(4, minmax(0, 1fr));
+    gap: 4px 8px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .listening.hasRecord .recordLinks { flex-direction: column; }
+  .listening .recordSlots { grid-template-columns: 1fr 1fr; }
+  .listening .recordSlots strong { grid-column: 1 / -1; }
+}
+@media (max-width: 800px) {
+  .listening.hasRecord { row-gap: 2px; padding-block: 9px; }
+  .listening .recordBefore { font-size: .84rem; margin-top: 3px; }
+  .listening .recordSlots { padding-top: 4px; gap: 1px 8px; line-height: 1.45; font-size: .86rem; }
+  .listening .recordSlots + .recordSlots { margin-top: 3px; }
+  .listening.hasRecord .recordLinks { margin-top: 4px; }
 }
