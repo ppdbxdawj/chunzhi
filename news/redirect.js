@@ -2,7 +2,7 @@ import { legacyTarget } from './routes.js'
 
 function redirect() {
   if (location.href === 'https://ppdbxdawj.github.io/chunzhi/#playlist') {
-    location.replace('https://chunzhi.pages.dev/m')
+    location.replace('https://chunzhi.pages.dev/#playlist')
     return
   }
   const next = legacyTarget(new URL(location.href))

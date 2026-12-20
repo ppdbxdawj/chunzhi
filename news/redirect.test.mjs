@@ -5,7 +5,7 @@ import { Script } from 'node:vm'
 import { legacyTarget } from './routes.js'
 
 const site = new URL('https://ppdbxdawj.github.io/chunzhi/')
-const target = 'https://chunzhi.pages.dev/m'
+const target = 'https://chunzhi.pages.dev/#playlist'
 const source = readFileSync(new URL('./redirect.js', import.meta.url), 'utf8')
 const entry = new Script(source.replace(/^import \{ legacyTarget \} from '\.\/routes\.js'\r?\n/, ''))
 
@@ -33,7 +33,7 @@ function navigate(start) {
   }
 }
 
-test('only the complete old playlist share link opens the public short link', () => {
+test('only the complete old playlist share link opens the new playlist anchor', () => {
   assert.deepEqual(navigate('#playlist').destinations, [target])
 
   for (const [start, oldDestination] of [
