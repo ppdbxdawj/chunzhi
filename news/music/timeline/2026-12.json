@@ -1,15 +1,50 @@
 {
   "schema": 2,
   "month": "2026-12",
-  "updated": "2026-12-18T12:47:49+08:00",
+  "updated": "2026-12-20T13:12:35+08:00",
   "counts": {
-    "total": 7,
-    "display": 5,
-    "substantive": 5,
+    "total": 8,
+    "display": 6,
+    "substantive": 6,
     "baselines": 2,
     "metadata": 0
   },
   "snapshots": [
+    {
+      "id": "qingzhi:2026-12-20T13:12:35",
+      "safeId": "qingzhi_2026-12-20T13-12-35",
+      "playlistId": "qing",
+      "who": "青稚",
+      "observedAt": "2026-12-20T13:12:35+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": "qingzhi:2026-12-18T01:11:38",
+      "previousAt": "2026-12-20T07:12:24+08:00",
+      "kind": "update",
+      "coverage": "partial",
+      "inIndex": true,
+      "substantive": true,
+      "counts": {
+        "total": 85,
+        "songs": null,
+        "videos": null
+      },
+      "snapshotPath": null,
+      "diffPath": "music/diffs/2026-12/qingzhi_2026-12-20T13-12-35.json",
+      "noteCount": 1,
+      "headline": "第 44 项标题变为《Баллада（民谣）》",
+      "badge": "标题变化",
+      "detail": "署名仍是天晴晴，位置仍在第 44 项。",
+      "summary": "青稚歌单第 44 项，早上还是“丘比特力气太小了 只穿透了我一个人的心”，下午再看，标题变成了《Баллада（民谣）》。署名仍是天晴晴。",
+      "diffCounts": {
+        "added": 0,
+        "missing": 0,
+        "windowEvicted": 0,
+        "moved": 0,
+        "shifted": 0,
+        "shifts": 0,
+        "metadataChanges": 1
+      }
+    },
     {
       "id": "bai:baseline:2026-12-18T12:47:49",
       "safeId": "bai_baseline_2026-12-18T12-47-49",

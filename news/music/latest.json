@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "checked": "2026-12-18T12:47:49+08:00",
-  "updated": "2026-12-18T12:47:49+08:00",
+  "checked": "2026-12-20T13:12:35+08:00",
+  "updated": "2026-12-20T13:20:12+08:00",
   "playlists": {
     "bai": {
       "id": "bai",
@@ -30,6 +30,17 @@
   },
   "checks": [
     {
+      "checked": "2026-12-20T13:12:35+08:00",
+      "mode": "manual",
+      "results": {
+        "bai": "skipped",
+        "qing": "ok"
+      },
+      "changed": [
+        "qing"
+      ]
+    },
+    {
       "checked": "2026-12-18T12:47:49+08:00",
       "mode": "baseline",
       "results": {
@@ -37,17 +48,6 @@
         "qing": "ok"
       },
       "changed": []
-    },
-    {
-      "checked": "2026-12-18T01:11:38+08:00",
-      "mode": "manual",
-      "results": {
-        "bai": "ok",
-        "qing": "ok"
-      },
-      "changed": [
-        "qing"
-      ]
     }
   ],
   "months": [
@@ -55,64 +55,43 @@
   ],
   "snapshots": [
     {
-      "id": "qingzhi:2026-12-18T01:11:38",
-      "safeId": "qingzhi_2026-12-18T01-11-38",
+      "id": "qingzhi:2026-12-20T13:12:35",
+      "safeId": "qingzhi_2026-12-20T13-12-35",
       "playlistId": "qing",
       "who": "青稚",
-      "observedAt": "2026-12-18T01:11:38+08:00",
+      "observedAt": "2026-12-20T13:12:35+08:00",
       "observedUntil": null,
-      "previousSnapshotId": "qingzhi:2026-12-15T08:44:31",
-      "previousAt": "2026-12-17T23:10:10+08:00",
+      "previousSnapshotId": "qingzhi:2026-12-18T01:11:38",
+      "previousAt": "2026-12-20T07:12:24+08:00",
       "kind": "update",
       "coverage": "partial",
-      "diffPath": "music/diffs/2026-12/qingzhi_2026-12-18T01-11-38.json",
+      "diffPath": "music/diffs/2026-12/qingzhi_2026-12-20T13-12-35.json",
       "timelinePath": "music/timeline/2026-12.json",
       "counts": {
         "total": 85,
         "songs": null,
         "videos": null
       },
-      "noteCount": 6,
+      "noteCount": 1,
       "noteKeys": [
-        "qz-1218-2"
+        "qz-1220-44"
       ],
       "diff": {
-        "headline": "《天亮以前说再见》本期未显示",
-        "badge": "本期未显示",
-        "detail": "《命运》#3 → #2，原 3–86 项前移至 2–85",
-        "summary": "对比 12.17 23:10，《命运》#3 → #2。原 3–86 项前移至 2–85，顺序未变。",
-        "focusKey": "qz-1218-2",
-        "focusTitle": "《天亮以前说再见》",
-        "focusPrevPos": 2,
-        "missing": [
-          {
-            "title": "天亮以前说再见（雪花多舍不得冬天）",
-            "artist": "徐化文",
-            "prevPos": 2,
-            "kind": "track",
-            "noteKey": "qz-1218-2"
-          }
-        ],
-        "shifts": [
-          {
-            "fromStart": 3,
-            "fromEnd": 86,
-            "toStart": 2,
-            "toEnd": 85,
-            "delta": -1,
-            "anchorTitle": "命运",
-            "anchorFrom": 3,
-            "anchorTo": 2
-          }
-        ],
+        "headline": "第 44 项标题变为《Баллада（民谣）》",
+        "badge": "标题变化",
+        "detail": "署名仍是天晴晴，位置仍在第 44 项。",
+        "summary": "青稚歌单第 44 项，早上还是“丘比特力气太小了 只穿透了我一个人的心”，下午再看，标题变成了《Баллада（民谣）》。署名仍是天晴晴。",
+        "focusKey": "qz-1220-44",
+        "focusTitle": "《Баллада（民谣）》",
+        "focusPos": 44,
         "counts": {
           "added": 0,
-          "missing": 1,
+          "missing": 0,
           "windowEvicted": 0,
-          "moved": 5,
-          "shifted": 84,
-          "shifts": 1,
-          "metadataChanges": 0
+          "moved": 0,
+          "shifted": 0,
+          "shifts": 0,
+          "metadataChanges": 1
         }
       }
     }

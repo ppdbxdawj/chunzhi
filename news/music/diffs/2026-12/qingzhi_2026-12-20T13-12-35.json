@@ -1,0 +1,58 @@
+{
+  "schema": 2,
+  "id": "qingzhi:2026-12-20T13:12:35",
+  "safeId": "qingzhi_2026-12-20T13-12-35",
+  "playlistId": "qing",
+  "who": "青稚",
+  "month": "2026-12",
+  "observedAt": "2026-12-20T13:12:35+08:00",
+  "previousSnapshotId": "qingzhi:2026-12-18T01:11:38",
+  "previousAt": "2026-12-20T07:12:24+08:00",
+  "kind": "update",
+  "coverage": "partial",
+  "substantive": true,
+  "metaChanged": true,
+  "snapshotPath": null,
+  "counts": {
+    "added": 0,
+    "missing": 0,
+    "windowEvicted": 0,
+    "moved": 0,
+    "shifted": 0,
+    "shifts": 0,
+    "metadataChanges": 1
+  },
+  "diff": {
+    "headline": "第 44 项标题变为《Баллада（民谣）》",
+    "badge": "标题变化",
+    "detail": "署名仍是天晴晴，位置仍在第 44 项。",
+    "summary": "青稚歌单第 44 项，早上还是“丘比特力气太小了 只穿透了我一个人的心”，下午再看，标题变成了《Баллада（民谣）》。署名仍是天晴晴。",
+    "focusKey": "qz-1220-44",
+    "focusTitle": "《Баллада（民谣）》",
+    "focusPos": 44,
+    "added": [],
+    "missing": [],
+    "windowEvicted": [],
+    "moved": [],
+    "shifts": [],
+    "metadataChanges": [
+      {
+        "pos": 44,
+        "prevPos": 44,
+        "title": "Баллада（民谣）",
+        "artist": "天晴晴",
+        "fields": [
+          "title"
+        ],
+        "before": {
+          "title": "丘比特力气太小了 只穿透了我一个人的心 #Баллада #混音 #戴上耳机"
+        },
+        "after": {
+          "title": "Баллада（民谣）"
+        },
+        "noteKey": "qz-1220-44"
+      }
+    ]
+  },
+  "shiftedMoves": []
+}
