@@ -5,20 +5,19 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:春至 · 纯稚公开日历
 BEGIN:VEVENT
 UID:meet@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261221T014500Z
-LAST-MODIFIED:20261221T014500Z
-SEQUENCE:1
+DTSTAMP:20261221T070400Z
+LAST-MODIFIED:20261221T070400Z
+SEQUENCE:2
 DTSTART;VALUE=DATE:20261229
-DTEND;VALUE=DATE:20261231
-SUMMARY:成都 PEL 运动会分两天开票，青稚在二班，白小纯
- 在三班
+DTEND;VALUE=DATE:20261230
+SUMMARY:成都 PEL 运动会，青稚和白小纯都在 29 日场
 LOCATION:成都 · PEL 运动会
-DESCRIPTION:春至 · 双人 · 活动\n12 月 29 日场在 22 日 14:00 
- 开票，30 日场在 23 日 14:00 开票。同程旅行售票，一至三
- 等座单日票分别为 218、128、98 元。比赛在成都新都香城
- 体育中心体育馆举行。分班图里，青稚跟着伞兵，白小
- 纯跟着 33Svan，具体参赛项目还要看项目表。\nhttps://ppdbxd
- awj.github.io/chunzhi/news/?event=meet
+DESCRIPTION:春至 · 双人 · 活动\nPEL 运动会 12 月 29 至 30 日
+ 在成都新都香城体育中心体育馆举行。现有公开活动手
+ 册相关报道列出的安排里，青稚和白小纯都参加 29 日场
+ ，不参加 30 日比赛。29 日场 22 日 14:00 开票，30 日场 23 
+ 日 14:00 开票；具体项目仍等项目表。\nhttps://ppdbxdawj.githu
+ b.io/chunzhi/news/?event=meet
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=meet
 END:VEVENT
 BEGIN:VEVENT
