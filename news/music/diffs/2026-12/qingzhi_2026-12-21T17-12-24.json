@@ -1,0 +1,59 @@
+{
+  "schema": 2,
+  "id": "qingzhi:2026-12-21T17:12:24",
+  "safeId": "qingzhi_2026-12-21T17-12-24",
+  "playlistId": "qing",
+  "who": "青稚",
+  "month": "2026-12",
+  "observedAt": "2026-12-21T17:12:24+08:00",
+  "previousSnapshotId": "qingzhi:2026-12-20T13:12:35",
+  "previousAt": "2026-12-21T13:13:43+08:00",
+  "kind": "update",
+  "coverage": "partial",
+  "substantive": true,
+  "metaChanged": false,
+  "snapshotPath": null,
+  "counts": {
+    "added": 1,
+    "missing": 0,
+    "windowEvicted": 0,
+    "moved": 0,
+    "shifted": 56,
+    "shifts": 1,
+    "metadataChanges": 0
+  },
+  "diff": {
+    "headline": "第 30 项新出现《不潮不用花钱》",
+    "badge": "新出现",
+    "detail": "《江南》从第 30 项顺延到第 31 项，原第 30–85 项都往后挪了一位。",
+    "summary": "青稚歌单第 30 项新出现林俊杰的《不潮不用花钱》，原来在这里的《江南》顺延到第 31 项。两首林俊杰，现在挨在一起了。",
+    "focusKey": "qz-1221-30",
+    "focusTitle": "《不潮不用花钱》",
+    "focusPos": 30,
+    "added": [
+      {
+        "title": "不潮不用花钱",
+        "artist": "林俊杰",
+        "pos": 30,
+        "kind": "track",
+        "noteKey": "qz-1221-30"
+      }
+    ],
+    "missing": [],
+    "windowEvicted": [],
+    "moved": [],
+    "shifts": [
+      {
+        "fromStart": 30,
+        "fromEnd": 85,
+        "toStart": 31,
+        "toEnd": 86,
+        "delta": 1,
+        "anchorTitle": "江南",
+        "anchorFrom": 30,
+        "anchorTo": 31
+      }
+    ]
+  },
+  "shiftedMoves": []
+}

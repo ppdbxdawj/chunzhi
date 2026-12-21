@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "checked": "2026-12-20T13:12:35+08:00",
-  "updated": "2026-12-20T13:20:12+08:00",
+  "checked": "2026-12-21T17:12:24+08:00",
+  "updated": "2026-12-21T17:20:04+08:00",
   "playlists": {
     "bai": {
       "id": "bai",
@@ -20,7 +20,7 @@
       "owner": "青稚",
       "platform": "qishui",
       "playlistId": "7456121387603771401",
-      "url": "https://www.qishui.com/share/playlist?playlist_id=7456121387603771401",
+      "url": "https://music.douyin.com/qishui/share/playlist?playlist_id=7456121387603771401",
       "publicTitle": "天霸青稚喜欢的音乐",
       "windowLimit": 100,
       "baselineSnapshotId": "qing:baseline:2026-12-18T12:47:49",
@@ -30,7 +30,7 @@
   },
   "checks": [
     {
-      "checked": "2026-12-20T13:12:35+08:00",
+      "checked": "2026-12-21T17:12:24+08:00",
       "mode": "manual",
       "results": {
         "bai": "skipped",
@@ -41,13 +41,15 @@
       ]
     },
     {
-      "checked": "2026-12-18T12:47:49+08:00",
-      "mode": "baseline",
+      "checked": "2026-12-20T13:12:35+08:00",
+      "mode": "manual",
       "results": {
-        "bai": "ok",
+        "bai": "skipped",
         "qing": "ok"
       },
-      "changed": []
+      "changed": [
+        "qing"
+      ]
     }
   ],
   "months": [
@@ -55,29 +57,29 @@
   ],
   "snapshots": [
     {
-      "id": "qingzhi:2026-12-20T13:12:35",
-      "safeId": "qingzhi_2026-12-20T13-12-35",
+      "id": "qingzhi:2026-12-21T17:12:24",
+      "safeId": "qingzhi_2026-12-21T17-12-24",
       "playlistId": "qing",
       "who": "青稚",
-      "observedAt": "2026-12-20T13:12:35+08:00",
+      "observedAt": "2026-12-21T17:12:24+08:00",
       "observedUntil": null,
-      "previousSnapshotId": "qingzhi:2026-12-18T01:11:38",
-      "previousAt": "2026-12-20T07:12:24+08:00",
+      "previousSnapshotId": "qingzhi:2026-12-20T13:12:35",
+      "previousAt": "2026-12-21T13:13:43+08:00",
       "kind": "update",
       "coverage": "partial",
-      "diffPath": "music/diffs/2026-12/qingzhi_2026-12-20T13-12-35.json",
+      "diffPath": "music/diffs/2026-12/qingzhi_2026-12-21T17-12-24.json",
       "timelinePath": "music/timeline/2026-12.json",
       "counts": {
-        "total": 85,
+        "total": 86,
         "songs": null,
         "videos": null
       },
       "noteCount": 1,
       "noteKeys": [
-        "qz-1220-44"
+        "qz-1221-30"
       ],
       "spotlight": {
-        "reading": "旧标题里的「#Баллада」成了歌名。第 44 项没挪位，署名仍是天晴晴，音源是否更换未知。",
+        "reading": "《江南》从第 30 项顺延到第 31 项，和《不潮不用花钱》连成了两首林俊杰。原有 85 项的相对顺序没变。",
         "positions": [
           {
             "pos": 1,
@@ -103,7 +105,7 @@
         "also": {
           "playlistId": "bai",
           "mode": "sample",
-          "previousAt": "2026-12-20T11:13:31+08:00",
+          "previousAt": "2026-12-21T15:13:12+08:00",
           "positions": [
             {
               "pos": 1,
@@ -129,39 +131,42 @@
         }
       },
       "diff": {
-        "headline": "第 44 项标题变为《Баллада（民谣）》",
-        "badge": "标题变化",
-        "detail": "署名仍是天晴晴，位置仍在第 44 项。",
-        "summary": "青稚歌单第 44 项，早上还是“丘比特力气太小了 只穿透了我一个人的心”，下午再看，标题变成了《Баллада（民谣）》。署名仍是天晴晴。",
-        "focusKey": "qz-1220-44",
-        "focusTitle": "《Баллада（民谣）》",
-        "focusPos": 44,
-        "metadataChanges": [
+        "headline": "第 30 项新出现《不潮不用花钱》",
+        "badge": "新出现",
+        "detail": "《江南》从第 30 项顺延到第 31 项，原第 30–85 项都往后挪了一位。",
+        "summary": "青稚歌单第 30 项新出现林俊杰的《不潮不用花钱》，原来在这里的《江南》顺延到第 31 项。两首林俊杰，现在挨在一起了。",
+        "focusKey": "qz-1221-30",
+        "focusTitle": "《不潮不用花钱》",
+        "focusPos": 30,
+        "added": [
           {
-            "pos": 44,
-            "prevPos": 44,
-            "title": "Баллада（民谣）",
-            "artist": "天晴晴",
-            "fields": [
-              "title"
-            ],
-            "before": {
-              "title": "丘比特力气太小了 只穿透了我一个人的心 #Баллада #混音 #戴上耳机"
-            },
-            "after": {
-              "title": "Баллада（民谣）"
-            },
-            "noteKey": "qz-1220-44"
+            "title": "不潮不用花钱",
+            "artist": "林俊杰",
+            "pos": 30,
+            "kind": "track",
+            "noteKey": "qz-1221-30"
+          }
+        ],
+        "shifts": [
+          {
+            "fromStart": 30,
+            "fromEnd": 85,
+            "toStart": 31,
+            "toEnd": 86,
+            "delta": 1,
+            "anchorTitle": "江南",
+            "anchorFrom": 30,
+            "anchorTo": 31
           }
         ],
         "counts": {
-          "added": 0,
+          "added": 1,
           "missing": 0,
           "windowEvicted": 0,
           "moved": 0,
-          "shifted": 0,
-          "shifts": 0,
-          "metadataChanges": 1
+          "shifted": 56,
+          "shifts": 1,
+          "metadataChanges": 0
         }
       }
     }

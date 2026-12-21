@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "updated": "2026-12-20T13:20:12+08:00",
-  "checked": "2026-12-20T13:12:35+08:00",
+  "updated": "2026-12-21T17:20:04+08:00",
+  "checked": "2026-12-21T17:12:24+08:00",
   "playlists": {
     "bai": {
       "id": "bai",
@@ -20,7 +20,7 @@
       "owner": "青稚",
       "platform": "qishui",
       "playlistId": "7456121387603771401",
-      "url": "https://www.qishui.com/share/playlist?playlist_id=7456121387603771401",
+      "url": "https://music.douyin.com/qishui/share/playlist?playlist_id=7456121387603771401",
       "publicTitle": "天霸青稚喜欢的音乐",
       "windowLimit": 100,
       "baselineSnapshotId": "qing:baseline:2026-12-18T12:47:49",
@@ -29,6 +29,17 @@
     }
   },
   "checks": [
+    {
+      "checked": "2026-12-21T17:12:24+08:00",
+      "mode": "manual",
+      "results": {
+        "bai": "skipped",
+        "qing": "ok"
+      },
+      "changed": [
+        "qing"
+      ]
+    },
     {
       "checked": "2026-12-20T13:12:35+08:00",
       "mode": "manual",
@@ -104,6 +115,111 @@
     }
   ],
   "snapshots": [
+    {
+      "id": "qingzhi:2026-12-21T17:12:24",
+      "playlistId": "qing",
+      "who": "青稚",
+      "observedAt": "2026-12-21T17:12:24+08:00",
+      "observedUntil": null,
+      "previousSnapshotId": "qingzhi:2026-12-20T13:12:35",
+      "previousAt": "2026-12-21T13:13:43+08:00",
+      "kind": "update",
+      "coverage": "partial",
+      "snapshotFile": null,
+      "counts": {
+        "total": 86,
+        "songs": null,
+        "videos": null
+      },
+      "noteKeys": [
+        "qz-1221-30"
+      ],
+      "diff": {
+        "headline": "第 30 项新出现《不潮不用花钱》",
+        "badge": "新出现",
+        "detail": "《江南》从第 30 项顺延到第 31 项，原第 30–85 项都往后挪了一位。",
+        "summary": "青稚歌单第 30 项新出现林俊杰的《不潮不用花钱》，原来在这里的《江南》顺延到第 31 项。两首林俊杰，现在挨在一起了。",
+        "focusKey": "qz-1221-30",
+        "focusTitle": "《不潮不用花钱》",
+        "focusPos": 30,
+        "added": [
+          {
+            "title": "不潮不用花钱",
+            "artist": "林俊杰",
+            "pos": 30,
+            "kind": "track",
+            "noteKey": "qz-1221-30"
+          }
+        ],
+        "missing": [],
+        "windowEvicted": [],
+        "moved": [],
+        "shifts": [
+          {
+            "fromStart": 30,
+            "fromEnd": 85,
+            "toStart": 31,
+            "toEnd": 86,
+            "delta": 1,
+            "anchorTitle": "江南",
+            "anchorFrom": 30,
+            "anchorTo": 31
+          }
+        ]
+      },
+      "spotlight": {
+        "reading": "《江南》从第 30 项顺延到第 31 项，和《不潮不用花钱》连成了两首林俊杰。原有 85 项的相对顺序没变。",
+        "positions": [
+          {
+            "pos": 1,
+            "title": "春泥",
+            "state": "same"
+          },
+          {
+            "pos": 8,
+            "title": "失眠",
+            "state": "same"
+          },
+          {
+            "pos": 18,
+            "title": "富士山下",
+            "state": "same"
+          },
+          {
+            "pos": 24,
+            "title": "遗失的心跳",
+            "state": "same"
+          }
+        ],
+        "also": {
+          "playlistId": "bai",
+          "mode": "sample",
+          "previousAt": "2026-12-21T15:13:12+08:00",
+          "positions": [
+            {
+              "pos": 1,
+              "title": "坦荡赤子书",
+              "state": "same"
+            },
+            {
+              "pos": 8,
+              "title": "问风",
+              "state": "same"
+            },
+            {
+              "pos": 18,
+              "title": "Cure For Me",
+              "state": "same"
+            },
+            {
+              "pos": 24,
+              "title": "印记(抒情版)",
+              "state": "same"
+            }
+          ]
+        }
+      }
+    },
     {
       "id": "qingzhi:2026-12-20T13:12:35",
       "playlistId": "qing",
