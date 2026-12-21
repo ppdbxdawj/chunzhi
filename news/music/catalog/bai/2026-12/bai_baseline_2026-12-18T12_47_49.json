@@ -1,0 +1,796 @@
+{
+  "schema": 1,
+  "id": "bai:baseline:2026-12-18T12:47:49",
+  "playlistId": "bai",
+  "observedAt": "2026-12-18T12:47:49+08:00",
+  "origin": "public_archive",
+  "sourceId": "bai:baseline:2026-12-18T12:47:49",
+  "previousId": null,
+  "total": 99,
+  "summary": "公开存档",
+  "contentHash": "ef0011d3d3097b32e699dbd3e08c18b7e199ba5b50142a12b0a3e8260a2c9bd4",
+  "tracks": [
+    {
+      "pos": 1,
+      "title": "白小纯个人曲《坦荡赤子书》 @img 点的江湖小调《坦荡赤子书》 纵有万千痛楚，你是清风一束，隔山海陪我漫漫长路 #TJB白小纯 #原创歌曲 百首歌主线任务已完成5%～！ 《刮骨……",
+      "artist": "可问春风",
+      "kind": "video"
+    },
+    {
+      "pos": 2,
+      "title": "过度理解",
+      "artist": "LBI利比",
+      "kind": "track",
+      "songPos": 1,
+      "album": "过度理解"
+    },
+    {
+      "pos": 3,
+      "title": "秋风突然冷",
+      "artist": "迎福",
+      "kind": "track",
+      "songPos": 2,
+      "album": "秋风突然冷"
+    },
+    {
+      "pos": 4,
+      "title": "25°C",
+      "artist": "万妮达Vinida Weng",
+      "kind": "track",
+      "songPos": 3,
+      "album": "25°C"
+    },
+    {
+      "pos": 5,
+      "title": "思归怨",
+      "artist": "姜姜",
+      "kind": "track",
+      "songPos": 4,
+      "album": "思归怨"
+    },
+    {
+      "pos": 6,
+      "title": "落花",
+      "artist": "马天宇",
+      "kind": "track",
+      "songPos": 5,
+      "album": "世界之外"
+    },
+    {
+      "pos": 7,
+      "title": "浅浅",
+      "artist": "宵叙",
+      "kind": "track",
+      "songPos": 6,
+      "album": "浅浅"
+    },
+    {
+      "pos": 8,
+      "title": "问风",
+      "artist": "希芙 Sylph",
+      "kind": "track",
+      "songPos": 7,
+      "album": "问风"
+    },
+    {
+      "pos": 9,
+      "title": "张桂珍",
+      "artist": "Sus.",
+      "kind": "track",
+      "songPos": 8,
+      "album": "张桂珍"
+    },
+    {
+      "pos": 10,
+      "title": "假装快乐(呆呆破0.9降速版)",
+      "artist": "呆呆破",
+      "kind": "track",
+      "songPos": 9,
+      "album": "假装快乐-呆呆破"
+    },
+    {
+      "pos": 11,
+      "title": "TAP and BYE (feat. 2S)",
+      "artist": "JERIDE、2S",
+      "kind": "track",
+      "songPos": 10,
+      "album": "TAP and BYE (feat. 2S)"
+    },
+    {
+      "pos": 12,
+      "title": "包容（R&B）",
+      "artist": "音乐练习生江屿帆",
+      "kind": "track",
+      "songPos": 11,
+      "album": "包容（R&B）"
+    },
+    {
+      "pos": 13,
+      "title": "Tengi (Original Mix)",
+      "artist": "Jenia Smile",
+      "kind": "track",
+      "songPos": 12,
+      "album": "Tengi"
+    },
+    {
+      "pos": 14,
+      "title": "云水谣",
+      "artist": "人间半盏茶",
+      "kind": "track",
+      "songPos": 13,
+      "album": "云水谣"
+    },
+    {
+      "pos": 15,
+      "title": "假装快乐",
+      "artist": "呆呆破",
+      "kind": "track",
+      "songPos": 14,
+      "album": "假装快乐"
+    },
+    {
+      "pos": 16,
+      "title": "我隐瞒另一种答案(WJ-深海漂泊版-小城成)",
+      "artist": "晚禾纳吉(WJ)",
+      "kind": "track",
+      "songPos": 15,
+      "album": "我隐瞒另一种答案(WJ-深海漂泊版-小城成)"
+    },
+    {
+      "pos": 17,
+      "title": "琴师",
+      "artist": "祝青（G2er）",
+      "kind": "track",
+      "songPos": 16,
+      "album": "琴师"
+    },
+    {
+      "pos": 18,
+      "title": "Cure For Me",
+      "artist": "KaKashi",
+      "kind": "track",
+      "songPos": 17,
+      "album": "Luvsic"
+    },
+    {
+      "pos": 19,
+      "title": "12.31(正式版)",
+      "artist": "无关风月",
+      "kind": "track",
+      "songPos": 18,
+      "album": "12.31(正式版)"
+    },
+    {
+      "pos": 20,
+      "title": "有我呢（Cover 郭一凡）",
+      "artist": "黄靖轩",
+      "kind": "track",
+      "songPos": 19,
+      "album": "有我呢"
+    },
+    {
+      "pos": 21,
+      "title": "若爱（Cover 伢格布）",
+      "artist": "多喝热水",
+      "kind": "track",
+      "songPos": 20,
+      "album": "若爱"
+    },
+    {
+      "pos": 22,
+      "title": "从此以后",
+      "artist": "不是土豆_",
+      "kind": "track",
+      "songPos": 21,
+      "album": "从此以后"
+    },
+    {
+      "pos": 23,
+      "title": "12.31",
+      "artist": "刘景坤yu、携包横跨音乐入门",
+      "kind": "track",
+      "songPos": 22,
+      "album": "12.31"
+    },
+    {
+      "pos": 24,
+      "title": "印记(抒情版)",
+      "artist": "wuli阿柴",
+      "kind": "track",
+      "songPos": 23,
+      "album": "印记(抒情版)"
+    },
+    {
+      "pos": 25,
+      "title": "叹云兮(DJ版)",
+      "artist": "DJWH",
+      "kind": "track",
+      "songPos": 24,
+      "album": "雨蝶(DJ版)"
+    },
+    {
+      "pos": 26,
+      "title": "春",
+      "artist": "陈文非",
+      "kind": "track",
+      "songPos": 25,
+      "album": "春"
+    },
+    {
+      "pos": 27,
+      "title": "下一篇章",
+      "artist": "无尾兔",
+      "kind": "track",
+      "songPos": 26,
+      "album": "下一篇章"
+    },
+    {
+      "pos": 28,
+      "title": "South of the Border (feat. Camila Cabello & Cardi B) [Cheat Codes Remix]",
+      "artist": "Ed Sheeran、Camila Cabello、Cardi B",
+      "kind": "track",
+      "songPos": 27,
+      "album": "South of the Border (feat. Camila Cabello & Cardi B) [Cheat Codes Remix]"
+    },
+    {
+      "pos": 29,
+      "title": "Single-minded",
+      "artist": "사운드룸",
+      "kind": "track",
+      "songPos": 28,
+      "album": "국악힙합"
+    },
+    {
+      "pos": 30,
+      "title": "是她",
+      "artist": "灼海豚",
+      "kind": "track",
+      "songPos": 29,
+      "album": "2022中国好声音 第11期"
+    },
+    {
+      "pos": 31,
+      "title": "MONEY ON THE DASH - SPED UP",
+      "artist": "Elley Duhé、Whethan",
+      "kind": "track",
+      "songPos": 30,
+      "album": "Life of a Wallflower , Vol. 2"
+    },
+    {
+      "pos": 32,
+      "title": "Weekend",
+      "artist": "Louis The Child、Icona Pop",
+      "kind": "track",
+      "songPos": 31,
+      "album": "Weekend"
+    },
+    {
+      "pos": 33,
+      "title": "咏春",
+      "artist": "七朵组合",
+      "kind": "track",
+      "songPos": 32,
+      "album": "咏春"
+    },
+    {
+      "pos": 34,
+      "title": "Reload",
+      "artist": "LYVIA",
+      "kind": "track",
+      "songPos": 33,
+      "album": "Reload"
+    },
+    {
+      "pos": 35,
+      "title": "失恋无罪",
+      "artist": "en王翊恩",
+      "kind": "track",
+      "songPos": 34,
+      "album": "失恋无罪"
+    },
+    {
+      "pos": 36,
+      "title": "慢冷",
+      "artist": "李荣浩",
+      "kind": "track",
+      "songPos": 35,
+      "album": "2022中国好声音 第1期"
+    },
+    {
+      "pos": 37,
+      "title": "Pool (Ely Oaks Remix)",
+      "artist": "kiki wera、Ely Oaks",
+      "kind": "track",
+      "songPos": 36,
+      "album": "Pool (Ely Oaks Remix)"
+    },
+    {
+      "pos": 38,
+      "title": "爸爸妈妈",
+      "artist": "李荣浩",
+      "kind": "track",
+      "songPos": 37,
+      "album": "有理想"
+    },
+    {
+      "pos": 39,
+      "title": "童话",
+      "artist": "光良",
+      "kind": "track",
+      "songPos": 38,
+      "album": "十光年"
+    },
+    {
+      "pos": 40,
+      "title": "Golden",
+      "artist": "HUNTR/X、EJAE、AUDREY NUNA、REI AMI、KPop Demon Hunters Cast",
+      "kind": "track",
+      "songPos": 39,
+      "album": "KPop Demon Hunters - Soundtrack from the Netflix Film"
+    },
+    {
+      "pos": 41,
+      "title": "Miss Her（0.8x）",
+      "artist": "灵感菇",
+      "kind": "track",
+      "songPos": 40,
+      "album": "Miss Her"
+    },
+    {
+      "pos": 42,
+      "title": "Don’t Wanna Know",
+      "artist": "赵露思",
+      "kind": "track",
+      "songPos": 41,
+      "album": "Don’t Wanna Know"
+    },
+    {
+      "pos": 43,
+      "title": "Black Veil Bride",
+      "artist": "赵露思",
+      "kind": "track",
+      "songPos": 42,
+      "album": "Black Veil Bride"
+    },
+    {
+      "pos": 44,
+      "title": "热烈的盛放",
+      "artist": "未知艺人",
+      "kind": "track",
+      "songPos": 43,
+      "album": "热烈的盛放"
+    },
+    {
+      "pos": 45,
+      "title": "陪你去流浪",
+      "artist": "薛之谦",
+      "kind": "track",
+      "songPos": 44,
+      "album": "尘"
+    },
+    {
+      "pos": 46,
+      "title": "离歌",
+      "artist": "信乐团",
+      "kind": "track",
+      "songPos": 45,
+      "album": "天高地厚"
+    },
+    {
+      "pos": 47,
+      "title": "Miss Her（1.2x）",
+      "artist": "灵感菇",
+      "kind": "track",
+      "songPos": 46,
+      "album": "Miss Her"
+    },
+    {
+      "pos": 48,
+      "title": "뛰어(JUMP)",
+      "artist": "BLACKPINK",
+      "kind": "track",
+      "songPos": 47,
+      "album": "JUMP"
+    },
+    {
+      "pos": 49,
+      "title": "3",
+      "artist": "Britney Spears",
+      "kind": "track",
+      "songPos": 48,
+      "album": "The Singles Collection"
+    },
+    {
+      "pos": 50,
+      "title": "梦幻诛仙",
+      "artist": "汪苏泷",
+      "kind": "track",
+      "songPos": 49,
+      "album": "梦幻诛仙"
+    },
+    {
+      "pos": 51,
+      "title": "Money loves me(Rap)",
+      "artist": "Nova Breeze",
+      "kind": "track",
+      "songPos": 50,
+      "album": "Money loves me(Rap)"
+    },
+    {
+      "pos": 52,
+      "title": "光",
+      "artist": "刘惜君",
+      "kind": "track",
+      "songPos": 51,
+      "album": "当我身边空无一人"
+    },
+    {
+      "pos": 53,
+      "title": "Heaven (feat. A. Nayaka) (Dipha Barus Remix)",
+      "artist": "Isyana Sarasvati、Afgan、Rendy Pandugo、A. Nayaka、Dipha Barus",
+      "kind": "track",
+      "songPos": 52,
+      "album": "Heaven (feat. A. Nayaka) (Dipha Barus Remix)"
+    },
+    {
+      "pos": 54,
+      "title": "谁家",
+      "artist": "池鱼",
+      "kind": "track",
+      "songPos": 53,
+      "album": "谁家"
+    },
+    {
+      "pos": 55,
+      "title": "我的回忆不是我的",
+      "artist": "泳儿、海鸣威",
+      "kind": "track",
+      "songPos": 54,
+      "album": "多一点"
+    },
+    {
+      "pos": 56,
+      "title": "欢喜就好(男低音降速版)",
+      "artist": "泽阳",
+      "kind": "track",
+      "songPos": 55,
+      "album": "欢喜就好(闽南语氛围版)"
+    },
+    {
+      "pos": 57,
+      "title": "Southern Breeze",
+      "artist": "Yonatron",
+      "kind": "track",
+      "songPos": 56,
+      "album": "Southern Breeze"
+    },
+    {
+      "pos": 58,
+      "title": "我越来越爱 爱不爱都成为我们的负担.#离开我的依赖 #戴上耳机 #完整版歌曲",
+      "artist": null,
+      "kind": "video"
+    },
+    {
+      "pos": 59,
+      "title": "free flow",
+      "artist": "Kamal.",
+      "kind": "track",
+      "songPos": 57,
+      "album": "free flow"
+    },
+    {
+      "pos": 60,
+      "title": "时光钟摆",
+      "artist": "花町馆长",
+      "kind": "track",
+      "songPos": 58,
+      "album": "时光钟摆"
+    },
+    {
+      "pos": 61,
+      "title": "Bass Overload",
+      "artist": "Clive",
+      "kind": "track",
+      "songPos": 59,
+      "album": "Bass Overload"
+    },
+    {
+      "pos": 62,
+      "title": "Everybody Come out in the Sunshine (feat. Jamie Pineda)",
+      "artist": "Sweetbox、Jamie Pineda",
+      "kind": "track",
+      "songPos": 60,
+      "album": "The Next Generation"
+    },
+    {
+      "pos": 63,
+      "title": "Lonely (Remastered)",
+      "artist": "Nana Darkman、Alexandra Prince",
+      "kind": "track",
+      "songPos": 61,
+      "album": "Remember the Time"
+    },
+    {
+      "pos": 64,
+      "title": "ขอรักคืนกลับมา",
+      "artist": "เบลล่า ไรวินทร์",
+      "kind": "track",
+      "songPos": 62,
+      "album": "ขอรักคืนกลับมา"
+    },
+    {
+      "pos": 65,
+      "title": "空空 (Live)",
+      "artist": "李嘉格",
+      "kind": "track",
+      "songPos": 63,
+      "album": "乘风2024 第1期"
+    },
+    {
+      "pos": 66,
+      "title": "봄이여 오라 Feat. 유리",
+      "artist": "유리、Mc Sniper",
+      "kind": "track",
+      "songPos": 64,
+      "album": "How Bad Do U Want It?"
+    },
+    {
+      "pos": 67,
+      "title": "如果方大同年轻时唱《新鸳鸯蝴蝶梦》会是什么样？ #方大同 #音乐种草计划 #新鸳鸯蝴蝶梦 #Rnb #向全世界安利",
+      "artist": "邪热搜索",
+      "kind": "video"
+    },
+    {
+      "pos": 68,
+      "title": "Sukidayo -Hyakkai No Koukai- - English Version",
+      "artist": "Che'Nelle",
+      "kind": "track",
+      "songPos": 65,
+      "album": "Sukidayo ~Hyakkai No Koukai~ - English Ver."
+    },
+    {
+      "pos": 69,
+      "title": "怀念童年",
+      "artist": "吴小迷",
+      "kind": "track",
+      "songPos": 66,
+      "album": "怀念童年"
+    },
+    {
+      "pos": 70,
+      "title": "Family Affair",
+      "artist": "Jemme、Minus Manus",
+      "kind": "track",
+      "songPos": 67,
+      "album": "Family Affair"
+    },
+    {
+      "pos": 71,
+      "title": "情人劫",
+      "artist": "伊格赛听、叶里",
+      "kind": "track",
+      "songPos": 68,
+      "album": "情人劫"
+    },
+    {
+      "pos": 72,
+      "title": "I'll Be the One",
+      "artist": "Ai Ninomiya、FLY COAST",
+      "kind": "track",
+      "songPos": 69,
+      "album": "Flight Number 001"
+    },
+    {
+      "pos": 73,
+      "title": "POCKETFUL OF SUNSHINE (TEKKNO) (SLOWED + REVERB)",
+      "artist": "TEKKNO GOD",
+      "kind": "track",
+      "songPos": 70,
+      "album": "POCKETFUL OF SUNSHINE (TEKKNO)"
+    },
+    {
+      "pos": 74,
+      "title": "好像那是一个秋天 夕阳西下 #戴上耳机 #我们好像在哪见过 #夕阳西下 #音乐分享",
+      "artist": "饺子WTF",
+      "kind": "video"
+    },
+    {
+      "pos": 75,
+      "title": "Trouble",
+      "artist": "Jonasu、Georgia Ku",
+      "kind": "track",
+      "songPos": 71,
+      "album": "Trouble"
+    },
+    {
+      "pos": 76,
+      "title": "Lonely",
+      "artist": "Nana Darkman",
+      "kind": "track",
+      "songPos": 72,
+      "album": "Nana"
+    },
+    {
+      "pos": 77,
+      "title": "Hide Away（五一进行曲）",
+      "artist": "Lunak",
+      "kind": "track",
+      "songPos": 73,
+      "album": "Hide Away（Techno）"
+    },
+    {
+      "pos": 78,
+      "title": "你把爱情给了谁（抠抠版）",
+      "artist": "抠抠",
+      "kind": "track",
+      "songPos": 74,
+      "album": "你把爱情给了谁"
+    },
+    {
+      "pos": 79,
+      "title": "茶花开了",
+      "artist": "王睿卓",
+      "kind": "track",
+      "songPos": 75,
+      "album": "茶花开了"
+    },
+    {
+      "pos": 80,
+      "title": "繁星若尘(DJ版)",
+      "artist": "一颗狼星_许篮心",
+      "kind": "track",
+      "songPos": 76,
+      "album": "繁星若尘"
+    },
+    {
+      "pos": 81,
+      "title": "住进你心里",
+      "artist": "陈明轩",
+      "kind": "track",
+      "songPos": 77,
+      "album": "住进你心里"
+    },
+    {
+      "pos": 82,
+      "title": "红尘酒",
+      "artist": "尤起胜、夏婉安",
+      "kind": "track",
+      "songPos": 78,
+      "album": "红尘酒"
+    },
+    {
+      "pos": 83,
+      "title": "锁",
+      "artist": "灼夭",
+      "kind": "track",
+      "songPos": 79,
+      "album": "锁"
+    },
+    {
+      "pos": 84,
+      "title": "狂风茉莉",
+      "artist": "野生三十",
+      "kind": "track",
+      "songPos": 80,
+      "album": "狂风茉莉"
+    },
+    {
+      "pos": 85,
+      "title": "听帘卷西风（加速版）",
+      "artist": "庄东茹（豆芽鱼）",
+      "kind": "track",
+      "songPos": 81,
+      "album": "听帘卷西风"
+    },
+    {
+      "pos": 86,
+      "title": "原罪",
+      "artist": "zss",
+      "kind": "track",
+      "songPos": 82,
+      "album": "原罪"
+    },
+    {
+      "pos": 87,
+      "title": "爱不爱难道我感受不到吗",
+      "artist": "庄东茹（豆芽鱼）",
+      "kind": "track",
+      "songPos": 83,
+      "album": "爱不爱难道我感受不到吗"
+    },
+    {
+      "pos": 88,
+      "title": "怎能把你忘掉（千年）",
+      "artist": "花小小",
+      "kind": "track",
+      "songPos": 84,
+      "album": "怎能把你忘掉（千年）"
+    },
+    {
+      "pos": 89,
+      "title": "爱也有期限，不过三两年",
+      "artist": "张志宇",
+      "kind": "track",
+      "songPos": 85,
+      "album": "爱也有期限，不过三两年"
+    },
+    {
+      "pos": 90,
+      "title": "风言风语（写作业版）",
+      "artist": "庄东茹（豆芽鱼）",
+      "kind": "track",
+      "songPos": 86,
+      "album": "风言风语"
+    },
+    {
+      "pos": 91,
+      "title": "你刚走风又来（DJ版）",
+      "artist": "庄东茹（豆芽鱼）",
+      "kind": "track",
+      "songPos": 87,
+      "album": "你刚走风又来"
+    },
+    {
+      "pos": 92,
+      "title": "千年（DJ版）",
+      "artist": "DJ大鱼",
+      "kind": "track",
+      "songPos": 88,
+      "album": "千年（DJ版）"
+    },
+    {
+      "pos": 93,
+      "title": "褪黑素",
+      "artist": "张信哲、江皓南",
+      "kind": "track",
+      "songPos": 89,
+      "album": "有歌2024 第五期"
+    },
+    {
+      "pos": 94,
+      "title": "年少风雅鲜衣怒马 也不过一刹那． #红昭愿 #永夜星河",
+      "artist": "宇鑫程",
+      "kind": "video"
+    },
+    {
+      "pos": 95,
+      "title": "弱水三千 0.8x 完整版",
+      "artist": "佚名",
+      "kind": "track",
+      "songPos": 90,
+      "album": "弱水三千  0.8x 完整版"
+    },
+    {
+      "pos": 96,
+      "title": "不只是场梦",
+      "artist": "李玖哲",
+      "kind": "track",
+      "songPos": 91,
+      "album": "不，完美"
+    },
+    {
+      "pos": 97,
+      "title": "无人知晓的我",
+      "artist": "A-Lin",
+      "kind": "track",
+      "songPos": 92,
+      "album": "A-LIN同名专辑"
+    },
+    {
+      "pos": 98,
+      "title": "Talking to the Moon",
+      "artist": "Bruno Mars",
+      "kind": "track",
+      "songPos": 93,
+      "album": "Doo-Wops & Hooligans"
+    },
+    {
+      "pos": 99,
+      "title": "你失联我失忆",
+      "artist": "刘梓晔",
+      "kind": "track",
+      "songPos": 94,
+      "album": "你失联我失忆"
+    }
+  ]
+}

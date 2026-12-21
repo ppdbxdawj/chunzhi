@@ -124,20 +124,21 @@ export function isValidSafeId(value) {
 }
 
 // Strict whitelist for optional derived JSON files under news/music/:
+// - catalog/index.json and catalog/{bai,qing}/YYYY-MM/<safeId>.json
 // - latest.json
 // - timeline/YYYY-MM.json
 // - snapshots/{bai,qing}/YYYY-MM/<safeId>.json
 // - diffs/YYYY-MM/<safeId>.json
 export function isAllowedMusicDerivedSubpath(subpath) {
   if (typeof subpath !== 'string' || !subpath || subpath.includes('\\')) return false
-  if (subpath === 'latest.json') return true
+  if (subpath === 'latest.json' || subpath === 'catalog/index.json') return true
   const parts = subpath.split('/')
   if (parts.some((p) => !p || p === '.' || p === '..')) return false
   if (parts.length === 2 && parts[0] === 'timeline') {
     if (!parts[1].endsWith('.json')) return false
     return YEAR_MONTH_RE.test(parts[1].slice(0, -'.json'.length))
   }
-  if (parts.length === 4 && parts[0] === 'snapshots') {
+  if (parts.length === 4 && (parts[0] === 'snapshots' || parts[0] === 'catalog')) {
     const [, owner, ym, file] = parts
     if (owner !== 'bai' && owner !== 'qing') return false
     if (!YEAR_MONTH_RE.test(ym)) return false

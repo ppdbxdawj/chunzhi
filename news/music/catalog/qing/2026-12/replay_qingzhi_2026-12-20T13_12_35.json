@@ -1,0 +1,670 @@
+{
+  "schema": 1,
+  "id": "replay:qingzhi:2026-12-20T13:12:35",
+  "playlistId": "qing",
+  "observedAt": "2026-12-20T13:12:35+08:00",
+  "origin": "reconstructed",
+  "sourceId": "qingzhi:2026-12-20T13:12:35",
+  "previousId": "qing:baseline:2026-12-18T12:47:49",
+  "total": 85,
+  "summary": "第 44 项标题变为《Баллада（民谣）》",
+  "contentHash": "3d11bc7100b4b664fa10107509f64436e25002870c7e3c94380e3350aadb08d7",
+  "tracks": [
+    {
+      "pos": 1,
+      "title": "春泥",
+      "artist": "庾澄庆",
+      "kind": "track",
+      "songPos": 1,
+      "album": "我...真的受伤了"
+    },
+    {
+      "pos": 2,
+      "title": "命运",
+      "artist": "家家",
+      "kind": "track",
+      "songPos": 2,
+      "album": "《我遇见你》 2015“飞”演唱会还原现场全曲目LIVE"
+    },
+    {
+      "pos": 3,
+      "title": "爱我还是他",
+      "artist": "陶喆",
+      "kind": "track",
+      "songPos": 3,
+      "album": "Live Again陶喆小人物狂想曲"
+    },
+    {
+      "pos": 4,
+      "title": "一眼万年",
+      "artist": "林俊杰",
+      "kind": "track",
+      "songPos": 4,
+      "album": "她说 概念自选辑"
+    },
+    {
+      "pos": 5,
+      "title": "富士山下",
+      "artist": "陈奕迅",
+      "kind": "track",
+      "songPos": 5,
+      "album": "Eason Moving On Stage 1 - Live"
+    },
+    {
+      "pos": 6,
+      "title": "幻听",
+      "artist": "许嵩",
+      "kind": "track",
+      "songPos": 6,
+      "album": "梦游计"
+    },
+    {
+      "pos": 7,
+      "title": "背叛",
+      "artist": "曹格",
+      "kind": "track",
+      "songPos": 7,
+      "album": "Superman"
+    },
+    {
+      "pos": 8,
+      "title": "失眠",
+      "artist": "Suki刘舒妤",
+      "kind": "track",
+      "songPos": 8,
+      "album": "Ladies' Night"
+    },
+    {
+      "pos": 9,
+      "title": "我们的明天（Live in Beijing）",
+      "artist": "鹿晗",
+      "kind": "track",
+      "songPos": 9,
+      "album": "2016鹿晗重启 Reloaded 巡回演唱会-北京站"
+    },
+    {
+      "pos": 10,
+      "title": "孤独患者(国)",
+      "artist": "陈奕迅",
+      "kind": "track",
+      "songPos": 10,
+      "album": "?"
+    },
+    {
+      "pos": 11,
+      "title": "雀跃（电影《再见17岁》主题曲）",
+      "artist": "任然、小来",
+      "kind": "track",
+      "songPos": 11,
+      "album": "雀跃（电影《再见17岁》主题曲）"
+    },
+    {
+      "pos": 12,
+      "title": "别怕变老",
+      "artist": "王以太、艾热 AIR",
+      "kind": "track",
+      "songPos": 12,
+      "album": "幸存者的负罪感"
+    },
+    {
+      "pos": 13,
+      "title": "童话",
+      "artist": "光良",
+      "kind": "track",
+      "songPos": 13,
+      "album": "十光年"
+    },
+    {
+      "pos": 14,
+      "title": "有何不可",
+      "artist": "许嵩",
+      "kind": "track",
+      "songPos": 14,
+      "album": "自定义"
+    },
+    {
+      "pos": 15,
+      "title": "我们俩",
+      "artist": "郭顶",
+      "kind": "track",
+      "songPos": 15,
+      "album": "微微"
+    },
+    {
+      "pos": 16,
+      "title": "爱我还是他",
+      "artist": "陶喆",
+      "kind": "track",
+      "songPos": 16,
+      "album": "太平盛世"
+    },
+    {
+      "pos": 17,
+      "title": "我们的歌",
+      "artist": "王力宏",
+      "kind": "track",
+      "songPos": 17,
+      "album": "改变自己"
+    },
+    {
+      "pos": 18,
+      "title": "富士山下",
+      "artist": "陈奕迅",
+      "kind": "track",
+      "songPos": 18,
+      "album": "What's Going On...?"
+    },
+    {
+      "pos": 19,
+      "title": "十年",
+      "artist": "陈奕迅",
+      "kind": "track",
+      "songPos": 19,
+      "album": "你的陈奕迅国语精选"
+    },
+    {
+      "pos": 20,
+      "title": "阳光下的星星",
+      "artist": "金海心",
+      "kind": "track",
+      "songPos": 20,
+      "album": "独立日"
+    },
+    {
+      "pos": 21,
+      "title": "至少还有你",
+      "artist": "林忆莲",
+      "kind": "track",
+      "songPos": 21,
+      "album": "林忆莲"
+    },
+    {
+      "pos": 22,
+      "title": "勇气",
+      "artist": "梁静茹",
+      "kind": "track",
+      "songPos": 22,
+      "album": "勇气"
+    },
+    {
+      "pos": 23,
+      "title": "开始懂了",
+      "artist": "孙燕姿",
+      "kind": "track",
+      "songPos": 23,
+      "album": "我要的幸福"
+    },
+    {
+      "pos": 24,
+      "title": "遗失的心跳",
+      "artist": "萧亚轩",
+      "kind": "track",
+      "songPos": 24,
+      "album": "Super Girl 爱 无畏 新歌＋精选"
+    },
+    {
+      "pos": 25,
+      "title": "最后一页",
+      "artist": "江语晨",
+      "kind": "track",
+      "songPos": 25,
+      "album": "恋习"
+    },
+    {
+      "pos": 26,
+      "title": "美人鱼",
+      "artist": "林俊杰",
+      "kind": "track",
+      "songPos": 26,
+      "album": "第二天堂"
+    },
+    {
+      "pos": 27,
+      "title": "情歌",
+      "artist": "梁静茹",
+      "kind": "track",
+      "songPos": 27,
+      "album": "花好月圆中秋赏歌会"
+    },
+    {
+      "pos": 28,
+      "title": "坏女孩",
+      "artist": "徐良、小凌",
+      "kind": "track",
+      "songPos": 28,
+      "album": "徐良原创合集"
+    },
+    {
+      "pos": 29,
+      "title": "刻在我心底的名字",
+      "artist": "卢广仲",
+      "kind": "track",
+      "songPos": 29,
+      "album": "刻在我心底的名字"
+    },
+    {
+      "pos": 30,
+      "title": "江南",
+      "artist": "林俊杰",
+      "kind": "track",
+      "songPos": 30,
+      "album": "第二天堂"
+    },
+    {
+      "pos": 31,
+      "title": "看现在窗外都变冷 我们多久没见#戴上耳机 #音乐种草计划 #emo #落泪",
+      "artist": null,
+      "kind": "video"
+    },
+    {
+      "pos": 32,
+      "title": "太模糊的答案 麻烦的思念. #遐想#戴上耳机#音乐分享#完整版",
+      "artist": "A_C",
+      "kind": "video"
+    },
+    {
+      "pos": 33,
+      "title": "空心",
+      "artist": "光泽",
+      "kind": "track",
+      "songPos": 31,
+      "album": "空心"
+    },
+    {
+      "pos": 34,
+      "title": "爱情转移",
+      "artist": "陈奕迅",
+      "kind": "track",
+      "songPos": 32,
+      "album": "认了吧"
+    },
+    {
+      "pos": 35,
+      "title": "夏夜最后的烟火",
+      "artist": "颜人中",
+      "kind": "track",
+      "songPos": 33,
+      "album": "夏夜最后的烟火"
+    },
+    {
+      "pos": 36,
+      "title": "老歌好听因为回忆加了分 #怀旧经典 #音乐治愈 #好想再爱你 #好想再爱你潘广益 #爱音乐爱生活",
+      "artist": null,
+      "kind": "video"
+    },
+    {
+      "pos": 37,
+      "title": "雨过后的风景",
+      "artist": "Dizzy Dizzo (蔡诗芸)",
+      "kind": "track",
+      "songPos": 34,
+      "album": "雨过后的风景"
+    },
+    {
+      "pos": 38,
+      "title": "我对全世界说晚安 唯独对你说喜欢. #戴上耳机 #晚安 #音乐分享 #听歌",
+      "artist": null,
+      "kind": "video"
+    },
+    {
+      "pos": 39,
+      "title": "我知道（《比赛开始》片尾曲）",
+      "artist": "By2",
+      "kind": "track",
+      "songPos": 35,
+      "album": "《比赛开始》影视原声"
+    },
+    {
+      "pos": 40,
+      "title": "其实",
+      "artist": "薛之谦",
+      "kind": "track",
+      "songPos": 36,
+      "album": "意外"
+    },
+    {
+      "pos": 41,
+      "title": "你怪我走的太快 我怪你需要时不在#戴上耳机 #音乐分享 #emo #苦茶子",
+      "artist": null,
+      "kind": "video"
+    },
+    {
+      "pos": 42,
+      "title": "玻璃",
+      "artist": "Gareth.T",
+      "kind": "track",
+      "songPos": 37,
+      "album": "玻璃"
+    },
+    {
+      "pos": 43,
+      "title": "Alive",
+      "artist": "Blue",
+      "kind": "track",
+      "songPos": 38,
+      "album": "Guilty"
+    },
+    {
+      "pos": 44,
+      "title": "Баллада（民谣）",
+      "artist": "天晴晴",
+      "kind": "video"
+    },
+    {
+      "pos": 45,
+      "title": "你到底在为谁等待 #加木 #两难 #你到底在为谁等待 #音乐分享",
+      "artist": null,
+      "kind": "video"
+    },
+    {
+      "pos": 46,
+      "title": "《坏女孩》#徐良初舞台唱坏女孩 #披荆斩棘 #哥哥时刻",
+      "artist": "徐良",
+      "kind": "video"
+    },
+    {
+      "pos": 47,
+      "title": "猜不透",
+      "artist": "丁当",
+      "kind": "track",
+      "songPos": 39,
+      "album": "我爱上的"
+    },
+    {
+      "pos": 48,
+      "title": "先说谎的人（苍白的话语刺痛着耳朵）",
+      "artist": "张鑫、h3R3",
+      "kind": "track",
+      "songPos": 40,
+      "album": "先说谎的人（苍白的话语刺痛着耳朵）"
+    },
+    {
+      "pos": 49,
+      "title": "我裹了裹去年的旧外套像是有你的拥抱#周杰伦#夏天的风#周杰伦演唱会#周杰伦世界巡回演唱会#ai",
+      "artist": null,
+      "kind": "video"
+    },
+    {
+      "pos": 50,
+      "title": "泡沫",
+      "artist": "G.E.M. 邓紫棋",
+      "kind": "track",
+      "songPos": 41,
+      "album": "Xposed"
+    },
+    {
+      "pos": 51,
+      "title": "We Don't Talk Anymore (feat. Selena Gomez) [Mr. Collipark Remix]",
+      "artist": "Charlie Puth、Selena Gomez",
+      "kind": "track",
+      "songPos": 42,
+      "album": "We Don't Talk Anymore (feat. Selena Gomez) [Mr. Collipark Remix]"
+    },
+    {
+      "pos": 52,
+      "title": "坏女孩(Remix版)",
+      "artist": "徐良、小凌",
+      "kind": "track",
+      "songPos": 43,
+      "album": "徐良原创合集"
+    },
+    {
+      "pos": 53,
+      "title": "素颜",
+      "artist": "何曼婷、许嵩",
+      "kind": "track",
+      "songPos": 44,
+      "album": "素颜"
+    },
+    {
+      "pos": 54,
+      "title": "空悲切 #阳光下的星星 #完整版 #歌曲 #听歌",
+      "artist": null,
+      "kind": "video"
+    },
+    {
+      "pos": 55,
+      "title": "雨过后的风景",
+      "artist": "Dizzy Dizzo (蔡诗芸)",
+      "kind": "track",
+      "songPos": 45,
+      "album": "黑色彩虹"
+    },
+    {
+      "pos": 56,
+      "title": "如果说是真的爱我 那为何都说不出口. #戴上耳机 #音乐分享 #如果呢 #完整版",
+      "artist": null,
+      "kind": "video"
+    },
+    {
+      "pos": 57,
+      "title": "天龙八部之宿敌",
+      "artist": "许嵩",
+      "kind": "track",
+      "songPos": 46,
+      "album": "天龙八部之宿敌"
+    },
+    {
+      "pos": 58,
+      "title": "为什么还暧昧聊天， 我们没在一起？那天， 你说你不知道 damn， 我的心碎一地傻眼， 我们接吻后做爱。#听歌 #推荐好听的歌曲 #推歌 #歌词 #戴上耳机",
+      "artist": null,
+      "kind": "video"
+    },
+    {
+      "pos": 59,
+      "title": "100",
+      "artist": "Tizzy T",
+      "kind": "track",
+      "songPos": 47,
+      "album": "黑怕盲盒Vol.1示爱系列"
+    },
+    {
+      "pos": 60,
+      "title": "我想念",
+      "artist": "汪苏泷",
+      "kind": "track",
+      "songPos": 48,
+      "album": "我想念"
+    },
+    {
+      "pos": 61,
+      "title": "我知道你",
+      "artist": "励阳、徐君",
+      "kind": "track",
+      "songPos": 49,
+      "album": "Dream Start"
+    },
+    {
+      "pos": 62,
+      "title": "倒带",
+      "artist": "蔡依林",
+      "kind": "track",
+      "songPos": 50,
+      "album": "城堡"
+    },
+    {
+      "pos": 63,
+      "title": "情歌",
+      "artist": "梁静茹",
+      "kind": "track",
+      "songPos": 51,
+      "album": "别再为他流泪"
+    },
+    {
+      "pos": 64,
+      "title": "勋章 （Medals）",
+      "artist": "鹿晗",
+      "kind": "track",
+      "songPos": 52,
+      "album": "勋章"
+    },
+    {
+      "pos": 65,
+      "title": "Stan",
+      "artist": "Dido、Eminem",
+      "kind": "track",
+      "songPos": 53,
+      "album": "The Marshall Mathers LP"
+    },
+    {
+      "pos": 66,
+      "title": "至少还有你（DJAh Remix）",
+      "artist": "DJAh",
+      "kind": "track",
+      "songPos": 54,
+      "album": "至少还有你（DJAh Remix）"
+    },
+    {
+      "pos": 67,
+      "title": "演员",
+      "artist": "薛之谦",
+      "kind": "track",
+      "songPos": 55,
+      "album": "初学者"
+    },
+    {
+      "pos": 68,
+      "title": "清醒时喝碎钻石",
+      "artist": "Kerous、秋成",
+      "kind": "track",
+      "songPos": 56,
+      "album": "清醒时喝碎钻石"
+    },
+    {
+      "pos": 69,
+      "title": "如果的事(DJ阿智Remix)",
+      "artist": "DJ阿智",
+      "kind": "track",
+      "songPos": 57,
+      "album": "如果的事(DJ阿智Remix)"
+    },
+    {
+      "pos": 70,
+      "title": "怎么说我不爱你(DJAh)",
+      "artist": "DJAh",
+      "kind": "track",
+      "songPos": 58,
+      "album": "怎么说我不爱你(DJAh)"
+    },
+    {
+      "pos": 71,
+      "title": "我爱你但是我要回家",
+      "artist": "无面小生、口古口古、ET、Happer",
+      "kind": "track",
+      "songPos": 59,
+      "album": "我爱你但是我要回家"
+    },
+    {
+      "pos": 72,
+      "title": "IF YOU",
+      "artist": "BIGBANG",
+      "kind": "track",
+      "songPos": 60,
+      "album": "D"
+    },
+    {
+      "pos": 73,
+      "title": "7 Years",
+      "artist": "Lukas Graham",
+      "kind": "track",
+      "songPos": 61,
+      "album": "Lukas Graham"
+    },
+    {
+      "pos": 74,
+      "title": "太聪明",
+      "artist": "陈绮贞",
+      "kind": "track",
+      "songPos": 62,
+      "album": "Groupies吉他手"
+    },
+    {
+      "pos": 75,
+      "title": "爱情讯息",
+      "artist": "郭静",
+      "kind": "track",
+      "songPos": 63,
+      "album": "下一个天亮"
+    },
+    {
+      "pos": 76,
+      "title": "Always Online",
+      "artist": "林俊杰",
+      "kind": "track",
+      "songPos": 64,
+      "album": "JJ陆"
+    },
+    {
+      "pos": 77,
+      "title": "Letting Go",
+      "artist": "蔡健雅",
+      "kind": "track",
+      "songPos": 65,
+      "album": "说到爱"
+    },
+    {
+      "pos": 78,
+      "title": "寂寞寂寞不好",
+      "artist": "曹格",
+      "kind": "track",
+      "songPos": 66,
+      "album": "寂寞寂寞不好"
+    },
+    {
+      "pos": 79,
+      "title": "唯一",
+      "artist": "G.E.M. 邓紫棋",
+      "kind": "track",
+      "songPos": 67,
+      "album": "T.I.M.E."
+    },
+    {
+      "pos": 80,
+      "title": "红色高跟鞋",
+      "artist": "蔡健雅",
+      "kind": "track",
+      "songPos": 68,
+      "album": "若你碰到他"
+    },
+    {
+      "pos": 81,
+      "title": "雨爱",
+      "artist": "杨丞琳",
+      "kind": "track",
+      "songPos": 69,
+      "album": "雨爱"
+    },
+    {
+      "pos": 82,
+      "title": "爱错",
+      "artist": "王力宏",
+      "kind": "track",
+      "songPos": 70,
+      "album": "心中的日月"
+    },
+    {
+      "pos": 83,
+      "title": "我怀念的",
+      "artist": "孙燕姿",
+      "kind": "track",
+      "songPos": 71,
+      "album": "逆光"
+    },
+    {
+      "pos": 84,
+      "title": "恋人",
+      "artist": "李荣浩",
+      "kind": "track",
+      "songPos": 72,
+      "album": "黑马"
+    },
+    {
+      "pos": 85,
+      "title": "Beauty And A Beat",
+      "artist": "Justin Bieber、Nicki Minaj",
+      "kind": "track",
+      "songPos": 73,
+      "album": "Believe - Deluxe Edition"
+    }
+  ]
+}

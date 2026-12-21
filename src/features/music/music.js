@@ -1,3 +1,4 @@
+import { catalogFor, catalogRows } from './catalog.js'
 import {
   BAI,
   QING,
@@ -684,10 +685,17 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
         )
       ),
       version && !selected && h('p', { role: 'status', className: 'playExplain' }, '这条记录暂不可用，已显示最新一期。'),
+      h('div', { className: 'catalogBar', 'aria-label': '按日期查看完整曲目' },
+        ['bai', 'qing'].map(pid => {
+          const edition = editions.find(e => e.playlistId === pid)
+          return edition && h(FullSnapshotPanel, {
+            key: pid + edition.id, edition, read, playlists, curations, catalog: true,
+            ownerNotes: (notes || []).filter(n => n.playlistId === pid),
+          })
+        })),
       h('ol', { className: 'rounds', 'aria-label': '歌单更新记录' }, editions.map(entry => {
         const open = opened.has(entry.id)
         const { id, who, at, label, latest } = entry
-        const isLatestForOwner = editions.find(other => other.playlistId === entry.playlistId) === entry
         const ownerNotes = notes ? notes.filter(n => n.playlistId === entry.playlistId) : (who === BAI ? bai : entry.changes)
         return h('li', { key: id, className: open ? 'round isOpen' : 'round' },
           h('h2', null, h('button', {
@@ -704,10 +712,10 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
           h('section', { id: 'snapshot-' + id, hidden: !open, 'aria-label': who + '的歌单轨迹' },
             open && h(RoundFocus, { edition: entry }),
             open && (entry.archived
-              ? h(ArchivedTracks, { edition: entry, read, playlists, curations, findNote, ownerNotes, isLatestForOwner })
+              ? h(ArchivedTracks, { edition: entry, read, playlists, curations, findNote, ownerNotes })
               : h(TrackLedger, {
                 edition: entry, earlier: editions.filter(other => other.who === who && other.at < at),
-                stories: bai, read, localTracks, setLocalTracks, playlists, curations, openingCounts, eveningPos, findNote, ownerNotes, isLatestForOwner,
+                stories: bai, read, localTracks, setLocalTracks, playlists, curations, openingCounts, eveningPos, findNote, ownerNotes,
               })))
         )
       })),
@@ -753,39 +761,44 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
     });
   }
 
-  // Lazy full-snapshot tracklist browser for coverage === 'full' snapshots (or latest baseline).
-  function FullSnapshotPanel({ edition, read, playlists, curations, ownerNotes = [], isLatestForOwner = false }) {
+  function FullSnapshotPanel({ edition, read, playlists, curations, ownerNotes = [], catalog = false }) {
     const h = React.createElement
     const [open, setOpen] = React.useState(false)
     const [loading, setLoading] = React.useState(false)
-    const [tracks, setTracks] = React.useState(null)
-    const [snapshotAt, setSnapshotAt] = React.useState('')
+    const [current, setCurrent] = React.useState(null)
+    const [versions, setVersions] = React.useState([])
     const [err, setErr] = React.useState('')
     const [filter, setFilter] = React.useState('')
     const pl = playlists?.[edition.playlistId]
-    const target = edition.snapshotFile
-      ? { id: edition.id, playlistId: edition.playlistId, at: edition.at, snapshotFile: edition.snapshotFile }
-      : (isLatestForOwner && pl?.baselineSnapshotId && pl?.baselineFile
-        ? { id: pl.baselineSnapshotId, playlistId: edition.playlistId, snapshotFile: pl.baselineFile }
-        : null)
-    if (!target) return null
+    if (!catalog && !edition.snapshotFile) return null
     const coverLabels = curations?.coverLabels || {}
-    async function toggle() {
-      const next = !open
-      setOpen(next)
-      if (next && !tracks && !loading) {
-        setLoading(true)
-        setErr('')
-        try {
-          const entry = await requestMusicSnapshot(target)
-          setTracks(entry.tracks)
-          setSnapshotAt(entry.observedAt || edition.at || '')
-        } catch (e) {
-          setErr(e?.message || '未能载入完整曲目')
-        } finally {
-          setLoading(false)
+    const tracks = current?.tracks
+    const label = catalog ? edition.who + ' · 完整曲目' : '本期完整曲目'
+    async function load(choice) {
+      setLoading(true)
+      setErr('')
+      try {
+        if (choice) setCurrent(await catalogRows(choice))
+        else if (!catalog) setCurrent(await requestMusicSnapshot(edition))
+        else {
+          try {
+            const options = await catalogFor(edition.playlistId, pl)
+            const entry = await catalogRows(options[0])
+            setVersions(options)
+            setCurrent(entry)
+          } catch {
+            const base = await requestMusicSnapshot({ id: pl.baselineSnapshotId, playlistId: edition.playlistId, snapshotFile: pl.baselineFile })
+            setCurrent(base)
+            setErr('版本目录暂不可用，正在显示原始公开存档。')
+          }
         }
-      }
+      } catch {
+        setErr(current ? '切换失败，仍显示先前的版本。' : '暂时无法载入曲目。')
+      } finally { setLoading(false) }
+    }
+    function toggle() {
+      if (!open && !loading && (!current || err)) load()
+      setOpen(!open)
     }
     const q = normalize(filter)
     const pos = parsePosition(q)
@@ -794,21 +807,23 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
       if (pos) return pos.field === 'position' ? t.songPos === pos.value : t.pos === pos.value
       return String(t.pos) === q || normalize(`${t.title} ${t.artist} ${t.album || ''}`).includes(q)
     })
-    const totalCount = tracks?.length || (edition.snapshotFile && edition.countsRaw?.total)
-    const listTitle = edition.snapshotFile ? '完整曲目表' : '历史曲目表'
-    const stampLabel = snapshotAt && snapshotAt !== edition.at ? ` · ${formatTime(snapshotAt).slice(5)} 留档` : ''
+    const replay = current?.origin === 'reconstructed'
     return h(Fragment, null,
       h('button', {
-        type: 'button',
-        'aria-expanded': open,
-        onClick: toggle,
-      }, h(ListMusic, { size: 16 }), open ? '收起完整曲目' : `${listTitle}${totalCount ? `（${totalCount} 项）` : ''}`),
-      open && h('section', { className: 'playLedger fullArchive', 'aria-label': listTitle },
+        type: 'button', 'aria-expanded': open, onClick: toggle,
+      }, h(ListMusic, { size: 16 }), (open ? '收起' : '') + label),
+      open && h('section', { className: 'playLedger fullArchive', 'aria-label': label, 'aria-busy': loading },
         loading && h('p', { role: 'status', className: 'playExplain' }, '正在载入完整曲目…'),
-        err && h('p', { role: 'alert', className: 'fileError' }, err),
+        err && h('p', { role: 'alert', className: 'fileError' }, err,
+          h('button', { type:'button', onClick: () => load() }, '重新载入目录')),
         tracks && h(Fragment, null,
           h('div', { className: 'playControls' },
-            h('h3', null, `公开页完整曲目 · ${tracks.length} 项${stampLabel}`),
+            h('h3', null, edition.who + ' · ' + tracks.length + ' 项'),
+            versions.length > 0 && h('select', {
+              'aria-label': edition.who + '的曲目版本（北京时间）', value: current.id, disabled: loading,
+              onChange: e => load(versions.find(v => v.id === e.target.value)),
+            }, versions.map((v,i) => h('option', { key:v.id, value:v.id },
+                formatTime(v.observedAt) + ' · ' + v.total + ' 项' + (i ? '' : ' · 最新存档')))),
             h('label', { className: 'playSearch' },
               h(Search, { size: 17 }),
               h('input', {
@@ -820,8 +835,15 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
               filter && h('button', { 'aria-label': '清空筛选', onClick: () => setFilter('') }, h(Close, { size: 16 })),
             ),
           ),
+          h('p', { className:'catalogInfo', role:'status' },
+            formatTime(current.observedAt, true) + ' 北京时间 · ' +
+            (replay ? '按公开记录还原，供对照 · ' + current.summary : '原始公开存档') +
+            (filter ? ' · 匹配 ' + visible.length + ' 项' : '')),
+          h('div', { className:'catalogFocus' }, [1,8,18,24].filter(n => tracks[n-1]).map(n =>
+            h('button', { type:'button', key:n, onClick: () => setFilter(filter === '#'+n ? '' : '#'+n),
+              'aria-pressed':filter === '#'+n }, h('b', null, '#'+n), h('span', null, tracks[n-1].title)))),
           h('ul', { className: 'songRows', 'aria-label': '完整曲目列表' }, visible.map(t => {
-            const linked = matchSnapshotTrackNote(t, edition.changes, ownerNotes)
+            const linked = t.kind !== 'video' && matchSnapshotTrackNote(t, current.observedAt === edition.at ? edition.changes : [], ownerNotes)
             const seqRow = { pagePosition: t.pos, position: t.songPos }
             return h('li', { key: t.pos },
               linked
@@ -836,7 +858,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
                     h('span', { className: 'localDisc' }, h(t.kind === 'video' ? VideoIcon : MusicIcon, { size: 18 })),
                     h('strong', null, t.title),
                     h('span', { className: 'playArtist' }, t.artist || (t.kind === 'video' ? '视频' : '')),
-                    h('span', { className: 'goRead' }, t.kind === 'video' ? '视频' : '歌曲')))
+                    h('span', { className: 'goRead' }, t.kind === 'video' ? '视频' : t.kind === 'track' ? '歌曲' : '')))
           })),
           !visible.length && h('div', { className: 'playEmpty' },
             '没找到匹配的曲目。',
@@ -917,7 +939,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
     )
   }
 
-  function ArchivedTracks({ edition, read, playlists, curations, findNote, ownerNotes, isLatestForOwner }) {
+  function ArchivedTracks({ edition, read, playlists, curations, findNote, ownerNotes }) {
     const h = React.createElement
     const list = React.useRef(null)
     const [open, setOpen] = React.useState(false)
@@ -932,7 +954,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
     return h('div', { className: 'playBody' },
       hasDiff && h(DiffCard, { edition, read, expanded: open, toggle, findNote }),
       hasDiff && h('div', { className: 'roundTools' },
-        h(FullSnapshotPanel, { edition, read, playlists, curations, ownerNotes, isLatestForOwner }),
+        h(FullSnapshotPanel, { edition, read, playlists, curations, ownerNotes }),
         h(SourceLinks, { qing: edition.who === QING, playlists })),
       (!hasDiff || open) && h(ArchiveList, { edition, read, list, playlists, curations })
     )
@@ -1049,7 +1071,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
     }) : null;
   }
 
-  function TrackLedger({ edition, earlier, stories, read, localTracks, setLocalTracks, playlists, curations, openingCounts, eveningPos, findNote, ownerNotes, isLatestForOwner }) {
+  function TrackLedger({ edition, earlier, stories, read, localTracks, setLocalTracks, playlists, curations, openingCounts, eveningPos, findNote, ownerNotes }) {
     const coverLabels = curations?.coverLabels || {}
     const storyPrompts = curations?.storyPrompts || ['捧杯', '故人', '悬崖小屋', '关灯']
     let [filter, setFilter] = React.useState(``);
@@ -1177,7 +1199,7 @@ function createApp(shadow, { React, jsx, Fragment, notices, ArrowRight, ArrowUp,
                   'aria-expanded': showLedger, onClick: () => setShowLedger(!showLedger),
                   children: [jsx(ListMusic, { size: 16 }), showLedger ? '收起曲目' : '查看曲目']
                 }),
-                jsx(FullSnapshotPanel, { edition, read, playlists, curations, ownerNotes, isLatestForOwner }),
+                jsx(FullSnapshotPanel, { edition, read, playlists, curations, ownerNotes }),
                 jsx(SourceLinks, { qing: edition.who === QING, playlists }),
               ]
             }),

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "timeZone": "Asia/Shanghai",
+  "playlists": {
+    "bai": {
+      "name": "白小纯",
+      "playlistId": "7319041478373720100",
+      "latest": "bai:baseline:2026-12-18T12:47:49",
+      "versions": [
+        {
+          "id": "bai:baseline:2026-12-18T12:47:49",
+          "playlistId": "bai",
+          "observedAt": "2026-12-18T12:47:49+08:00",
+          "origin": "public_archive",
+          "sourceId": "bai:baseline:2026-12-18T12:47:49",
+          "previousId": null,
+          "total": 99,
+          "summary": "公开存档",
+          "contentHash": "ef0011d3d3097b32e699dbd3e08c18b7e199ba5b50142a12b0a3e8260a2c9bd4",
+          "file": "bai/2026-12/bai_baseline_2026-12-18T12_47_49.json"
+        }
+      ]
+    },
+    "qing": {
+      "name": "青稚",
+      "playlistId": "7456121387603771401",
+      "latest": "replay:qingzhi:2026-12-21T17:12:24",
+      "versions": [
+        {
+          "id": "replay:qingzhi:2026-12-21T17:12:24",
+          "playlistId": "qing",
+          "observedAt": "2026-12-21T17:12:24+08:00",
+          "origin": "reconstructed",
+          "sourceId": "qingzhi:2026-12-21T17:12:24",
+          "previousId": "replay:qingzhi:2026-12-20T13:12:35",
+          "total": 86,
+          "summary": "第 30 项新出现《不潮不用花钱》",
+          "contentHash": "4e9768a4a0e1a39ea9ae9f401dbc26329a5b1009c625e1508e0f462cc3533000",
+          "file": "qing/2026-12/replay_qingzhi_2026-12-21T17_12_24.json"
+        },
+        {
+          "id": "replay:qingzhi:2026-12-20T13:12:35",
+          "playlistId": "qing",
+          "observedAt": "2026-12-20T13:12:35+08:00",
+          "origin": "reconstructed",
+          "sourceId": "qingzhi:2026-12-20T13:12:35",
+          "previousId": "qing:baseline:2026-12-18T12:47:49",
+          "total": 85,
+          "summary": "第 44 项标题变为《Баллада（民谣）》",
+          "contentHash": "3d11bc7100b4b664fa10107509f64436e25002870c7e3c94380e3350aadb08d7",
+          "file": "qing/2026-12/replay_qingzhi_2026-12-20T13_12_35.json"
+        },
+        {
+          "id": "qing:baseline:2026-12-18T12:47:49",
+          "playlistId": "qing",
+          "observedAt": "2026-12-18T12:47:49+08:00",
+          "origin": "public_archive",
+          "sourceId": "qing:baseline:2026-12-18T12:47:49",
+          "previousId": null,
+          "total": 85,
+          "summary": "公开存档",
+          "contentHash": "3258d7aa95e5d0a59b4791f7f578a587ebd826db3cbc2b7775bf7ef2fc043d1b",
+          "file": "qing/2026-12/qing_baseline_2026-12-18T12_47_49.json"
+        }
+      ]
+    }
+  }
+}
