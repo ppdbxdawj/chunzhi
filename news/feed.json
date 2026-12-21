@@ -1,12 +1,46 @@
 {
   "schema": 1,
-  "checked": "2026-12-21T00:17+08:00",
+  "checked": "2026-12-21T10:39+08:00",
   "sources": {
     "抖音": "公开索引",
     "豆瓣": "原帖可读",
     "小红书": "暂时受限"
   },
   "items": [
+    {
+      "id": "edit-chunzhi-lingyu",
+      "rev": 1,
+      "updated": "2026-12-21T10:39+08:00",
+      "category": "二创",
+      "title": "同担用「领域」剪了纯稚",
+      "note": "「纯稚」和「领域」是这支情绪向剪辑用的两个标签。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7721434308993204067",
+          "at": "2026-12-21T01:09+08:00",
+          "label": "看「领域」剪辑",
+          "basis": "索引"
+        }
+      ]
+    },
+    {
+      "id": "edit-zhangmeng-reaction",
+      "rev": 1,
+      "updated": "2026-12-21T10:39+08:00",
+      "category": "二创",
+      "title": "同担剪下了张萌的反应",
+      "note": "这支剪辑关注张萌的反应。作者为作品加了《后会友期》和星光大赏两个标签。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7721413671550009434",
+          "at": "2026-12-20T23:48+08:00",
+          "label": "看张萌反应剪辑",
+          "basis": "索引"
+        }
+      ]
+    },
     {
       "id": "edit-home-music",
       "rev": 1,
