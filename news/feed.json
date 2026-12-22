@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checked": "2026-12-21T23:06+08:00",
+  "checked": "2026-12-22T12:01+08:00",
   "sources": {
     "抖音": "公开索引",
     "豆瓣": "原帖可读",
@@ -93,6 +93,23 @@
       ]
     },
     {
+      "id": "edit-who-spoiled-whom",
+      "rev": 1,
+      "updated": "2026-12-22T12:01+08:00",
+      "category": "二创",
+      "title": "谁惯的谁受着吧",
+      "note": "听十一鱼结合评论区留言整理赛场和节目相处片段。画面是二创表达，不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7721419175054331371",
+          "at": "2026-12-21T00:10+08:00",
+          "label": "看谁惯的谁受着",
+          "basis": "索引"
+        }
+      ]
+    },
+    {
       "id": "edit-zhangmeng-reaction",
       "rev": 1,
       "updated": "2026-12-21T10:39+08:00",
@@ -110,6 +127,40 @@
       ]
     },
     {
+      "id": "edit-far-road-together",
+      "rev": 1,
+      "updated": "2026-12-22T12:01+08:00",
+      "category": "二创",
+      "title": "路途遥远，你们在一起吧",
+      "note": "青涩茉莉雨剪下节目里的同行与陪伴片段。画面是二创表达，不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7721225082127339515",
+          "at": "2026-12-20T11:36+08:00",
+          "label": "看同行与陪伴剪辑",
+          "basis": "索引"
+        }
+      ]
+    },
+    {
+      "id": "edit-duel-live-16-8",
+      "rev": 1,
+      "updated": "2026-12-22T12:01+08:00",
+      "category": "二创",
+      "title": "纯稚刺激杯单挑王 16 进 8 直播画面",
+      "note": "pel全肯定记录单挑王 16 进 8 的直播画面和个人观赛心路。画面是二创表达，不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7721084451228241203",
+          "at": "2026-12-20T02:31+08:00",
+          "label": "看单挑王 16 进 8 记录",
+          "basis": "索引"
+        }
+      ]
+    },
+    {
       "id": "edit-home-music",
       "rev": 1,
       "updated": "2026-12-21T00:17+08:00",
@@ -122,6 +173,23 @@
           "url": "https://www.douyin.com/video/7720969665480669803",
           "at": "2026-12-19T19:05+08:00",
           "label": "给《家》挑配乐",
+          "basis": "索引"
+        }
+      ]
+    },
+    {
+      "id": "edit-offensive-partner",
+      "rev": 1,
+      "updated": "2026-12-22T12:01+08:00",
+      "category": "二创",
+      "title": "这太令人发指了",
+      "note": "Gray老师在轨道整理节目相处细节和语音条相关讨论，用“臭搭子行为”概括这一段。画面是二创表达，不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7720946176224279690",
+          "at": "2026-12-19T17:34+08:00",
+          "label": "看臭搭子行为盘点",
           "basis": "索引"
         }
       ]
@@ -190,6 +258,23 @@
       ]
     },
     {
+      "id": "edit-love-like-child",
+      "rev": 1,
+      "updated": "2026-12-22T12:01+08:00",
+      "category": "二创",
+      "title": "爱让人像小孩",
+      "note": "壹滴淚- 剪下节目对话相关的情绪片段。画面是二创表达，不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7720818054086755967",
+          "at": "2026-12-19T09:17+08:00",
+          "label": "看《爱让人像小孩》",
+          "basis": "索引"
+        }
+      ]
+    },
+    {
       "id": "show-we-paid",
       "rev": 1,
       "updated": "2026-12-20T09:31+08:00",
@@ -253,6 +338,23 @@
       ]
     },
     {
+      "id": "edit-love-magic",
+      "rev": 1,
+      "updated": "2026-12-22T12:01+08:00",
+      "category": "二创",
+      "title": "爱是最伟大的魔法",
+      "note": "Rainoi. 用“魔法”包装白小纯和青稚的节目、赛事素材。画面是二创表达，不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7720606677715987298",
+          "at": "2026-12-18T19:37+08:00",
+          "label": "看《爱是最伟大的魔法》",
+          "basis": "索引"
+        }
+      ]
+    },
+    {
       "id": "show-card-again",
       "rev": 1,
       "updated": "2026-12-19T09:32+08:00",
@@ -293,6 +395,23 @@
       ]
     },
     {
+      "id": "edit-chunzhi-strength",
+      "rev": 1,
+      "updated": "2026-12-22T12:01+08:00",
+      "category": "二创",
+      "title": "纯稚妹有力气，老豹出来第一眼看向这边",
+      "note": "予春枝剪下节目反应和近距离片段，文案抓的是老豹出来后的第一眼。画面是二创表达，不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7720200882059696613",
+          "at": "2026-12-17T17:22+08:00",
+          "label": "看节目反应剪辑",
+          "basis": "索引"
+        }
+      ]
+    },
+    {
       "id": "gold-ribbons",
       "rev": 1,
       "updated": "2026-12-18T11:37+08:00",
@@ -305,6 +424,23 @@
           "url": "https://www.douyin.com/video/7720181586436732136",
           "at": "2026-12-17T16:07+08:00",
           "label": "纯稚 · 想再看一次金色雨",
+          "basis": "索引"
+        }
+      ]
+    },
+    {
+      "id": "edit-empty-shots-dialogue",
+      "rev": 1,
+      "updated": "2026-12-22T12:01+08:00",
+      "category": "二创",
+      "title": "空镜和对话都神了",
+      "note": "好了不呆不呆剪下《后会友期》的对话和空镜，重点看节目镜头与两个人的片段。画面是二创表达，不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7720144253469311211",
+          "at": "2026-12-17T13:42+08:00",
+          "label": "看空镜与对话剪辑",
           "basis": "索引"
         }
       ]
@@ -390,6 +526,23 @@
           "url": "https://www.douyin.com/video/7719956993758960306",
           "at": "2026-12-17T01:35+08:00",
           "label": "刺激杯 · 双人粉的观赛心情",
+          "basis": "索引"
+        }
+      ]
+    },
+    {
+      "id": "edit-home-or-wild-cat",
+      "rev": 1,
+      "updated": "2026-12-22T12:01+08:00",
+      "category": "二创",
+      "title": "小纯哥哥，你是家猫还是野猫",
+      "note": "多肉团子标注这是录屏剪辑和角色化二创，并附 OOC 致歉。画面是二创表达，不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7719900165499049705",
+          "at": "2026-12-16T21:55+08:00",
+          "label": "看家猫还是野猫",
           "basis": "索引"
         }
       ]
@@ -549,6 +702,23 @@
       ]
     },
     {
+      "id": "edit-old-teamwork",
+      "rev": 1,
+      "updated": "2026-12-22T12:01+08:00",
+      "category": "二创",
+      "title": "那年你俩的默契配合",
+      "note": "Capricorn. 剪下两个人早年赛场上的配合素材。画面是二创表达，不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7719585642783465956",
+          "at": "2026-12-16T01:34+08:00",
+          "label": "看早年赛场配合",
+          "basis": "索引"
+        }
+      ]
+    },
+    {
       "id": "cup-finish",
       "rev": 1,
       "updated": "2026-12-16T20:13+08:00",
@@ -567,6 +737,23 @@
           "url": "https://www.douyin.com/video/7719529748514576292",
           "at": "2026-12-15T21:58+08:00",
           "label": "最后一波",
+          "basis": "索引"
+        }
+      ]
+    },
+    {
+      "id": "edit-cowherd-weaver",
+      "rev": 1,
+      "updated": "2026-12-22T12:01+08:00",
+      "category": "二创",
+      "title": "PEL 唯一牛郎织女塑",
+      "note": "作者 blue & 将白小纯、青稚相关赛事或节目素材按粉丝意象剪在一起。画面是二创表达，不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7719527945828286906",
+          "at": "2026-12-16T00:00+08:00",
+          "label": "看牛郎织女意象剪辑",
           "basis": "索引"
         }
       ]
