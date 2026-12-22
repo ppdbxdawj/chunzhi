@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-17T14:00+08:00",
+  "updated": "2026-12-23T00:38+08:00",
   "search": {
     "aliases": {
       "team-mic": "白小纯 青稚 哄 安慰 白小纯被哄 队内语音 天霸麦霸 十二期 第12期",
@@ -93,7 +93,14 @@
       "name": "兔子和刺猬",
       "icon": "bun",
       "blurb": "PEL FRIENDS 里，小纯是「纯仔」，青稚是「兔稚」。后来有人翻到一本绘本，也是一只兔子和一只刺猬，还为了咖喱饭闹过绝交。你猜兔子叫什么？",
-      "ids": ["picturebook", "cats", "phone", "newcoat", "voicepack", "calling"]
+      "ids": [
+        "picturebook",
+        "cats",
+        "phone",
+        "newcoat",
+        "voicepack",
+        "calling"
+      ]
     },
     {
       "slug": "scenes",
@@ -119,11 +126,93 @@
       "name": "一起看节目",
       "icon": "mug",
       "blurb": "一桌人聊起旧朋友，意见可多了。先给自己做道选择题，再听听选手、解说和豆瓣楼主各自怎么说。",
-      "ids": ["vote", "paper", "pride", "girls", "chen", "teammate-ob", "nov02", "mic-echo"]
+      "ids": [
+        "vote",
+        "paper",
+        "pride",
+        "girls",
+        "chen",
+        "teammate-ob",
+        "nov02",
+        "mic-echo"
+      ]
     }
   ],
   "extraSources": [],
-  "extraMilestones": [],
+  "extraMilestones": [
+    {
+      "id": "show-restart-friend",
+      "date": "2026-12-22",
+      "badge": "节目真心话",
+      "navLabel": "重新开始",
+      "title": "白小纯回应和青稚重新开始",
+      "body": "《后会友期》真心话环节中，白小纯说心里话讲完、青稚承认之后，过去的事不再带入，并把青稚称为重新认识的朋友。这里记录节目公开表达，不作额外关系定性。",
+      "highlights": [
+        "重新开始",
+        "重新认识的朋友"
+      ],
+      "outlets": [
+        [
+          "看公开报道 ↗",
+          "https://m.weibo.cn/detail/5378956620468926"
+        ]
+      ],
+      "keywords": [
+        "白小纯",
+        "青稚",
+        "重新开始",
+        "真心话"
+      ]
+    },
+    {
+      "id": "show-qing-hope-reconcile",
+      "date": "2026-12-23",
+      "badge": "节目真心话",
+      "navLabel": "我希望",
+      "title": "青稚回应是否希望继续相处",
+      "body": "《后会友期》真心话环节中，青稚回应“我希望”，并说两人都有错，知道改了、相互接受就过去；白小纯把是否继续相处的选择交给青稚。",
+      "highlights": [
+        "我希望",
+        "相互接受"
+      ],
+      "outlets": [
+        [
+          "看公开报道 ↗",
+          "https://m.weibo.cn/detail/5379083027615553"
+        ]
+      ],
+      "keywords": [
+        "白小纯",
+        "青稚",
+        "我希望",
+        "真心话"
+      ]
+    },
+    {
+      "id": "show-together-reaction",
+      "date": "2026-12-22",
+      "badge": "节目公开片段",
+      "navLabel": "同上综艺",
+      "title": "青稚聊得知和白小纯同上综艺的反应",
+      "body": "青稚在公开节目片段中谈到，得知将和白小纯共同参加《后会友期》时自己的第一反应。",
+      "highlights": [
+        "第一反应",
+        "共同参加"
+      ],
+      "outlets": [
+        [
+          "看节目公开片段 ↗",
+          "https://www.iqiyi.com/v_27jo8762cb8.html"
+        ]
+      ],
+      "keywords": [
+        "白小纯",
+        "青稚",
+        "后会友期",
+        "第一反应"
+      ]
+    }
+  ],
   "extraWatch": [],
   "readerPaths": [],
   "teamReunion": null,
@@ -132,6 +221,10 @@
     "hotMatchRank": 15,
     "hotPairRank": 20,
     "sugarSurgeCount": 2,
-    "vipSources": ["tang", "yue", "rex"]
+    "vipSources": [
+      "tang",
+      "yue",
+      "rex"
+    ]
   }
 }
