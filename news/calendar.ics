@@ -52,21 +52,6 @@ DESCRIPTION:春至 · 青稚 · 商务\n益禾堂在官宣战报结尾留
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=tea
 END:VEVENT
 BEGIN:VEVENT
-UID:duel-final@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261222T034600Z
-LAST-MODIFIED:20261222T034600Z
-SEQUENCE:1
-DTSTART;VALUE=DATE:20261225
-DTEND;VALUE=DATE:20261226
-SUMMARY:单挑王决赛回到线下
-LOCATION:南京 · 单挑王决赛
-DESCRIPTION:春至 · 赛事 · 比赛\n比赛在南京国际博览中心
- 举行。单挑王当天就决出冠军，第二天才开始打四人赛
- 总决赛。对阵名单等半决赛打完再看。\nhttps://ppdbxdawj.git
- hub.io/chunzhi/news/?event=duel-final
-URL:https://ppdbxdawj.github.io/chunzhi/news/?event=duel-final
-END:VEVENT
-BEGIN:VEVENT
 UID:wonder-teaser@chunzhi.ppdbxdawj.github.io
 DTSTAMP:20261217T053600Z
 LAST-MODIFIED:20261217T053600Z
