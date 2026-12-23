@@ -1,12 +1,48 @@
 {
   "schema": 1,
-  "checked": "2026-12-23T19:12+08:00",
+  "checked": "2026-12-24T00:41+08:00",
   "sources": {
     "抖音": "公开索引",
     "豆瓣": "原帖可读",
     "小红书": "暂时受限"
   },
   "items": [
+    {
+      "id": "edit-coincidence-moon-matchmaker",
+      "rev": 1,
+      "updated": "2026-12-24T00:41+08:00",
+      "category": "二创",
+      "title": "这也是巧合吗？月老炫技版纯稚意象",
+      "note": "YUWAN 结合 AI 生图与融图制作白小纯、青稚相关意象内容。12 月 24 日收录，原作于 12 月 23 日 15:04 发布；创作画面与玩梗文案不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7722391764300292986",
+          "at": "2026-12-23T15:04+08:00",
+          "label": "看纯稚意象二创",
+          "basis": "索引",
+          "firstCollectedAt": "2026-12-24T00:31+08:00"
+        }
+      ]
+    },
+    {
+      "id": "edit-cannot-push-away",
+      "rev": 1,
+      "updated": "2026-12-24T00:41+08:00",
+      "category": "二创",
+      "title": "看到这个状态的白小纯，怎么舍得推开",
+      "note": "小狗碳水剪辑节目中白小纯状态相关片段，标题采用青稚视角的粉丝文案。12 月 24 日收录，原作于 12 月 23 日 14:20 发布；剪辑表达不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7722380383941059817",
+          "at": "2026-12-23T14:20+08:00",
+          "label": "看节目状态剪辑",
+          "basis": "索引",
+          "firstCollectedAt": "2026-12-24T00:31+08:00"
+        }
+      ]
+    },
     {
       "id": "edit-qing-sincerity-friendship",
       "rev": 1,
@@ -630,6 +666,25 @@
       ]
     },
     {
+      "id": "edit-unexpected-eye-contact",
+      "rev": 1,
+      "updated": "2026-12-24T00:41+08:00",
+      "category": "二创",
+      "title": "为什么会莫名其妙对视",
+      "note": "该用户只有一颗心截取 PEL 赛场中白小纯、青稚的对视片段。12 月 24 日收录，原作于 12 月 18 日 17:47 发布；剪辑画面不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7720578421856401265",
+          "at": "2026-12-18T17:47+08:00",
+          "label": "看赛场对视剪辑",
+          "basis": "索引",
+          "firstCollectedAt": "2026-12-24T00:31+08:00",
+          "hotDate": "2026-12-24"
+        }
+      ]
+    },
+    {
       "id": "show-card-again",
       "rev": 1,
       "updated": "2026-12-19T09:32+08:00",
@@ -844,6 +899,24 @@
           "basis": "索引",
           "firstCollectedAt": "2026-12-22T12:01+08:00",
           "hotDate": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": "edit-after-show-reaction-5",
+      "rev": 1,
+      "updated": "2026-12-24T00:41+08:00",
+      "category": "二创",
+      "title": "纯路人回看《后会友期》第五期",
+      "note": "日更Reaction 围绕《后会友期》第五期中白小纯、青稚的对话与相处片段制作反应视频。12 月 24 日收录，原作于 12 月 16 日 21:47 发布；反应观点不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.bilibili.com/video/BV1fymSzGERn/",
+          "at": "2026-12-16T21:47+08:00",
+          "label": "看第五期反应视频",
+          "basis": "索引",
+          "firstCollectedAt": "2026-12-24T00:31+08:00"
         }
       ]
     },

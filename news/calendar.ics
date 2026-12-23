@@ -113,17 +113,17 @@ URL:https://ppdbxdawj.github.io/chunzhi/news/?event=show-dec24
 END:VEVENT
 BEGIN:VEVENT
 UID:bai-hunan-ny@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261220T013700Z
-LAST-MODIFIED:20261220T013700Z
-SEQUENCE:1
+DTSTAMP:20261223T164100Z
+LAST-MODIFIED:20261223T164100Z
+SEQUENCE:2
 DTSTART:20261231T113000Z
 SUMMARY:白小纯和青稚分别确认参加湖南卫视跨年演唱会
 LOCATION:广州南沙 · 湖南卫视跨年演唱会
-DESCRIPTION:春至 · 双人 · 活动\n白小纯在首批阵容公布时
- 发了邀约，12 月 19 日青稚也确认会去广州南沙。两人都
- 提到了《后会友期》。19:30 是晚会开播时间，具体出场
- 顺序和是否同台还要等节目单。\nhttps://ppdbxdawj.github.io/ch
- unzhi/news/?event=bai-hunan-ny
+DESCRIPTION:春至 · 双人 · 活动\n官方阵容页已分别列出白
+ 小纯和青稚。晚会于 12 月 31 日 19:30 在广州南沙大湾区
+ 文化体育中心体育场举行，湖南卫视、芒果 TV 同步直播
+ 。具体出场顺序和是否同台仍等节目单。\nhttps://ppdbxdawj.
+ github.io/chunzhi/news/?event=bai-hunan-ny
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=bai-hunan-ny
 END:VEVENT
 END:VCALENDAR
