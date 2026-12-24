@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checked": "2026-12-24T19:13+08:00",
+  "checked": "2026-12-24T19:18+08:00",
   "items": [
     {
       "id": "meet",
@@ -1134,7 +1134,7 @@
       "id": "show-dec24",
       "kind": "活动",
       "who": "both",
-      "stage": "show",
+      "stage": "completed",
       "date": "2026-12-24",
       "end": "2026-12-24",
       "export": false,
@@ -1178,8 +1178,8 @@
         ]
       ],
       "hint": "有加更再叫我",
-      "rev": 4,
-      "updated": "2026-12-24T19:13+08:00"
+      "rev": 5,
+      "updated": "2026-12-24T19:18+08:00"
     },
     {
       "id": "bai-hunan-ny",
