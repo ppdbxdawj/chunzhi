@@ -95,22 +95,7 @@ DESCRIPTION:春至 · 赛事 · 活动\n12 月 25 日至 27 日每天 13:00
  news/?event=cup-carnival
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=cup-carnival
 END:VEVENT
-BEGIN:VEVENT
-UID:show-dec24@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261224T034700Z
-LAST-MODIFIED:20261224T034700Z
-SEQUENCE:2
-DTSTART;VALUE=DATE:20261224
-DTEND;VALUE=DATE:20261225
-SUMMARY:《后会友期》12 月 24 日预告点到了青稚和白小纯
-LOCATION:后会友期 · 12 月 24 日
-DESCRIPTION:春至 · 双人 · 活动\n芒果 TV 的 12 月 24 日官方
- 看点已上线，其中收录白小纯谈及青稚的片段。公开表
- 述属于节目内容，不作额外关系定性；正片状态仍等节
- 目目录更新。\nhttps://ppdbxdawj.github.io/chunzhi/news/?event=show-d
- ec24
-URL:https://ppdbxdawj.github.io/chunzhi/news/?event=show-dec24
-END:VEVENT
+
 BEGIN:VEVENT
 UID:bai-hunan-ny@chunzhi.ppdbxdawj.github.io
 DTSTAMP:20261223T164100Z

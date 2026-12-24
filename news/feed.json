@@ -1,12 +1,50 @@
 {
   "schema": 1,
-  "checked": "2026-12-24T00:44+08:00",
+  "checked": "2026-12-24T19:13+08:00",
   "sources": {
     "抖音": "公开索引",
     "豆瓣": "原帖可读",
     "小红书": "暂时受限"
   },
   "items": [
+    {
+      "id": "edit-could-not-eye-contact",
+      "rev": 1,
+      "updated": "2026-12-24T19:13+08:00",
+      "category": "二创",
+      "title": "当年二位连对视一秒都不行吗",
+      "note": "烂道理剪辑《后会友期》中白小纯、青稚的对视相关片段。12 月 24 日收录，原作于 12 月 23 日 22:49 发布；剪辑画面不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7722511813111403362",
+          "at": "2026-12-23T22:49+08:00",
+          "label": "看节目对视剪辑",
+          "basis": "索引",
+          "firstCollectedAt": "2026-12-24T19:10+08:00",
+          "hotDate": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "edit-everytime-shooting",
+      "rev": 1,
+      "updated": "2026-12-24T19:13+08:00",
+      "category": "二创",
+      "title": "Everytime：射击游戏里的两人对话",
+      "note": "闪星小熊💚剪辑节目射击游戏环节中白小纯、青稚的互动对话。12 月 24 日收录，原作于 12 月 23 日 18:41 发布；剪辑画面不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7722447822855941967",
+          "at": "2026-12-23T18:41+08:00",
+          "label": "看射击游戏互动剪辑",
+          "basis": "索引",
+          "firstCollectedAt": "2026-12-24T19:10+08:00",
+          "hotDate": "2026-12-24"
+        }
+      ]
+    },
     {
       "id": "edit-coincidence-moon-matchmaker",
       "rev": 1,
@@ -40,6 +78,25 @@
           "label": "看节目状态剪辑",
           "basis": "索引",
           "firstCollectedAt": "2026-12-24T00:31+08:00"
+        }
+      ]
+    },
+    {
+      "id": "edit-cp-shock-race",
+      "rev": 1,
+      "updated": "2026-12-24T19:13+08:00",
+      "category": "二创",
+      "title": "这对 CP 给我的震撼感",
+      "note": "卡酥爱磕cp以 PEL 赛事素材制作白小纯、青稚相关评论向视频。12 月 24 日收录，原作于 12 月 23 日 12:00 发布；剪辑与观众表达不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7722158364557883514",
+          "at": "2026-12-23T12:00+08:00",
+          "label": "看赛事素材评论剪辑",
+          "basis": "索引",
+          "firstCollectedAt": "2026-12-24T19:10+08:00",
+          "hotDate": "2026-12-24"
         }
       ]
     },
@@ -116,6 +173,44 @@
           "basis": "索引",
           "firstCollectedAt": "2026-12-23T00:31+08:00",
           "hotDate": "2026-12-23"
+        }
+      ]
+    },
+    {
+      "id": "edit-chunzhi-site-launch",
+      "rev": 1,
+      "updated": "2026-12-24T19:13+08:00",
+      "category": "二创",
+      "title": "纯稚网站开服啦，一起上山等春至",
+      "note": "葱姜蒜发布粉丝制作的“春至”网站介绍视频，汇总白小纯、青稚的节目名场面、赛事行程、歌单和大事记。12 月 24 日收录，原作于 12 月 21 日 19:35 发布；粉丝项目不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7721719480624529318",
+          "at": "2026-12-21T19:35+08:00",
+          "label": "看春至网站介绍",
+          "basis": "索引",
+          "firstCollectedAt": "2026-12-24T19:10+08:00",
+          "hotDate": "2026-12-24"
+        }
+      ]
+    },
+    {
+      "id": "edit-stay-or-leave",
+      "rev": 1,
+      "updated": "2026-12-24T19:13+08:00",
+      "category": "二创",
+      "title": "想走还是想留，这次我誓死相随",
+      "note": "叁拾伍的贰次方制作白小纯、青稚相关 CP 剪辑，标题为作者的粉丝情绪文案。12 月 24 日收录，原作于 12 月 21 日 18:35 发布；剪辑表达不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7721704125318101056",
+          "at": "2026-12-21T18:35+08:00",
+          "label": "看情绪向 CP 剪辑",
+          "basis": "索引",
+          "firstCollectedAt": "2026-12-24T19:10+08:00",
+          "hotDate": "2026-12-24"
         }
       ]
     },
@@ -372,6 +467,25 @@
       ]
     },
     {
+      "id": "edit-chunye-two-impressions",
+      "rev": 1,
+      "updated": "2026-12-24T19:13+08:00",
+      "category": "二创",
+      "title": "纯爷十秒串了两次",
+      "note": "MsY 剪辑《后会友期》节目模仿片段，围绕白小纯、青稚的节目互动制作名场面切片。12 月 24 日收录，原作于 12 月 20 日 01:12 发布；剪辑表达不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7721064250629786880",
+          "at": "2026-12-20T01:12+08:00",
+          "label": "看节目模仿名场面",
+          "basis": "索引",
+          "firstCollectedAt": "2026-12-24T19:10+08:00",
+          "hotDate": "2026-12-24"
+        }
+      ]
+    },
+    {
       "id": "edit-home-music",
       "rev": 1,
       "updated": "2026-12-21T00:17+08:00",
@@ -464,6 +578,25 @@
           "label": "看月老与红线意象剪辑",
           "basis": "索引",
           "firstCollectedAt": "2026-12-23T00:31+08:00"
+        }
+      ]
+    },
+    {
+      "id": "edit-archery-reaction",
+      "rev": 1,
+      "updated": "2026-12-24T19:13+08:00",
+      "category": "二创",
+      "title": "正中靶心后，先看见你的反应",
+      "note": "八九不离食🥣剪辑射箭环节中白小纯、青稚的对视反应片段。12 月 24 日收录，原作于 12 月 19 日 13:45 发布；剪辑画面不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7720887256353373673",
+          "at": "2026-12-19T13:45+08:00",
+          "label": "看射箭对视反应",
+          "basis": "索引",
+          "firstCollectedAt": "2026-12-24T19:10+08:00",
+          "hotDate": "2026-12-24"
         }
       ]
     },
@@ -721,6 +854,25 @@
           "at": "2026-12-18T14:11+08:00",
           "label": "前后两种口风",
           "basis": "索引"
+        }
+      ]
+    },
+    {
+      "id": "edit-everest-support-gesture",
+      "rev": 1,
+      "updated": "2026-12-24T19:13+08:00",
+      "category": "二创",
+      "title": "这回是在珠峰上孝了",
+      "note": "纯稚99（纯稚之子）在户外雪山场景拍摄纯稚 CP 应援手势。12 月 24 日收录，原作于 12 月 18 日 14:22 发布；粉丝作品不代表真实互动。",
+      "pick": false,
+      "links": [
+        {
+          "url": "https://www.douyin.com/video/7720525491086492281",
+          "at": "2026-12-18T14:22+08:00",
+          "label": "看雪山应援手势",
+          "basis": "索引",
+          "firstCollectedAt": "2026-12-24T19:10+08:00",
+          "hotDate": "2026-12-24"
         }
       ]
     },
