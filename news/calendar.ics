@@ -97,6 +97,20 @@ URL:https://ppdbxdawj.github.io/chunzhi/news/?event=cup-carnival
 END:VEVENT
 
 BEGIN:VEVENT
+UID:mango-new-year-watch@chunzhi.ppdbxdawj.github.io
+DTSTAMP:20261226T110700Z
+LAST-MODIFIED:20261226T110700Z
+SEQUENCE:0
+DTSTART:20261231T080000Z
+SUMMARY:白小纯、青稚加盟跨年演唱会大芒果陪看直播间
+LOCATION:芒果 TV · 大芒果陪看直播间
+DESCRIPTION:春至 · 双人 · 活动\n公开阵容显示，童家堡白
+ 小纯、Tianba 青稚加入 12 月 31 日 16:00 的大芒果陪看直播
+ 间；同场其他嘉宾不展开。\nhttps://ppdbxdawj.github.io/chunzhi/
+ news/?event=mango-new-year-watch
+URL:https://ppdbxdawj.github.io/chunzhi/news/?event=mango-new-year-watch
+END:VEVENT
+BEGIN:VEVENT
 UID:bai-hunan-ny@chunzhi.ppdbxdawj.github.io
 DTSTAMP:20261223T164100Z
 LAST-MODIFIED:20261223T164100Z
