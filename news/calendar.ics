@@ -22,18 +22,17 @@ URL:https://ppdbxdawj.github.io/chunzhi/news/?event=meet
 END:VEVENT
 BEGIN:VEVENT
 UID:final@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261218T134300Z
-LAST-MODIFIED:20261218T134300Z
-SEQUENCE:1
+DTSTAMP:20261226T163200Z
+LAST-MODIFIED:20261226T163200Z
+SEQUENCE:2
 DTSTART;VALUE=DATE:20261226
 DTEND;VALUE=DATE:20261228
-SUMMARY:南京刺激杯总决赛，联赛公布了开票安排
+SUMMARY:南京刺激杯总决赛，Day1 战报已更新
 LOCATION:南京 · 刺激杯
-DESCRIPTION:春至 · 赛事 · 比赛\n12 月 26 日和 27 日在南京国
- 际博览中心三期打四人赛，25 日的单挑王另算。联赛公
- 告写明 12 月 18 日 14 点开票，指定购票渠道为同程旅行
- 。现场嘉年华的入场规则另看活动说明。\nhttps://ppdbxdawj.
- github.io/chunzhi/news/?event=final
+DESCRIPTION:春至 · 赛事 · 比赛\n青稚随 Tianba 参加 12 月 26 
+ 日 Day1。首日赛果与赛后采访见折叠战报；总决赛赛期持
+ 续至 12 月 27 日。\nhttps://ppdbxdawj.github.io/chunzhi/news/?event=f
+ inal
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=final
 END:VEVENT
 BEGIN:VEVENT
