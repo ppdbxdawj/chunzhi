@@ -21,21 +21,6 @@ DESCRIPTION:春至 · 双人 · 活动\nPEL 运动会 12 月 29 至 30 日
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=meet
 END:VEVENT
 BEGIN:VEVENT
-UID:final@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261226T163200Z
-LAST-MODIFIED:20261226T163200Z
-SEQUENCE:2
-DTSTART;VALUE=DATE:20261226
-DTEND;VALUE=DATE:20261228
-SUMMARY:南京刺激杯总决赛，Day1 战报已更新
-LOCATION:南京 · 刺激杯
-DESCRIPTION:春至 · 赛事 · 比赛\n青稚随 Tianba 参加 12 月 26 
- 日 Day1。首日赛果与赛后采访见折叠战报；总决赛赛期持
- 续至 12 月 27 日。\nhttps://ppdbxdawj.github.io/chunzhi/news/?event=f
- inal
-URL:https://ppdbxdawj.github.io/chunzhi/news/?event=final
-END:VEVENT
-BEGIN:VEVENT
 UID:tea@chunzhi.ppdbxdawj.github.io
 DTSTAMP:20261216T141900Z
 LAST-MODIFIED:20261216T141900Z
