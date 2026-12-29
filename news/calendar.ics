@@ -5,17 +5,14 @@ CALSCALE:GREGORIAN
 X-WR-CALNAME:春至 · 纯稚公开日历
 BEGIN:VEVENT
 UID:meet@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261228T165200Z
-LAST-MODIFIED:20261228T165200Z
-SEQUENCE:3
+DTSTAMP:20261229T111500Z
+LAST-MODIFIED:20261229T111500Z
+SEQUENCE:4
 DTSTART;VALUE=DATE:20261229
 DTEND;VALUE=DATE:20261230
 SUMMARY:成都 PEL 运动会，青稚和白小纯参加 29 日场
 LOCATION:四川成都新都香城体育中心体育馆
-DESCRIPTION:春至 · 双人 · 活动\n2026 PEL 运动会在成都新都
- 香城体育中心体育馆举行。青稚和白小纯均可参加 12 月 
- 29 日开幕式及部分项目，17:00 后离场；两人 12 月 30 日均
- 全日不参加。\nhttps://ppdbxdawj.github.io/chunzhi/news/?event=meet
+DESCRIPTION:春至 · 双人 · 活动\n2026 PEL 运动会在成都新都香城体育中心体育馆举行。青稚和白小纯均可参加 12 月 29 日开幕式及部分项目，17:00 后离场；媒体报道记录青稚参与枕头大战和投球项目，白小纯在场观看。两人 12 月 30 日均全日不参加。\nhttps://ppdbxdawj.github.io/chunzhi/news/?event=meet
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=meet
 END:VEVENT
 BEGIN:VEVENT
