@@ -94,17 +94,13 @@ URL:https://ppdbxdawj.github.io/chunzhi/news/?event=mango-new-year-watch
 END:VEVENT
 BEGIN:VEVENT
 UID:bai-hunan-ny@chunzhi.ppdbxdawj.github.io
-DTSTAMP:20261223T164100Z
-LAST-MODIFIED:20261223T164100Z
-SEQUENCE:2
+DTSTAMP:20261231T164300Z
+LAST-MODIFIED:20261231T164300Z
+SEQUENCE:3
 DTSTART:20261231T113000Z
-SUMMARY:白小纯和青稚分别确认参加湖南卫视跨年演唱会
+SUMMARY:湖南卫视跨年演唱会现场已播出
 LOCATION:广州南沙 · 湖南卫视跨年演唱会
-DESCRIPTION:春至 · 双人 · 活动\n官方阵容页已分别列出白
- 小纯和青稚。晚会于 12 月 31 日 19:30 在广州南沙大湾区
- 文化体育中心体育场举行，湖南卫视、芒果 TV 同步直播
- 。具体出场顺序和是否同台仍等节目单。\nhttps://ppdbxdawj.
- github.io/chunzhi/news/?event=bai-hunan-ny
+DESCRIPTION:春至 · 双人 · 活动\n12 月 31 日湖南卫视芒果 TV 跨年演唱会已播出。现场报道显示，张萌、马天宇、青稚、白小纯合唱《该死的温柔》；随后由张萌、马天宇、厉娜、许飞、青稚、白小纯共同演唱《泪海》。\nhttps://ppdbxdawj.github.io/chunzhi/news/?event=bai-hunan-ny
 URL:https://ppdbxdawj.github.io/chunzhi/news/?event=bai-hunan-ny
 END:VEVENT
 END:VCALENDAR
